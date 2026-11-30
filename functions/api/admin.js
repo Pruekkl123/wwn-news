@@ -25,7 +25,21 @@ function jsonRes(obj, status) {
 function ghHeaders(env) {
   return { Authorization: "Bearer " + env.GITHUB_TOKEN, Accept: "application/vnd.github+json", "User-Agent": "wwn-admin" };
 }
-async function ghGetFile(env, path) {
+async function ghGetRaw(env, path) {
+  var r = await fetch(GH + "/repos/" + env.GITHUB_REPO + "/contents/" + path, { headers: ghHeaders(env) });
+  if (!r.ok) return { ok: false, status: r.status };
+  var j = await r.json();
+  return { ok: true, sha: j.sha, text: b64decodeUtf8(j.content) };
+}async function ghPutRaw(env, path, text, sha, message) {
+  var body = { message: message, content: b64encodeUtf8(text) };
+  if (sha) body.sha = sha;
+  var r = await fetch(GH + "/repos/" + env.GITHUB_REPO + "/contents/" + path, {
+    method: "PUT",
+    headers: Object.assign({ "Content-Type": "application/json" }, ghHeaders(env)),
+    body: JSON.stringify(body),
+  });
+  return { ok: r.ok, status: r.status, body: await r.text() };
+}async function ghGetFile(env, path) {
   var r = await fetch(GH + "/repos/" + env.GITHUB_REPO + "/contents/" + path, { headers: ghHeaders(env) });
   if (!r.ok) return { ok: false, status: r.status, body: await r.text() };
   var j = await r.json();
