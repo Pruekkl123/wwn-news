@@ -143,7 +143,16 @@ export async function onRequestPost(ctx) {
     }
     return jsonRes({ ok: put2.ok, detail: put2, lineResult: lineResult });
   }
+  if (action === "deploy") {
+    var path = (data.path || "").trim().replace(/^\/+/, "");
+    if (!path) return jsonRes({ error: "ไม่ได้ระบุ path ไฟล์" }, 400);
+    if (typeof data.content !== "string" || !data.content.length) return jsonRes({ error: "ไม่มีเนื้อหาไฟล์ที่จะวาง" }, 400);
+    var existingRaw = await ghGetRaw(env, path);
+    var putRaw = await ghPutRaw(env, path, data.content, existingRaw.ok ? existingRaw.sha : null, data.message || ("admin: deploy " + path));
+    return jsonRes({ ok: putRaw.ok, status: putRaw.status, detail: putRaw.body, created: !existingRaw.ok });
+  }
 
+  if (action === "announcement") {
   if (action === "announcement") {
     var cur = await ghGetFile(env, "announcement.json");
     var payload = { text: data.text || "", show: !!data.show, updatedAt: Date.now() };
