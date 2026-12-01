@@ -149,7 +149,7 @@ header.glass{border-radius:26px;margin:0 20px;padding-left:22px;padding-right:22
 </div>
 
 <header class="glass">
-  <div class="brandrow"><span class="brandicon">◈</span><div class="logo">WWN NEWS<small>ข่าวแปลไทย</small></div></div>
+  <div class="brandrow"><span class="brandicon" id="brandIcon">◈</span><div class="logo"><span id="siteTitleText">WWN NEWS</span><small id="siteTagline">ข่าวแปลไทย</small></div></div>
   <div class="hbtns"><button class="btn2 glass" id="aboutBtn">เกี่ยวกับเรา</button><a class="btn glass lb" target="_blank" rel="noopener">แอดไลน์</a></div>
 </header>
 <div class="rule"></div>
@@ -179,8 +179,8 @@ header.glass{border-radius:26px;margin:0 20px;padding-left:22px;padding-right:22
 <footer>แปลอัตโนมัติด้วย Google Translate · อาจมีความคลาดเคลื่อน · ข่าวจาก The Local · <a href="#" id="aboutLink">เกี่ยวกับเรา</a></footer>
 
 <script>
-var LINE_URL = ""; // ลิงก์แอดเพื่อนของ LINE OA เช่น "https://lin.ee/xxxxxxx" (ใส่อย่างใดอย่างหนึ่ง)
-var OA_ID = "@985diaue"; // LINE OA ID
+var LINE_URL = ""; // ค่าเริ่มต้น (จะถูกแทนที่ด้วย settings.json ถ้ามี)
+var OA_ID = "@985diaue";
 var $ = function (i) { return document.getElementById(i); };
 var items = [], cat = "ทั้งหมด", dkey = "ทั้งหมด", minDone = false, dataDone = false;
 var seen = false; try { seen = !!localStorage.getItem("wwnseen"); } catch (e) {}
@@ -189,8 +189,48 @@ var msgs = ["กำลังเรียบเรียงข่าวทั่�
 var CT = { Sweden: ["🇸🇪", "สวีเดน", "#7fa8d9"], Norway: ["🇳🇴", "นอร์เวย์", "#c98a9a"], Denmark: ["🇩🇰", "เดนมาร์ก", "#c99a5e"], Germany: ["🇩🇪", "เยอรมนี", "#c9a227"], France: ["🇫🇷", "ฝรั่งเศส", "#9f8bc9"], Italy: ["🇮🇹", "อิตาลี", "#7fb896"], Spain: ["🇪🇸", "สเปน", "#c98b5e"], Switzerland: ["🇨🇭", "สวิตเซอร์แลนด์", "#c47b82"], Austria: ["🇦🇹", "ออสเตรีย", "#6fb3b6"] };
 function ci(c) { return CT[c] || ["📰", c, "#c9a227"]; }
 
-var LURL = LINE_URL || (OA_ID ? "https://line.me/R/ti/p/" + encodeURIComponent(OA_ID) : "");
-if (LURL) { var lbs = document.querySelectorAll(".lb"); for (var li = 0; li < lbs.length; li++) { lbs[li].href = LURL; lbs[li].classList.add("show"); } }
+var FESTIVALS = {
+  newyear: { gold: "#d4af37", gold2: "#f5e6a8" },
+  christmas: { gold: "#c9322a", gold2: "#7fc79a" },
+  valentine: { gold: "#d9607a", gold2: "#f2a6ba" },
+  songkran: { gold: "#3fa0c9", gold2: "#9fd8e8" },
+  halloween: { gold: "#d97a2a", gold2: "#b494e0" },
+  cny: { gold: "#c9322a", gold2: "#e8c468" }
+};
+function hexToRgba(hex, a) {
+  var h = hex.replace("#", "");
+  var r = parseInt(h.substr(0, 2), 16), g = parseInt(h.substr(2, 2), 16), b = parseInt(h.substr(4, 2), 16);
+  return "rgba(" + r + "," + g + "," + b + "," + a + ")";
+}
+function applyFestival(key) {
+  var f = FESTIVALS[key];
+  if (!f) return;
+  var root = document.documentElement.style;
+  root.setProperty("--gold", f.gold);
+  root.setProperty("--gold2", f.gold2);
+  root.setProperty("--bd", hexToRgba(f.gold, 0.26));
+}
+
+function setupLine() {
+  var LURL = LINE_URL || (OA_ID ? "https://line.me/R/ti/p/" + encodeURIComponent(OA_ID) : "");
+  var lbs = document.querySelectorAll(".lb");
+  for (var li = 0; li < lbs.length; li++) {
+    if (LURL) { lbs[li].href = LURL; lbs[li].classList.add("show"); }
+    else { lbs[li].classList.remove("show"); }
+  }
+}
+
+function applySettings(s) {
+  s = s || {};
+  if (s.oaId) OA_ID = s.oaId;
+  if (s.lineUrl) LINE_URL = s.lineUrl;
+  setupLine();
+  if (s.siteTitle) { $("siteTitleText").textContent = s.siteTitle; document.title = s.siteTitle + " · " + (s.siteTagline || "ข่าวแปลไทย"); }
+  if (s.siteTagline) $("siteTagline").textContent = s.siteTagline;
+  if (s.brandIcon) { $("brandIcon").textContent = s.brandIcon; }
+  if (s.festival && s.festival !== "none") applyFestival(s.festival);
+}
+
 function openAbout(e) { if (e) e.preventDefault(); $("about").hidden = false; }
 $("aboutBtn").onclick = openAbout; $("aboutLink").onclick = openAbout;
 $("aboutX").onclick = function () { $("about").hidden = true; };
@@ -249,7 +289,7 @@ try { if (localStorage.getItem("wwnSound") === "1") { soundOn = true; $("soundBt
   steps.forEach(function (st) { setTimeout(st[1], st[0] * TS); });
 })();
 
-/* ---------- ของตกแต่งพื้นหลังหน้าเว็บหลัก (ประกายทองบางๆ) ---------- */
+/* ---------- ของตกแต่งพื้นหลังหน้าเว็บหลัก (ประกายบางๆ สีตามธีม/เทศกาล) ---------- */
 (function () {
   var bg = $("bg");
   for (var i = 0; i < 14; i++) {
@@ -259,7 +299,6 @@ try { if (localStorage.getItem("wwnSound") === "1") { soundOn = true; $("soundBt
     bg.appendChild(s);
   }
 })();
-function burst() {}
 
 /* ---------- วันที่ ---------- */
 var MON = { Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5, Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11 };
@@ -386,8 +425,11 @@ fetch("announcement.json?t=" + Date.now()).then(function (r) { return r.json(); 
     document.querySelector("main").prepend(b);
   }
 }).catch(function () {});
-load(true);
+fetch("settings.json?t=" + Date.now()).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }).then(function (s) {
+  applySettings(s);
+  load(true);
+});
 setInterval(function () { load(false); }, 180000);
 </script>
 </body>
-  </html>
+</html>
