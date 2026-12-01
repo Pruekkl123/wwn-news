@@ -73,6 +73,33 @@ textarea#depContent{font-family:ui-monospace,monospace;font-size:.78rem}
   </div>
 
   <div class="card">
+    <h2>⚙️ ตั้งค่าเว็บไซต์</h2>
+    <p class="sub" style="margin:0 0 6px">แก้ชื่อเว็บ, LINE OA และโหมดเทศกาล — มีผลทันทีที่เว็บหลักหลังบันทึก</p>
+    <div class="row">
+      <div><label>ชื่อเว็บ</label><input type="text" id="setTitle" placeholder="WWN NEWS"></div>
+      <div><label>คำโปรยใต้ชื่อ</label><input type="text" id="setTagline" placeholder="ข่าวแปลไทย"></div>
+    </div>
+    <label>ไอคอนแบรนด์ (ใส่ emoji หรืออักขระ 1 ตัว)</label>
+    <input type="text" id="setIcon" placeholder="◈">
+    <div class="row">
+      <div><label>LINE OA ID</label><input type="text" id="setOaId" placeholder="@985diaue"></div>
+      <div><label>หรือลิงก์ LINE (lin.ee)</label><input type="url" id="setLineUrl" placeholder="https://lin.ee/..."></div>
+    </div>
+    <label>โหมดเทศกาล</label>
+    <select id="setFestival">
+      <option value="none">ปกติ (ทอง)</option>
+      <option value="newyear">ปีใหม่ ✨</option>
+      <option value="christmas">คริสต์มาส 🎄</option>
+      <option value="valentine">วาเลนไทน์ 💗</option>
+      <option value="songkran">สงกรานต์ 💦</option>
+      <option value="halloween">ฮาโลวีน 🎃</option>
+      <option value="cny">ตรุษจีน 🧧</option>
+    </select>
+    <button id="setBtn">บันทึกการตั้งค่า</button>
+    <div class="msg" id="setMsg"></div>
+  </div>
+
+  <div class="card">
     <h2>🚀 วางโค้ดจาก Claude อัตโนมัติ</h2>
     <p class="sub" style="margin:0 0 6px">วางโค้ดฉบับเต็มที่ Claude ให้มา ระบบจะเขียนทับไฟล์นั้นบน GitHub ให้ทันที (ไม่รองรับไฟล์ใน .github/workflows/)</p>
     <label>Path ของไฟล์ (เช่น index.html, fetch_news.py, functions/api/translate.js)</label>
@@ -169,6 +196,14 @@ function renderStatus(r) {
   allNews = r.latestNews || [];
   shownCount = 20;
   renderNewsList();
+  if (r.settings) {
+    $("setTitle").value = r.settings.siteTitle || "";
+    $("setTagline").value = r.settings.siteTagline || "";
+    $("setIcon").value = r.settings.brandIcon || "";
+    $("setOaId").value = r.settings.oaId || "";
+    $("setLineUrl").value = r.settings.lineUrl || "";
+    $("setFestival").value = r.settings.festival || "none";
+  }
 }
 
 function renderNewsList() {
@@ -200,6 +235,25 @@ function refresh() {
   });
 }
 $("refreshBtn").onclick = refresh;
+
+$("setBtn").onclick = function () {
+  var btn = this; btn.disabled = true;
+  $("setMsg").className = "msg"; $("setMsg").textContent = "กำลังบันทึก…";
+  call("settings", {
+    settings: {
+      siteTitle: $("setTitle").value.trim(),
+      siteTagline: $("setTagline").value.trim(),
+      brandIcon: $("setIcon").value.trim(),
+      oaId: $("setOaId").value.trim(),
+      lineUrl: $("setLineUrl").value.trim(),
+      festival: $("setFestival").value,
+    },
+  }).then(function (r) {
+    btn.disabled = false;
+    if (r.ok) { $("setMsg").className = "msg ok"; $("setMsg").textContent = "บันทึกแล้ว เว็บจะอัปเดตภายใน 1 นาที"; }
+    else { $("setMsg").className = "msg err"; $("setMsg").textContent = "ไม่สำเร็จ: " + JSON.stringify(r.detail || r.error); }
+  });
+};
 
 $("deployBtn").onclick = function () {
   var path = $("depPath").value.trim().replace(/^\/+/, "");
