@@ -147,7 +147,15 @@ def main():
             print(f"{category}: ข่าวใหม่ {added}")
         except Exception as e:
             print(f"Error fetching {category}: {e}")
-
+    # กันข่าวซ้ำ: The Local มักแปะข่าวเดียวกันซ้ำในหลายประเทศ (หัวข้อเหมือนกันเป๊ะ แค่คนละโดเมน)
+    # เก็บไว้แค่ชิ้นที่ใหม่สุด ชิ้นที่เหลือตัดทิ้งไปเลย ไม่ขึ้นทั้งบนเว็บและใน LINE
+    seen_titles = {}
+    for n in sorted(items.values(), key=item_ts, reverse=True):
+        norm = re.sub(r"\s+", " ", (n.get("title") or "").strip().lower())
+        if norm and norm in seen_titles:
+            del items[n["url"]]
+        else:
+            seen_titles[norm] = n["url"]
     # กันรูปซ้ำ: ถ้าหลายข่าวใช้รูปเดียวกัน ให้ข่าวที่ใหม่สุดได้รูปจริง ที่เหลือใช้รูปสุ่มแทน
     seen_img = set()
     for n in sorted(items.values(), key=item_ts, reverse=True):
