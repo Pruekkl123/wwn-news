@@ -3,13 +3,20 @@
 """
 import json
 import os
+import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
 
 SITE_URL = os.environ.get("SITE_URL", "https://wwn-news.pages.dev")
 MAX_ITEMS = 5
 SENT_FILE = "sent_news.json"
+UA = {"User-Agent": "Mozilla/5.0 (compatible; WWNNewsBot/1.0)"}
+
+# หัวข้อที่มีคำเหล่านี้จะไม่ถูกส่งเข้า LINE (fun fact / คำศัพท์ประจำวัน / ควิซ)
+EXCLUDE = ("word of the day", "expression of the day", "phrase of the day", "saying of the day",
+           "word of the week", "fun fact", "did you know", "quiz")
 
 
 def load(path, default):
@@ -20,13 +27,46 @@ def load(path, default):
         return default
 
 
+def get_json(url, timeout=12):
+    req = urllib.request.Request(url, headers=UA)
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return json.loads(r.read().decode("utf-8"))
+
+
+def translate_one(text):
+    """แปลข้อความเดียวผ่านฟังก์ชันแปลของเว็บเราเอง (/api/translate) ถ้าไม่สำเร็จคืนค่าว่าง"""
+    if not text:
+        return ""
+    try:
+        j = get_json(SITE_URL.rstrip("/") + "/api/translate?q=" + urllib.parse.quote(text[:1500]))
+        return j.get("text", "") or ""
+    except Exception as e:
+        print(f"translate error: {e}")
+        return ""
+
+
+def ensure_thai(item):
+    """เติม titleTh/descTh ให้ข่าวที่เลือกจะส่ง ถ้ายังไม่มี (แปลเฉพาะตอนนี้ ไม่ยุ่งกับข่าวอื่นทั้งหมด)"""
+    changed = False
+    if not item.get("titleTh"):
+        th = translate_one(item.get("title", ""))
+        if th:
+            item["titleTh"] = th
+            changed = True
+        time.sleep(0.4)
+    if not item.get("descTh"):
+        th = translate_one(item.get("desc", "") or item.get("summary", ""))
+        if th:
+            item["descTh"] = th
+            changed = True
+        time.sleep(0.4)
+    return changed
+
+
 news = load("news.json", [])
 sent = set(load(SENT_FILE, []))
 
-# หัวข้อที่มีคำเหล่านี้จะไม่ถูกส่งเข้า LINE (fun fact / คำศัพท์ประจำวัน / ควิซ)
-EXCLUDE = ("word of the day", "expression of the day", "phrase of the day", "saying of the day",
-           "word of the week", "fun fact", "did you know", "quiz")
-
+# เลือกข่าวที่ยังไม่เคยส่ง สลับหมวดละข่าว (Sweden, Denmark, ...) จนครบ MAX_ITEMS
 groups = {}
 for n in news:
     key = n.get("url") or n.get("title")
@@ -45,6 +85,20 @@ while len(picked) < MAX_ITEMS and any(groups.values()):
 if not picked:
     print("ไม่มีข่าวใหม่ที่ยังไม่เคยส่ง ข้ามการส่งรอบนี้")
     raise SystemExit(0)
+
+# แปลเฉพาะข่าวที่เลือกจะส่งจริง (ไม่กี่ชิ้น จึงไม่โดนจำกัดสิทธิ์เหมือนแปลทีเดียวทั้งหมด)
+news_changed = False
+for n in picked:
+    if ensure_thai(n):
+        news_changed = True
+
+if news_changed:
+    try:
+        with open("news.json", "w", encoding="utf-8") as f:
+            json.dump(news, f, ensure_ascii=False, indent=2)
+        print("บันทึกคำแปลที่เพิ่งแปลกลับลง news.json แล้ว")
+    except Exception as e:
+        print(f"บันทึก news.json ไม่สำเร็จ: {e}")
 
 now = datetime.now(timezone.utc) + timedelta(hours=7)
 rnd = "รอบเช้า" if now.hour < 9 else "รอบเที่ยง" if now.hour < 15 else "รอบเย็น"
