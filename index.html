@@ -251,7 +251,7 @@ header.glass::after,.card.glass::after,.btn.glass::after,.btn2.glass::after,.fab
 header.glass:hover::after,.card.glass:hover::after,.btn.glass:hover::after,.btn2.glass:hover::after,.fab.glass:hover::after{background-position:-60% 0}
 .chip.glass{background:linear-gradient(135deg,rgba(255,255,255,.9),rgba(255,255,255,.55));box-shadow:inset 0 1px 1px #fff,0 4px 12px rgba(214,150,175,.15)}
 .chip:hover{transform:translateY(-2px)}
-.chip.on,.chip.glass.on{background:linear-gradient(160deg,var(--gold),var(--gold2));box-shadow:inset 0 1.5px 1px rgba(255,255,255,.6),0 8px 18px rgba(191,74,115,.3)}
+.chip.on,.chip.glass.on{background:linear-gradient(160deg,color-mix(in srgb,var(--gold2) 78%,#fff),var(--gold2));box-shadow:inset 0 1.5px 1px rgba(255,255,255,.6),0 8px 18px rgba(191,74,115,.3)}
 .btn.glass,.fab.glass{background:linear-gradient(160deg,#35d878,#06c755)}
 .mbox.glass{background:linear-gradient(160deg,rgba(255,255,255,.9),rgba(255,255,255,.7));animation:pop .45s cubic-bezier(.2,1.1,.3,1) both}
 .modal{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
@@ -268,6 +268,24 @@ img.thumb{animation:imgin .7s ease both}
 #bg::before,#bg::after{filter:blur(48px);will-change:transform}
 .tk{will-change:transform}
 @media(max-width:560px){#bg::before,#bg::after{filter:blur(34px);opacity:.5}}
+
+/* ---------- menu switch + modal ---------- */
+@keyframes swapin{from{opacity:0;transform:translateY(16px) scale(.985);filter:blur(5px)}to{opacity:1;transform:none;filter:none}}
+@keyframes chipPop{0%{transform:scale(.88)}60%{transform:scale(1.07)}100%{transform:scale(1)}}
+@keyframes mfade{from{opacity:0}to{opacity:1}}
+@keyframes mout{to{opacity:0}}
+@keyframes popout{to{opacity:0;transform:translateY(14px) scale(.95)}}
+#list{transition:opacity .17s ease,transform .17s ease,filter .17s ease}
+#list.swap-out{opacity:0;transform:translateY(10px);filter:blur(4px)}
+#list.swap-in{animation:swapin .45s cubic-bezier(.2,.8,.2,1) both}
+.chip.pop{animation:chipPop .45s cubic-bezier(.3,1.4,.5,1)}
+.modal{animation:mfade .25s ease both}
+.modal.closing{animation:mout .22s ease both}
+.modal.closing .mbox{animation:popout .22s ease both}
+.mbox>.mx{position:absolute;top:14px;right:14px;z-index:3;width:40px;height:40px}
+.mbox h2{padding-right:46px}
+@media(prefers-reduced-motion:reduce){#list{transition:none}#list.swap-in,.chip.pop,.modal,.modal.closing,.modal.closing .mbox{animation:none}}
+.btn2:focus:not(:focus-visible),.chip:focus:not(:focus-visible){outline:none}
 </style>
 </head>
 <body>
@@ -376,11 +394,22 @@ function applySettings(s) {
   if (s.festival && s.festival !== "none") applyFestival(s.festival);
 }
 
-function openAbout(e) { if (e) e.preventDefault(); $("about").hidden = false; }
+var lastFocus = null;
+function openAbout(e) {
+  if (e) e.preventDefault();
+  var m = $("about"); lastFocus = document.activeElement;
+  m.setAttribute("role", "dialog"); m.setAttribute("aria-modal", "true"); m.setAttribute("aria-label", "เกี่ยวกับเรา");
+  m.classList.remove("closing"); m.hidden = false; $("aboutX").focus();
+}
+function closeAbout() {
+  var m = $("about"); if (m.hidden || m.classList.contains("closing")) return;
+  m.classList.add("closing");
+  setTimeout(function () { m.hidden = true; m.classList.remove("closing"); if (lastFocus && lastFocus.focus) lastFocus.focus(); }, 220);
+}
 $("aboutBtn").onclick = openAbout; $("aboutLink").onclick = openAbout;
-$("aboutX").onclick = function () { $("about").hidden = true; };
-$("about").addEventListener("click", function (e) { if (e.target === this) this.hidden = true; });
-document.addEventListener("keydown", function (e) { if (e.key === "Escape") $("about").hidden = true; });
+$("aboutX").onclick = closeAbout;
+$("about").addEventListener("click", function (e) { if (e.target === this) closeAbout(); });
+document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeAbout(); });
 var mt = setInterval(function () { mi = (mi + 1) % msgs.length; $("introTicker").textContent = msgs[mi]; }, 1400);
 function hideSplash() { if (minDone && dataDone) { $("splash").classList.add("out"); clearInterval(mt); } }
 $("skip").onclick = function () { if (!dataDone) $("list").innerHTML = '<div class="empty">กำลังโหลดข่าว…</div>'; minDone = dataDone = true; hideSplash(); };
@@ -540,7 +569,7 @@ function render() {
   revealCards();
   setupMore();
 }
-var rest = [], shownN = 0, PAGE = 18, moreIO = null;
+var rest = [], shownN = 0, PAGE = (window.innerWidth < 560 ? 12 : 18), moreIO = null;
 function cardHtml(n) {
     var idx = items.indexOf(n), link = safeUrl(n.url || n.link), f = ci(n.cat);
     return '<article class="card glass rev" style="--cc:' + f[2] + '">' +
@@ -598,13 +627,33 @@ $("list").addEventListener("pointermove", function (e) {
 tt.onclick = function () { window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }); };
 document.addEventListener("click", function (e) {
   var b = e.target.closest ? e.target.closest(".chip") : null; if (!b) return;
-  if (b.hasAttribute("data-c")) cat = b.getAttribute("data-c"); else if (b.hasAttribute("data-d")) dkey = b.getAttribute("data-d"); else return;
-  render();
+  var isC = b.hasAttribute("data-c"), attr = isC ? "data-c" : "data-d", val = b.getAttribute(attr);
+  if (!isC && !b.hasAttribute("data-d")) return;
+  if (isC ? val === cat : val === dkey) return;
+  var L = $("list"), reduce = window.matchMedia("(prefers-reduced-motion:reduce)").matches;
+  var sib = b.parentNode.children;
+  for (var i = 0; i < sib.length; i++) sib[i].classList.remove("on");
+  b.classList.add("on"); // ตอบสนองทันทีที่แตะ
+  function apply() {
+    if (isC) cat = val; else dkey = val;
+    render();
+    var row = $(isC ? "cchips" : "dchips").children;
+    for (var k = 0; k < row.length; k++) if (row[k].getAttribute(attr) === val) { row[k].classList.add("pop"); try { row[k].focus({ preventScroll: true }); } catch (e) {} }
+    if (!reduce) { L.classList.remove("swap-out"); L.classList.add("swap-in"); setTimeout(function () { L.classList.remove("swap-in"); }, 500); }
+  }
+  if (reduce) { apply(); return; }
+  L.classList.add("swap-out");
+  setTimeout(apply, 170);
 });
 
 var lastTxt = "";
+function getNews() {
+  return fetch("/api/news").then(function (r) { if (!r.ok) throw 0; return r.text(); })
+    .then(function (t) { if (t.charAt(0) !== "[") throw 0; return t; })
+    .catch(function () { return fetch("news.json", { cache: "no-cache" }).then(function (r) { return r.text(); }); });
+}
 function load(first) {
-  fetch("news.json", { cache: "no-cache" }).then(function (r) { return r.text(); })
+  getNews()
     .then(function (txt) {
       if (!first && txt === lastTxt) return; // ข่าวไม่เปลี่ยน ไม่ต้องวาดใหม่ (กันอนิเมชั่นเล่นซ้ำทุก 3 นาที)
       lastTxt = txt;
