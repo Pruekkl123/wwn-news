@@ -149,6 +149,46 @@ footer{padding-bottom:88px}
 #soundBtn{bottom:18px}
 #skip{right:14px;bottom:18px}
 }
+
+/* ---------- polish + motion ---------- */
+@keyframes hdrin{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
+@keyframes shine{to{background-position:200% 0}}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.09)}}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pulse{0%,100%{box-shadow:0 10px 26px rgba(0,0,0,.5),0 0 0 0 rgba(6,199,85,.45)}60%{box-shadow:0 10px 26px rgba(0,0,0,.5),0 0 0 14px rgba(6,199,85,0)}}
+@keyframes sk{to{background-position:-200% 0}}
+header.glass{animation:hdrin .7s cubic-bezier(.2,.7,.2,1) both}
+.logo{background-size:200% 100%;animation:shine 8s linear infinite}
+.herobg{animation:kb 22s ease-in-out infinite alternate}
+.hin .in>*{animation:up .8s cubic-bezier(.2,.7,.2,1) both}
+.hin .in>*:nth-child(1){animation-delay:.1s}.hin .in>*:nth-child(2){animation-delay:.2s}.hin .in>*:nth-child(3){animation-delay:.3s}.hin .in>*:nth-child(4){animation-delay:.4s}
+.fab{animation:pulse 2.8s ease-out infinite}
+.rev{opacity:0;transform:translateY(26px) scale(.98);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1)}
+.rev.in{opacity:1;transform:none}
+.thumb{transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+.card:hover .thumb{transform:scale(1.06)}
+.chip:active,.btn:active,.btn2:active,.fab:active,.card:active{transform:scale(.97)}
+.lab{display:flex;align-items:center;gap:12px}
+.lab::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--bd),transparent)}
+.ticker{position:relative}
+.ticker::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(90deg,var(--bg) 0,transparent 9%,transparent 91%,var(--bg) 100%)}
+.ann{animation:up .8s cubic-bezier(.2,.7,.2,1) both}
+.skc{height:260px;border-radius:20px;border:1px solid var(--bd);background:linear-gradient(90deg,var(--card) 30%,#1d2029 50%,var(--card) 70%);background-size:200% 100%;animation:sk 1.4s linear infinite}
+#toTop{position:fixed;left:14px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:60;width:44px;height:44px;border-radius:50%;border:1px solid var(--bd);background:rgba(21,23,31,.85);color:var(--gold2);font-size:1.1rem;cursor:pointer;opacity:0;transform:translateY(16px) scale(.8);pointer-events:none;transition:.3s;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+#toTop.show{opacity:1;transform:none;pointer-events:auto}
+@media(max-width:560px){
+header.glass{flex-direction:column;align-items:stretch;gap:12px}
+.brandicon{font-size:.95rem;flex:0 0 auto}
+.logo{font-size:1.35rem}
+.logo small{letter-spacing:.16em;font-size:.66rem}
+.hbtns{display:flex;gap:8px}
+.hbtns>*{flex:1;text-align:center;justify-content:center}
+.lab{margin:16px 0 4px;font-size:.95rem}
+.row.wrap{gap:7px}
+.chip{font-size:.78rem;padding:7px 12px;min-height:36px}
+.chip b{margin-left:5px;padding:0 6px}
+}
+@media(prefers-reduced-motion:reduce){.rev{opacity:1;transform:none;transition:none}.herobg,.logo,.fab,header.glass,.hin .in>*,.skc,.ann,.tk{animation:none}.thumb{transition:none}}
 </style>
 </head>
 <body>
@@ -182,8 +222,9 @@ footer{padding-bottom:88px}
   <div class="lab">เลือกประเทศ</div><div id="cchips" class="row wrap"></div>
   <div class="lab">เลือกวันที่</div><div id="dchips" class="row"></div>
   <div id="count"></div>
-  <div id="list"></div>
+  <div id="list"><div class="grid"><div class="skc"></div><div class="skc"></div><div class="skc"></div></div></div>
 </main>
+<button id="toTop" type="button" aria-label="กลับขึ้นด้านบน">↑</button>
 <a class="fab glass lb" target="_blank" rel="noopener">แอดไลน์ รับข่าวทุกวัน</a>
 <div id="about" class="modal" hidden>
   <div class="mbox glass">
@@ -413,7 +454,7 @@ function render() {
     (l0 ? '<a class="more" target="_blank" rel="noopener" href="' + esc(l0) + '">อ่านต้นฉบับ →</a>' : "") + "</div></div></article>";
   html += '<div class="grid">' + shown.slice(1).map(function (n, i) {
     var idx = items.indexOf(n), link = safeUrl(n.url || n.link), f = ci(n.cat);
-    return '<article class="card glass rise" style="--cc:' + f[2] + ";animation-delay:" + (0.05 + Math.min(i, 11) * 0.06) + 's">' +
+    return '<article class="card glass rev" style="--cc:' + f[2] + '">' +
       (safeUrl(n.img) ? '<img class="thumb" loading="lazy" referrerpolicy="no-referrer" onerror="imgFail(this)" src="' + esc(n.img) + '" alt="">' : '<div class="thumb ph">✦</div>') +
       '<div class="body"><div class="meta"><span class="tag">' + f[1] + "</span>" + esc(n._d ? n._d.toLocaleDateString("th-TH", { day: "numeric", month: "short", year: "numeric" }) : n.date) + "</div>" +
       '<h3 data-t="' + idx + '">' + esc(n.titleTh || n.title) + "</h3>" +
@@ -422,16 +463,38 @@ function render() {
       (link ? '<a class="more" target="_blank" rel="noopener" href="' + esc(link) + '">อ่านต้นฉบับ →</a>' : "") + "</div></article>";
   }).join("") + "</div>";
   L.innerHTML = html;
+  revealCards();
 }
+var io = null;
+function revealCards() {
+  var cards = document.querySelectorAll(".rev");
+  if (!("IntersectionObserver" in window)) { for (var i = 0; i < cards.length; i++) cards[i].classList.remove("rev"); return; }
+  if (io) io.disconnect();
+  io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      var el = e.target; io.unobserve(el); el.classList.add("in");
+      setTimeout(function () { el.classList.remove("rev", "in"); }, 900);
+    });
+  }, { rootMargin: "0px 0px -6% 0px", threshold: 0.05 });
+  for (var j = 0; j < cards.length; j++) io.observe(cards[j]);
+}
+var tt = $("toTop");
+window.addEventListener("scroll", function () { tt.classList.toggle("show", window.scrollY > 900); }, { passive: true });
+tt.onclick = function () { window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }); };
 document.addEventListener("click", function (e) {
   var b = e.target.closest ? e.target.closest(".chip") : null; if (!b) return;
   if (b.hasAttribute("data-c")) cat = b.getAttribute("data-c"); else if (b.hasAttribute("data-d")) dkey = b.getAttribute("data-d"); else return;
   render();
 });
 
+var lastTxt = "";
 function load(first) {
-  fetch("news.json?t=" + Date.now()).then(function (r) { return r.json(); })
-    .then(function (d) {
+  fetch("news.json?t=" + Date.now()).then(function (r) { return r.text(); })
+    .then(function (txt) {
+      if (!first && txt === lastTxt) return; // ข่าวไม่เปลี่ยน ไม่ต้องวาดใหม่ (กันอนิเมชั่นเล่นซ้ำทุก 3 นาที)
+      lastTxt = txt;
+      var d = JSON.parse(txt);
       items = d.filter(function (n) { return !n.hidden; });
       items.forEach(function (n) { var dt = parseDate(n); n._d = dt; n._k = dt ? key(dt) : null; });
       if (dkey !== "ทั้งหมด" && !items.some(function (n) { return n._k === dkey; })) dkey = "ทั้งหมด";
@@ -445,7 +508,8 @@ function load(first) {
 fetch("announcement.json?t=" + Date.now()).then(function (r) { return r.json(); }).then(function (a) {
   if (a && a.show && a.text) {
     var b = document.createElement("div");
-    b.style.cssText = "max-width:1040px;margin:0 auto 18px;background:rgba(201,162,39,.1);border:1px solid var(--bd);color:#e8cf84;border-radius:2px;padding:12px 18px;font-size:.88rem;letter-spacing:.01em";
+    b.className = "ann"; b.setAttribute("role", "status");
+    b.style.cssText = "max-width:1040px;margin:0 auto 18px;background:rgba(201,162,39,.1);border:1px solid var(--bd);border-left:3px solid var(--gold);color:var(--gold2);border-radius:14px;padding:12px 18px;font-size:.88rem;letter-spacing:.01em";
     b.textContent = a.text;
     document.querySelector("main").prepend(b);
   }
@@ -454,7 +518,7 @@ fetch("settings.json?t=" + Date.now()).then(function (r) { return r.ok ? r.json(
   applySettings(s);
   load(true);
 });
-setInterval(function () { load(false); }, 180000);
+setInterval(function () { if (!document.hidden) load(false); }, 180000);
 </script>
 </body>
 </html>
