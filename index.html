@@ -5,8 +5,9 @@
 <title>WWN News · ข่าวแปลไทย</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Playpen+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#fffafb">
 <style>
-:root{--bg:#0a0b10;--bg2:#12141b;--card:#15171f;--gold:#c9a227;--gold2:#e8cf84;--cream:#f2ede1;--tx:#eae6da;--mut:#9b9686;--bd:rgba(201,162,39,.22);--line:#06c755}
+:root{--bg:#fffafb;--bg2:#ffffff;--card:#ffffff;--gold:#f29bb4;--gold2:#bf4a73;--cream:#3a3340;--tx:#4a4452;--mut:#857d90;--bd:rgba(242,155,180,.38);--line:#06c755}
 *{box-sizing:border-box}
 body{margin:0;color:var(--tx);font-family:'Playpen Sans Thai','Prompt',system-ui,sans-serif;font-weight:300;line-height:1.7;min-height:100vh;background:radial-gradient(1100px 650px at 85% -8%,#1b2030 0%,transparent 60%),radial-gradient(900px 550px at -10% 15%,#1a1620 0%,transparent 55%),var(--bg)}
 a{color:inherit}
@@ -189,6 +190,45 @@ header.glass{flex-direction:column;align-items:stretch;gap:12px}
 .chip b{margin-left:5px;padding:0 6px}
 }
 @media(prefers-reduced-motion:reduce){.rev{opacity:1;transform:none;transition:none}.herobg,.logo,.fab,header.glass,.hin .in>*,.skc,.ann,.tk{animation:none}.thumb{transition:none}}
+
+/* ---------- Light / cute minimal theme ---------- */
+body{font-weight:400;background:radial-gradient(900px 520px at 92% -10%,#ffe6ee 0%,transparent 60%),radial-gradient(800px 520px at -10% 8%,#e6f1ff 0%,transparent 58%),radial-gradient(700px 500px at 50% 110%,#fff1e0 0%,transparent 60%),var(--bg)}
+#splash{background:radial-gradient(ellipse at 50% 38%,#ffffff 0%,#ffe9f0 85%)}
+.scan{background:linear-gradient(90deg,transparent,rgba(242,155,180,.16),transparent)}
+.hgrid{background-image:radial-gradient(rgba(242,155,180,.55) 1px,transparent 1px);opacity:.6}
+.L{background:linear-gradient(180deg,var(--gold),var(--gold2));-webkit-background-clip:text;background-clip:text;text-shadow:none}
+.fl{background:radial-gradient(circle,var(--gold),transparent 70%)}
+.glass{background:rgba(255,255,255,.72);border:1px solid var(--bd);box-shadow:inset 0 1px 1px rgba(255,255,255,.9),0 10px 30px rgba(214,150,175,.16)}
+.glass::before{background:linear-gradient(135deg,rgba(255,255,255,.7) 0%,rgba(255,255,255,0) 45%)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass{background:rgba(255,255,255,.96)}}
+header.glass{border-radius:30px}
+.ticker.glass{border:1px solid var(--bd)}
+.card.glass{background:rgba(255,255,255,.9);border-radius:24px}
+.card:hover{box-shadow:0 18px 38px rgba(214,150,175,.28)}
+.hero{border-radius:30px}
+.hin{border-radius:26px}
+.hin::before{background:linear-gradient(180deg,rgba(58,40,60,0) 25%,rgba(58,40,60,.78))}
+.hin h3{color:#fff}
+.hin .desc{color:#f6eef2}
+.hin .meta{color:rgba(255,255,255,.85)}
+.hin .more{color:#fff}
+.desc{color:#6d6577}
+.thumb{background:#f7e9ef}
+.ph{background:#fdeef3;color:var(--gold2)}
+.chip{background:#fff;color:var(--mut)}
+.chip.glass{background:rgba(255,255,255,.85)}
+.chip b{background:rgba(242,155,180,.18);color:var(--gold2)}
+.chip.on,.chip.glass.on{background:var(--gold2);color:#fff;border-color:transparent}
+.chip.on b{background:rgba(255,255,255,.28);color:#fff}
+.btn.glass,.fab.glass{background:#06c755;border-color:transparent;color:#fff;box-shadow:0 8px 20px rgba(6,199,85,.28)}
+.btn2.glass{background:#fff}
+.mbox.glass{background:rgba(255,255,255,.95)}
+.modal{background:rgba(70,45,70,.32)}
+.skc{background:linear-gradient(90deg,#fff 30%,#fbeef3 50%,#fff 70%);background-size:200% 100%}
+#toTop{background:rgba(255,255,255,.92);box-shadow:0 8px 20px rgba(214,150,175,.3)}
+.ann{background:rgba(255,255,255,.85)!important;color:var(--gold2)!important}
+.fab{box-shadow:0 10px 26px rgba(6,199,85,.3)}
+@keyframes pulse{0%,100%{box-shadow:0 10px 26px rgba(6,199,85,.3),0 0 0 0 rgba(6,199,85,.4)}60%{box-shadow:0 10px 26px rgba(6,199,85,.3),0 0 0 14px rgba(6,199,85,0)}}
 </style>
 </head>
 <body>
@@ -255,12 +295,12 @@ var CT = { Sweden: ["🇸🇪", "สวีเดน", "#7fa8d9"], Norway: ["🇳
 function ci(c) { return CT[c] || ["📰", c, "#c9a227"]; }
 
 var FESTIVALS = {
-  newyear: { gold: "#d4af37", gold2: "#f5e6a8" },
-  christmas: { gold: "#c9322a", gold2: "#7fc79a" },
-  valentine: { gold: "#d9607a", gold2: "#f2a6ba" },
-  songkran: { gold: "#3fa0c9", gold2: "#9fd8e8" },
-  halloween: { gold: "#d97a2a", gold2: "#b494e0" },
-  cny: { gold: "#c9322a", gold2: "#e8c468" }
+  newyear: { gold: "#f0b44c", gold2: "#a86a10" },
+  christmas: { gold: "#ee7b82", gold2: "#2f7d57" },
+  valentine: { gold: "#f27a9a", gold2: "#c0305f" },
+  songkran: { gold: "#6cc0e4", gold2: "#1f759c" },
+  halloween: { gold: "#f5a35a", gold2: "#7a4cb8" },
+  cny: { gold: "#ee7068", gold2: "#a87410" }
 };
 function hexToRgba(hex, a) {
   var h = hex.replace("#", "");
