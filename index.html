@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <title>WWN News · ข่าวแปลไทย</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link href="https://fonts.googleapis.com/css2?family=Playpen+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playpen+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
 <meta name="theme-color" content="#fffafb">
 <style>
 :root{--bg:#fffafb;--bg2:#ffffff;--card:#ffffff;--gold:#f29bb4;--gold2:#bf4a73;--cream:#3a3340;--tx:#4a4452;--mut:#857d90;--bd:rgba(242,155,180,.38);--line:#06c755}
@@ -258,6 +260,14 @@ img.thumb{animation:imgin .7s ease both}
 .card:hover .tag{animation:wob .5s ease}
 @media(min-width:561px){header.glass{position:sticky;top:10px;z-index:80}}
 @media(prefers-reduced-motion:reduce){#bg::before,#bg::after,.brandicon,img.thumb,.mbox.glass{animation:none}.card:hover .tag{animation:none}header.glass::after,.card.glass::after,.btn.glass::after,.btn2.glass::after,.fab.glass::after{transition:none}}
+
+/* ---------- performance ---------- */
+.card.glass,.chip.glass{-webkit-backdrop-filter:none;backdrop-filter:none}
+.card{content-visibility:auto;contain-intrinsic-size:auto 430px}
+.morewrap{text-align:center;margin:26px 0 8px}
+#bg::before,#bg::after{filter:blur(48px);will-change:transform}
+.tk{will-change:transform}
+@media(max-width:560px){#bg::before,#bg::after{filter:blur(34px);opacity:.5}}
 </style>
 </head>
 <body>
@@ -319,7 +329,7 @@ var OA_ID = "@985diaue";
 var $ = function (i) { return document.getElementById(i); };
 var items = [], cat = "ทั้งหมด", dkey = "ทั้งหมด", minDone = false, dataDone = false;
 var seen = false; try { seen = !!localStorage.getItem("wwnseen"); } catch (e) {}
-var TS = seen ? 0.4 : 1, MIN = Math.round(5200 * TS);
+var TS = seen ? 0.4 : 1, MIN = Math.round(3200 * TS);
 var msgs = ["กำลังเรียบเรียงข่าวทั่วโลกให้คุณ…", "แปลเป็นไทยให้อยู่…", "เกือบพร้อมแล้ว"], mi = 0;
 var CT = { Sweden: ["🇸🇪", "สวีเดน", "#7fa8d9"], Norway: ["🇳🇴", "นอร์เวย์", "#c98a9a"], Denmark: ["🇩🇰", "เดนมาร์ก", "#c99a5e"], Germany: ["🇩🇪", "เยอรมนี", "#c9a227"], France: ["🇫🇷", "ฝรั่งเศส", "#9f8bc9"], Italy: ["🇮🇹", "อิตาลี", "#7fb896"], Spain: ["🇪🇸", "สเปน", "#c98b5e"], Switzerland: ["🇨🇭", "สวิตเซอร์แลนด์", "#c47b82"], Austria: ["🇦🇹", "ออสเตรีย", "#6fb3b6"] };
 function ci(c) { return CT[c] || ["📰", c, "#c9a227"]; }
@@ -375,7 +385,7 @@ var mt = setInterval(function () { mi = (mi + 1) % msgs.length; $("introTicker")
 function hideSplash() { if (minDone && dataDone) { $("splash").classList.add("out"); clearInterval(mt); } }
 $("skip").onclick = function () { if (!dataDone) $("list").innerHTML = '<div class="empty">กำลังโหลดข่าว…</div>'; minDone = dataDone = true; hideSplash(); };
 setTimeout(function () { minDone = true; hideSplash(); }, MIN);
-setTimeout(function () { minDone = dataDone = true; hideSplash(); }, MIN + 3500);
+setTimeout(function () { minDone = dataDone = true; hideSplash(); }, MIN + 2500);
 
 /* ---------- เสียงประกอบ (สังเคราะห์เองทั้งหมด เสียงระฆังนุ่มๆ ไม่ใช้ไฟล์เสียงจากที่อื่น) ---------- */
 var ACtx = null, soundOn = false;
@@ -481,6 +491,7 @@ function setText(kind, idx, val) {
 function translateMissing() {
   var queue = [];
   items.forEach(function (n, i) {
+    if (i > 60) return;
     if (!n.titleTh) queue.push(["titleTh", "title", "t", i]);
     if (!n.descTh) queue.push(["descTh", "desc", "d", i]);
   });
@@ -517,23 +528,45 @@ function render() {
   var L = $("list");
   if (!shown.length) { L.innerHTML = '<div class="empty">ไม่พบข่าวในตัวเลือกนี้ ลองเลือกวันหรือประเทศอื่นดูนะ</div>'; return; }
   var h = shown[0], hi = items.indexOf(h), l0 = safeUrl(h.url || h.link), f0 = ci(h.cat);
-  var html = '<article class="hero"><div class="hin">' + (safeUrl(h.img) ? '<img class="herobg" referrerpolicy="no-referrer" onerror="this.remove()" src="' + esc(h.img) + '" alt="">' : "") + '<div class="in">' +
+  var html = '<article class="hero"><div class="hin">' + (safeUrl(h.img) ? '<img class="herobg" fetchpriority="high" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()" src="' + esc(h.img) + '" alt="">' : "") + '<div class="in">' +
     '<div class="meta"><span class="tag" style="--cc:' + f0[2] + '">' + f0[1] + "</span>" + esc(h._d ? h._d.toLocaleDateString("th-TH", { day: "numeric", month: "short", year: "numeric" }) : h.date) + "</div>" +
     '<h3 data-t="' + hi + '">' + esc(h.titleTh || h.title) + "</h3>" +
     '<div class="desc" data-d="' + hi + '">' + esc(h.descTh || h.desc) + "</div>" +
     (l0 ? '<a class="more" target="_blank" rel="noopener" href="' + esc(l0) + '">อ่านต้นฉบับ →</a>' : "") + "</div></div></article>";
-  html += '<div class="grid">' + shown.slice(1).map(function (n, i) {
+  rest = shown.slice(1); shownN = Math.min(PAGE, rest.length);
+  html += '<div class="grid" id="grid">' + rest.slice(0, shownN).map(cardHtml).join("") + "</div>" +
+    (rest.length > shownN ? '<div class="morewrap"><button id="moreBtn" class="btn2 glass" type="button">แสดงข่าวเพิ่ม (' + (rest.length - shownN) + ")</button></div>" : "");
+  L.innerHTML = html;
+  revealCards();
+  setupMore();
+}
+var rest = [], shownN = 0, PAGE = 18, moreIO = null;
+function cardHtml(n) {
     var idx = items.indexOf(n), link = safeUrl(n.url || n.link), f = ci(n.cat);
     return '<article class="card glass rev" style="--cc:' + f[2] + '">' +
-      (safeUrl(n.img) ? '<img class="thumb" loading="lazy" referrerpolicy="no-referrer" onerror="imgFail(this)" src="' + esc(n.img) + '" alt="">' : '<div class="thumb ph">✦</div>') +
+      (safeUrl(n.img) ? '<img class="thumb" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="imgFail(this)" src="' + esc(n.img) + '" alt="">' : '<div class="thumb ph">✦</div>') +
       '<div class="body"><div class="meta"><span class="tag">' + f[1] + "</span>" + esc(n._d ? n._d.toLocaleDateString("th-TH", { day: "numeric", month: "short", year: "numeric" }) : n.date) + "</div>" +
       '<h3 data-t="' + idx + '">' + esc(n.titleTh || n.title) + "</h3>" +
       '<div class="desc" data-d="' + idx + '">' + esc(n.descTh || n.desc) + "</div>" +
       "<details><summary>ต้นฉบับภาษาอังกฤษ</summary><b>" + esc(n.title) + "</b><br>" + esc(n.desc) + "</details>" +
       (link ? '<a class="more" target="_blank" rel="noopener" href="' + esc(link) + '">อ่านต้นฉบับ →</a>' : "") + "</div></article>";
-  }).join("") + "</div>";
-  L.innerHTML = html;
-  revealCards();
+}
+function setupMore() {
+  if (moreIO) { moreIO.disconnect(); moreIO = null; }
+  var b = $("moreBtn"); if (!b) return;
+  function more() {
+    var next = rest.slice(shownN, shownN + PAGE); shownN += next.length;
+    $("grid").insertAdjacentHTML("beforeend", next.map(cardHtml).join(""));
+    revealCards();
+    if (shownN >= rest.length) { if (moreIO) moreIO.disconnect(); b.parentNode.remove(); return; }
+    b.textContent = "แสดงข่าวเพิ่ม (" + (rest.length - shownN) + ")";
+    if (moreIO) { moreIO.unobserve(b); moreIO.observe(b); }
+  }
+  b.onclick = more;
+  if ("IntersectionObserver" in window) {
+    moreIO = new IntersectionObserver(function (es) { if (es[0].isIntersecting) more(); }, { rootMargin: "500px" });
+    moreIO.observe(b);
+  }
 }
 var io = null;
 function revealCards() {
@@ -571,7 +604,7 @@ document.addEventListener("click", function (e) {
 
 var lastTxt = "";
 function load(first) {
-  fetch("news.json?t=" + Date.now()).then(function (r) { return r.text(); })
+  fetch("news.json", { cache: "no-cache" }).then(function (r) { return r.text(); })
     .then(function (txt) {
       if (!first && txt === lastTxt) return; // ข่าวไม่เปลี่ยน ไม่ต้องวาดใหม่ (กันอนิเมชั่นเล่นซ้ำทุก 3 นาที)
       lastTxt = txt;
@@ -586,7 +619,7 @@ function load(first) {
       if (first) { $("list").innerHTML = '<div class="empty">โหลดข่าวไม่สำเร็จ</div>'; dataDone = true; hideSplash(); }
     });
 }
-fetch("announcement.json?t=" + Date.now()).then(function (r) { return r.json(); }).then(function (a) {
+fetch("announcement.json", { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (a) {
   if (a && a.show && a.text) {
     var b = document.createElement("div");
     b.className = "ann"; b.setAttribute("role", "status");
@@ -595,10 +628,10 @@ fetch("announcement.json?t=" + Date.now()).then(function (r) { return r.json(); 
     document.querySelector("main").prepend(b);
   }
 }).catch(function () {});
-fetch("settings.json?t=" + Date.now()).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }).then(function (s) {
+fetch("settings.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }).then(function (s) {
   applySettings(s);
-  load(true);
 });
+load(true);
 setInterval(function () { if (!document.hidden) load(false); }, 180000);
 </script>
 </body>
