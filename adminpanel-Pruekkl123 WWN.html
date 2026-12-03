@@ -179,10 +179,10 @@ $("pw").addEventListener("keydown", function (e) { if (e.key === "Enter") $("pwG
 function call(action, extra) {
   var body = Object.assign({ action: action, password: PW }, extra || {});
   return fetch("/api/admin", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
-    .then(function (r) { return r.json().then(function (j) { j._http = r.status; return j; }); })
+    .then(function (r) { return r.json().then(function (j) { j._http = r.status; return j; }, function () { return { ok: false, error: "เซิร์ฟเวอร์ตอบกลับผิดปกติ (" + r.status + ")", _http: r.status }; }); })
     .catch(function () { return { ok: false, error: "เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ" }; });
 }
-function esc(s) { var d = document.createElement("div"); d.textContent = s == null ? "" : s; return d.innerHTML; }
+function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
 
 function renderStatus(r) {
   $("stat").innerHTML =
@@ -212,7 +212,7 @@ function renderNewsList() {
   var slice = filtered.slice(0, shownCount);
   var html = slice.map(function (n) {
     return '<div class="newsitem"><div class="t"><b>' + esc(n.title) + (n.hidden ? '<span class="pill hidden">ซ่อนอยู่</span>' : '') + '</b><small>' + esc(n.cat) + " · " + esc(n.date) + '</small></div>' +
-      '<button class="small ' + (n.hidden ? "secondary" : "danger") + '" onclick="toggleHide(\'' + encodeURIComponent(n.url) + '\',' + !n.hidden + ')">' + (n.hidden ? "เลิกซ่อน" : "ซ่อน") + '</button></div>';
+      '<button class="small ' + (n.hidden ? "secondary" : "danger") + '" data-url="' + esc(n.url) + '" data-hide="' + (!n.hidden) + '">' + (n.hidden ? "เลิกซ่อน" : "ซ่อน") + '</button></div>';
   }).join("");
   $("newsList").innerHTML = html || '<p class="sub">ไม่พบข่าวที่ตรงกับคำค้นหา</p>';
   $("moreBtn").style.display = filtered.length > shownCount ? "block" : "none";
@@ -220,12 +220,14 @@ function renderNewsList() {
 $("newsSearch").addEventListener("input", function () { shownCount = 20; renderNewsList(); });
 $("moreBtn").onclick = function () { shownCount += 30; renderNewsList(); };
 
-window.toggleHide = function (encodedUrl, hide) {
-  var url = decodeURIComponent(encodedUrl);
+$("newsList").addEventListener("click", function (e) {
+  var b = e.target.closest("button[data-url]"); if (!b) return;
+  var url = b.getAttribute("data-url"), hide = b.getAttribute("data-hide") === "true";
+  b.disabled = true;
   call(hide ? "hide" : "unhide", { url: url }).then(function (r) {
-    if (r.ok) refresh(); else alert("ทำรายการไม่สำเร็จ: " + JSON.stringify(r.detail || r.error));
+    if (r.ok) refresh(); else { b.disabled = false; alert("ทำรายการไม่สำเร็จ: " + (r.error || JSON.stringify(r.detail))); }
   });
-};
+});
 
 function refresh() {
   $("statusMsg").textContent = "กำลังโหลด…"; $("statusMsg").className = "msg";
