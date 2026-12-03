@@ -72,6 +72,8 @@ for n in news:
     key = n.get("url") or n.get("title")
     if key in sent:
         continue
+    if n.get("hidden"):  # ข่าวที่แอดมินซ่อนไว้ ห้ามส่งเข้า LINE
+        continue
     if any(k in (n.get("title") or "").lower() for k in EXCLUDE):
         continue
     groups.setdefault(n.get("cat", ""), []).append(n)
@@ -132,6 +134,11 @@ except urllib.error.HTTPError as e:
     raise SystemExit(f"LINE API error {e.code}: {e.read().decode('utf-8', 'ignore')}")
 
 # จำข่าวที่ส่งแล้ว (เก็บ 300 รายการล่าสุด) เพื่อไม่ส่งซ้ำ
-sent_list = list(sent) + [n.get("url") or n.get("title") for n in picked]
+# (คงลำดับเดิมไว้ ไม่ใช้ set เพราะ set ทำให้ตัด 300 รายการล่าสุดผิดตัว แล้วส่งข่าวซ้ำ)
+sent_list = [k for k in load(SENT_FILE, []) if isinstance(k, str)]
+for n in picked:
+    k = n.get("url") or n.get("title")
+    if k and k not in sent_list:
+        sent_list.append(k)
 with open(SENT_FILE, "w", encoding="utf-8") as f:
     json.dump(sent_list[-300:], f, ensure_ascii=False, indent=1)
