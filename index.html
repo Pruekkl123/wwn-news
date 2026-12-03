@@ -229,10 +229,40 @@ header.glass{border-radius:30px}
 .ann{background:rgba(255,255,255,.85)!important;color:var(--gold2)!important}
 .fab{box-shadow:0 10px 26px rgba(6,199,85,.3)}
 @keyframes pulse{0%,100%{box-shadow:0 10px 26px rgba(6,199,85,.3),0 0 0 0 rgba(6,199,85,.4)}60%{box-shadow:0 10px 26px rgba(6,199,85,.3),0 0 0 14px rgba(6,199,85,0)}}
+
+/* ---------- Liquid Glass + extra motion ---------- */
+@keyframes blob{from{transform:translate(0,0) scale(1)}to{transform:translate(8vmax,6vmax) scale(1.18)}}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-3px) rotate(8deg)}}
+@keyframes pop{from{opacity:0;transform:translateY(18px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes imgin{from{opacity:0;filter:blur(8px)}to{opacity:1;filter:none}}
+@keyframes wob{0%,100%{transform:rotate(0)}25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}
+#bg::before,#bg::after{content:"";position:absolute;width:55vmax;height:55vmax;border-radius:50%;filter:blur(70px);opacity:.6;animation:blob 26s ease-in-out infinite alternate}
+#bg::before{left:-16vmax;top:-14vmax;background:radial-gradient(circle,#ffbfd3,transparent 66%)}
+#bg::after{right:-20vmax;bottom:-20vmax;background:radial-gradient(circle,#b9d9ff,transparent 66%);animation-direction:alternate-reverse;animation-delay:-9s}
+#prog{position:fixed;top:0;left:0;height:3px;width:100%;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,var(--gold),var(--gold2));z-index:120;pointer-events:none;border-radius:0 3px 3px 0}
+.glass{background:linear-gradient(135deg,rgba(255,255,255,.62),rgba(255,255,255,.22));-webkit-backdrop-filter:blur(22px) saturate(1.9) brightness(1.04);backdrop-filter:blur(22px) saturate(1.9) brightness(1.04);border:1px solid rgba(255,255,255,.75);box-shadow:inset 0 1.5px 1px rgba(255,255,255,.95),inset 0 -1.5px 2px rgba(255,255,255,.45),inset 0 0 24px rgba(255,255,255,.4),0 12px 34px rgba(214,150,175,.22)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass{background:rgba(255,255,255,.96)}}
+.card.glass{background:linear-gradient(160deg,rgba(255,255,255,.92),rgba(255,255,255,.7))}
+.card.glass::before{background:radial-gradient(260px circle at var(--mx,30%) var(--my,0%),rgba(255,255,255,.7),transparent 60%);opacity:.0;transition:opacity .3s}
+.card.glass:hover::before{opacity:1}
+header.glass::after,.card.glass::after,.btn.glass::after,.btn2.glass::after,.fab.glass::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;border-radius:inherit;background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.85) 50%,transparent 62%);background-size:250% 100%;background-position:160% 0;transition:background-position .9s cubic-bezier(.2,.7,.2,1)}
+header.glass:hover::after,.card.glass:hover::after,.btn.glass:hover::after,.btn2.glass:hover::after,.fab.glass:hover::after{background-position:-60% 0}
+.chip.glass{background:linear-gradient(135deg,rgba(255,255,255,.9),rgba(255,255,255,.55));box-shadow:inset 0 1px 1px #fff,0 4px 12px rgba(214,150,175,.15)}
+.chip:hover{transform:translateY(-2px)}
+.chip.on,.chip.glass.on{background:linear-gradient(160deg,var(--gold),var(--gold2));box-shadow:inset 0 1.5px 1px rgba(255,255,255,.6),0 8px 18px rgba(191,74,115,.3)}
+.btn.glass,.fab.glass{background:linear-gradient(160deg,#35d878,#06c755)}
+.mbox.glass{background:linear-gradient(160deg,rgba(255,255,255,.9),rgba(255,255,255,.7));animation:pop .45s cubic-bezier(.2,1.1,.3,1) both}
+.modal{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.brandicon{animation:bob 3.4s ease-in-out infinite;display:inline-block}
+img.thumb{animation:imgin .7s ease both}
+.card:hover .tag{animation:wob .5s ease}
+@media(min-width:561px){header.glass{position:sticky;top:10px;z-index:80}}
+@media(prefers-reduced-motion:reduce){#bg::before,#bg::after,.brandicon,img.thumb,.mbox.glass{animation:none}.card:hover .tag{animation:none}header.glass::after,.card.glass::after,.btn.glass::after,.btn2.glass::after,.fab.glass::after{transition:none}}
 </style>
 </head>
 <body>
 <div id="bg"></div>
+<div id="prog"></div>
 
 <div id="splash">
   <div class="scan"></div>
@@ -520,7 +550,18 @@ function revealCards() {
   for (var j = 0; j < cards.length; j++) io.observe(cards[j]);
 }
 var tt = $("toTop");
-window.addEventListener("scroll", function () { tt.classList.toggle("show", window.scrollY > 900); }, { passive: true });
+var prog = $("prog");
+window.addEventListener("scroll", function () {
+  tt.classList.toggle("show", window.scrollY > 900);
+  var h = document.documentElement.scrollHeight - window.innerHeight;
+  prog.style.transform = "scaleX(" + (h > 0 ? Math.min(1, window.scrollY / h) : 0) + ")";
+}, { passive: true });
+$("list").addEventListener("pointermove", function (e) {
+  if (e.pointerType === "touch") return;
+  var c = e.target.closest && e.target.closest(".card"); if (!c) return;
+  var r = c.getBoundingClientRect();
+  c.style.setProperty("--mx", (e.clientX - r.left) + "px"); c.style.setProperty("--my", (e.clientY - r.top) + "px");
+});
 tt.onclick = function () { window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }); };
 document.addEventListener("click", function (e) {
   var b = e.target.closest ? e.target.closest(".chip") : null; if (!b) return;
