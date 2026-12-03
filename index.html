@@ -124,7 +124,31 @@ header.glass{border-radius:26px;margin:0 20px;padding-left:22px;padding-right:22
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass{background:rgba(21,23,31,.92)}}
 
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important}#bg{display:none}}
-@media(max-width:560px){.hin h3{font-size:1.4rem}.hin{aspect-ratio:4/3;min-height:230px}.grid{grid-template-columns:1fr}.logo{font-size:1.5rem}}
+h3,.desc,.hin h3{overflow-wrap:anywhere}
+@media(max-width:560px){
+.hin h3{font-size:1.3rem;margin:8px 0}
+.hin{aspect-ratio:auto;min-height:340px;max-height:none;display:flex;align-items:flex-end}
+.hin .in{position:relative;padding:72px 18px 20px;width:100%}
+.hin .desc{-webkit-line-clamp:4}
+.desc{-webkit-line-clamp:7}
+.hero{margin-bottom:22px;border-radius:22px}
+.grid{grid-template-columns:minmax(0,1fr);gap:18px}
+.logo{font-size:1.5rem}
+header,main{padding-left:14px;padding-right:14px}
+header.glass{margin:0 12px;padding:14px 16px;border-radius:22px;gap:10px}
+.brandrow{gap:10px;min-width:0}
+.hbtns{gap:8px}
+.btn,.btn2{padding:10px 16px;min-height:40px}
+.chip{padding:9px 15px;min-height:38px}
+.mx{width:40px;height:40px}
+.mbox{padding:26px 20px}
+.body{padding:16px 16px 18px}
+.meta{font-size:.76rem}
+.fab{right:12px;bottom:calc(14px + env(safe-area-inset-bottom));padding:11px 18px;font-size:.82rem}
+footer{padding-bottom:88px}
+#soundBtn{bottom:18px}
+#skip{right:14px;bottom:18px}
+}
 </style>
 </head>
 <body>
