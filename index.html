@@ -293,6 +293,12 @@ img.thumb{animation:imgin .7s ease both}
 .fbadge{font-size:1.6rem;line-height:1;animation:bob 3s ease-in-out infinite;display:inline-block}
 html[data-fest]{transition:background-color .6s}
 @media(prefers-reduced-motion:reduce){.fe{display:none}.fbadge{animation:none}}
+
+.partner{display:inline-flex;align-items:center;gap:8px;margin-top:16px;padding:8px 16px;border-radius:999px;font-size:.82rem;color:var(--mut);background:linear-gradient(135deg,rgba(255,255,255,.9),rgba(255,255,255,.55));border:1px solid var(--bd);box-shadow:inset 0 1px 1px #fff,0 4px 12px rgba(214,150,175,.15)}
+.partner b{color:var(--gold2);font-weight:600;letter-spacing:.02em}
+.partner span:first-child{animation:bob 3.4s ease-in-out infinite;display:inline-block}
+footer .partner.foot{display:flex;width:max-content;max-width:100%;margin:14px auto 0}
+@media(prefers-reduced-motion:reduce){.partner span:first-child{animation:none}}
 </style>
 </head>
 <body>
@@ -344,9 +350,10 @@ html[data-fest]{transition:background-color .6s}
     </ul>
     <a class="btn glass lb" target="_blank" rel="noopener">แอดไลน์</a>
     <p class="small">ข่าวต้นฉบับเป็นของ The Local กดอ่านต้นฉบับได้ในแต่ละข่าว คำแปลเป็นการแปลอัตโนมัติ อาจมีความคลาดเคลื่อน</p>
+    <div class="partner"><span>🤝</span><span>Partner of <b>Kina Studio</b></span></div>
   </div>
 </div>
-<footer>แปลอัตโนมัติด้วย Google Translate · อาจมีความคลาดเคลื่อน · ข่าวจาก The Local · <a href="#" id="aboutLink">เกี่ยวกับเรา</a></footer>
+<footer>แปลอัตโนมัติด้วย Google Translate · อาจมีความคลาดเคลื่อน · ข่าวจาก The Local · <a href="#" id="aboutLink">เกี่ยวกับเรา</a><div class="partner foot"><span>🤝</span><span>Partner of <b>Kina Studio</b></span></div></footer>
 
 <script>
 var LINE_URL = ""; // ค่าเริ่มต้น (จะถูกแทนที่ด้วย settings.json ถ้ามี)
