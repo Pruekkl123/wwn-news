@@ -299,6 +299,10 @@ html[data-fest]{transition:background-color .6s}
 .partner span:first-child{animation:bob 3.4s ease-in-out infinite;display:inline-block}
 footer .partner.foot{display:flex;width:max-content;max-width:100%;margin:14px auto 0}
 @media(prefers-reduced-motion:reduce){.partner span:first-child{animation:none}}
+.partner{gap:10px;padding:6px 18px 6px 16px}
+.partner .po{font-weight:500}
+.plogo{height:38px;width:auto;display:block;transition:transform .4s cubic-bezier(.2,1.2,.3,1)}
+.partner:hover .plogo{transform:scale(1.06) rotate(-2deg)}
 </style>
 </head>
 <body>
@@ -350,10 +354,10 @@ footer .partner.foot{display:flex;width:max-content;max-width:100%;margin:14px a
     </ul>
     <a class="btn glass lb" target="_blank" rel="noopener">แอดไลน์</a>
     <p class="small">ข่าวต้นฉบับเป็นของ The Local กดอ่านต้นฉบับได้ในแต่ละข่าว คำแปลเป็นการแปลอัตโนมัติ อาจมีความคลาดเคลื่อน</p>
-    <div class="partner"><span>🤝</span><span>Partner of <b>Kina Studio</b></span></div>
+    <div class="partner"><span class="po">Partner of</span><img class="plogo" src="kina-logo.png" alt="Kina Studio" width="277" height="140" loading="lazy" decoding="async"></div>
   </div>
 </div>
-<footer>แปลอัตโนมัติด้วย Google Translate · อาจมีความคลาดเคลื่อน · ข่าวจาก The Local · <a href="#" id="aboutLink">เกี่ยวกับเรา</a><div class="partner foot"><span>🤝</span><span>Partner of <b>Kina Studio</b></span></div></footer>
+<footer>แปลอัตโนมัติด้วย Google Translate · อาจมีความคลาดเคลื่อน · ข่าวจาก The Local · <a href="#" id="aboutLink">เกี่ยวกับเรา</a><div class="partner foot"><span class="po">Partner of</span><img class="plogo" src="kina-logo.png" alt="Kina Studio" width="277" height="140" loading="lazy" decoding="async"></div></footer>
 
 <script>
 var LINE_URL = ""; // ค่าเริ่มต้น (จะถูกแทนที่ด้วย settings.json ถ้ามี)
