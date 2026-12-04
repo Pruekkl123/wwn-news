@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Playpen+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
 <meta name="theme-color" content="#fffafb">
 <style>
-:root{--bg:#fffafb;--bg2:#ffffff;--card:#ffffff;--gold:#f29bb4;--gold2:#bf4a73;--cream:#3a3340;--tx:#4a4452;--mut:#857d90;--bd:rgba(242,155,180,.38);--line:#06c755}
+:root{--bg:#fffafb;--bg2:#ffffff;--card:#ffffff;--gold:#f29bb4;--gold2:#bf4a73;--cream:#3a3340;--tx:#4a4452;--mut:#857d90;--bd:rgba(242,155,180,.38);--line:#06c755;--t1:#ffe6ee;--t2:#e6f1ff;--t3:#fff1e0;--b1:#ffbfd3;--b2:#b9d9ff}
 *{box-sizing:border-box}
 body{margin:0;color:var(--tx);font-family:'Playpen Sans Thai','Prompt',system-ui,sans-serif;font-weight:300;line-height:1.7;min-height:100vh;background:radial-gradient(1100px 650px at 85% -8%,#1b2030 0%,transparent 60%),radial-gradient(900px 550px at -10% 15%,#1a1620 0%,transparent 55%),var(--bg)}
 a{color:inherit}
@@ -194,7 +194,7 @@ header.glass{flex-direction:column;align-items:stretch;gap:12px}
 @media(prefers-reduced-motion:reduce){.rev{opacity:1;transform:none;transition:none}.herobg,.logo,.fab,header.glass,.hin .in>*,.skc,.ann,.tk{animation:none}.thumb{transition:none}}
 
 /* ---------- Light / cute minimal theme ---------- */
-body{font-weight:400;background:radial-gradient(900px 520px at 92% -10%,#ffe6ee 0%,transparent 60%),radial-gradient(800px 520px at -10% 8%,#e6f1ff 0%,transparent 58%),radial-gradient(700px 500px at 50% 110%,#fff1e0 0%,transparent 60%),var(--bg)}
+body{font-weight:400;background:radial-gradient(900px 520px at 92% -10%,var(--t1) 0%,transparent 60%),radial-gradient(800px 520px at -10% 8%,var(--t2) 0%,transparent 58%),radial-gradient(700px 500px at 50% 110%,var(--t3) 0%,transparent 60%),var(--bg)}
 #splash{background:radial-gradient(ellipse at 50% 38%,#ffffff 0%,#ffe9f0 85%)}
 .scan{background:linear-gradient(90deg,transparent,rgba(242,155,180,.16),transparent)}
 .hgrid{background-image:radial-gradient(rgba(242,155,180,.55) 1px,transparent 1px);opacity:.6}
@@ -239,8 +239,8 @@ header.glass{border-radius:30px}
 @keyframes imgin{from{opacity:0;filter:blur(8px)}to{opacity:1;filter:none}}
 @keyframes wob{0%,100%{transform:rotate(0)}25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}
 #bg::before,#bg::after{content:"";position:absolute;width:55vmax;height:55vmax;border-radius:50%;filter:blur(70px);opacity:.6;animation:blob 26s ease-in-out infinite alternate}
-#bg::before{left:-16vmax;top:-14vmax;background:radial-gradient(circle,#ffbfd3,transparent 66%)}
-#bg::after{right:-20vmax;bottom:-20vmax;background:radial-gradient(circle,#b9d9ff,transparent 66%);animation-direction:alternate-reverse;animation-delay:-9s}
+#bg::before{left:-16vmax;top:-14vmax;background:radial-gradient(circle,var(--b1),transparent 66%)}
+#bg::after{right:-20vmax;bottom:-20vmax;background:radial-gradient(circle,var(--b2),transparent 66%);animation-direction:alternate-reverse;animation-delay:-9s}
 #prog{position:fixed;top:0;left:0;height:3px;width:100%;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,var(--gold),var(--gold2));z-index:120;pointer-events:none;border-radius:0 3px 3px 0}
 .glass{background:linear-gradient(135deg,rgba(255,255,255,.62),rgba(255,255,255,.22));-webkit-backdrop-filter:blur(22px) saturate(1.9) brightness(1.04);backdrop-filter:blur(22px) saturate(1.9) brightness(1.04);border:1px solid rgba(255,255,255,.75);box-shadow:inset 0 1.5px 1px rgba(255,255,255,.95),inset 0 -1.5px 2px rgba(255,255,255,.45),inset 0 0 24px rgba(255,255,255,.4),0 12px 34px rgba(214,150,175,.22)}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass{background:rgba(255,255,255,.96)}}
@@ -286,6 +286,13 @@ img.thumb{animation:imgin .7s ease both}
 .mbox h2{padding-right:46px}
 @media(prefers-reduced-motion:reduce){#list{transition:none}#list.swap-in,.chip.pop,.modal,.modal.closing,.modal.closing .mbox{animation:none}}
 .btn2:focus:not(:focus-visible),.chip:focus:not(:focus-visible){outline:none}
+
+/* ---------- Festival ---------- */
+@keyframes fall{0%{transform:translate3d(0,-12vh,0) rotate(0);opacity:0}10%{opacity:.9}90%{opacity:.8}100%{transform:translate3d(var(--dx,0),112vh,0) rotate(300deg);opacity:0}}
+.fe{position:absolute;top:0;pointer-events:none;user-select:none;animation:fall linear infinite;will-change:transform;filter:drop-shadow(0 2px 3px rgba(0,0,0,.12))}
+.fbadge{font-size:1.6rem;line-height:1;animation:bob 3s ease-in-out infinite;display:inline-block}
+html[data-fest]{transition:background-color .6s}
+@media(prefers-reduced-motion:reduce){.fe{display:none}.fbadge{animation:none}}
 </style>
 </head>
 <body>
@@ -353,25 +360,43 @@ var CT = { Sweden: ["🇸🇪", "สวีเดน", "#7fa8d9"], Norway: ["🇳
 function ci(c) { return CT[c] || ["📰", c, "#c9a227"]; }
 
 var FESTIVALS = {
-  newyear: { gold: "#f0b44c", gold2: "#a86a10" },
-  christmas: { gold: "#ee7b82", gold2: "#2f7d57" },
-  valentine: { gold: "#f27a9a", gold2: "#c0305f" },
-  songkran: { gold: "#6cc0e4", gold2: "#1f759c" },
-  halloween: { gold: "#f5a35a", gold2: "#7a4cb8" },
-  cny: { gold: "#ee7068", gold2: "#a87410" }
+  newyear:   { gold: "#f0b44c", gold2: "#9a6000", t: ["#fff3d6", "#efe9ff", "#ffe9ef"], b: ["#ffe08a", "#d4c4ff"], emoji: ["✨", "🎆", "🎉", "🥂"], icon: "🎆" },
+  christmas: { gold: "#ee7b82", gold2: "#2f7d57", t: ["#ffe3e3", "#e3f5ea", "#fff6e0"], b: ["#ffb3b8", "#b8e6c9"], emoji: ["❄️", "❄️", "🎄", "⭐", "🎁"], icon: "🎄" },
+  valentine: { gold: "#f27a9a", gold2: "#c0305f", t: ["#ffdfe9", "#ffe9f5", "#fff0f0"], b: ["#ffb0c8", "#ffd1e8"], emoji: ["💗", "💕", "🌸", "💖"], icon: "💗" },
+  songkran:  { gold: "#6cc0e4", gold2: "#1f759c", t: ["#dff3ff", "#e3fbff", "#fffbe0"], b: ["#a8dcf5", "#b9f0f0"], emoji: ["💦", "💧", "🌺", "💧"], icon: "💦" },
+  halloween: { gold: "#f5a35a", gold2: "#7a4cb8", t: ["#ffe9d6", "#ece3ff", "#fff3e0"], b: ["#ffc896", "#cdb8f5"], emoji: ["🎃", "🦇", "👻", "🎃"], icon: "🎃" },
+  cny:       { gold: "#f2615a", gold2: "#b3261e", t: ["#ffe0dc", "#fff0cf", "#ffe9d6"], b: ["#ffb3ab", "#ffe08a"], emoji: ["🧧", "🏮", "✨", "🐉"], icon: "🧧" }
 };
 function hexToRgba(hex, a) {
   var h = hex.replace("#", "");
-  var r = parseInt(h.substr(0, 2), 16), g = parseInt(h.substr(2, 2), 16), b = parseInt(h.substr(4, 2), 16);
-  return "rgba(" + r + "," + g + "," + b + "," + a + ")";
+  var r = parseInt(h.substr(0, 2), 16), g = parseInt(h.substr(2, 2), 16), bb = parseInt(h.substr(4, 2), 16);
+  return "rgba(" + r + "," + g + "," + bb + "," + a + ")";
 }
 function applyFestival(key) {
   var f = FESTIVALS[key];
   if (!f) return;
-  var root = document.documentElement.style;
-  root.setProperty("--gold", f.gold);
-  root.setProperty("--gold2", f.gold2);
-  root.setProperty("--bd", hexToRgba(f.gold, 0.26));
+  var root = document.documentElement, st = root.style;
+  st.setProperty("--gold", f.gold);
+  st.setProperty("--gold2", f.gold2);
+  st.setProperty("--bd", hexToRgba(f.gold, 0.38));
+  st.setProperty("--t1", f.t[0]); st.setProperty("--t2", f.t[1]); st.setProperty("--t3", f.t[2]);
+  st.setProperty("--b1", f.b[0]); st.setProperty("--b2", f.b[1]);
+  root.setAttribute("data-fest", key);
+  var m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = f.t[0];
+  var br = document.querySelector(".brandrow");
+  if (br && !$("festBadge")) {
+    var bd = document.createElement("span"); bd.id = "festBadge"; bd.className = "fbadge"; bd.textContent = f.icon; bd.setAttribute("aria-hidden", "true"); br.appendChild(bd);
+  }
+  if (!window.matchMedia("(prefers-reduced-motion:reduce)").matches) {
+    var bg = $("bg"), n = window.innerWidth < 560 ? 9 : 16;
+    for (var i = 0; i < n; i++) {
+      var e = document.createElement("span"); e.className = "fe"; e.textContent = f.emoji[i % f.emoji.length];
+      e.style.left = (Math.random() * 96) + "%"; e.style.fontSize = (14 + Math.random() * 16) + "px";
+      e.style.animationDuration = (9 + Math.random() * 9) + "s"; e.style.animationDelay = (-Math.random() * 14) + "s";
+      e.style.setProperty("--dx", ((Math.random() * 80) - 40) + "px");
+      bg.appendChild(e);
+    }
+  }
 }
 
 function setupLine() {
