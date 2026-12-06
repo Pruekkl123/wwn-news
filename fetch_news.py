@@ -1,3 +1,4 @@
+mkdir -p /tmp/fn2 && cat > /tmp/fn2/fetch_news.py <<'EOF'
 import feedparser
 import json
 import re
@@ -31,6 +32,16 @@ BODY_CHARS = 1000       # ความยาวเนื้อข่าวที
 UA = {"User-Agent": "Mozilla/5.0 (compatible; WWNNewsBot/1.0)"}
 SKIP = ("subscribe", "become a member", "sign up", "cookie", "newsletter", "log in",
         "read also", "read more", "advertisement", "already a member")
+
+# หัวข้อข่าวที่มีคำเหล่านี้จะไม่ถูกเก็บเลย (ทั้งบนเว็บและ LINE) เพราะเป็นข่าวแนวเคล็ดลับ/fun fact ซ้ำๆ
+EXCLUDE_TITLE = ("tips", "tip:", "hack", "fun fact", "did you know", "quiz",
+                 "word of the day", "expression of the day", "phrase of the day",
+                 "saying of the day", "word of the week")
+
+
+def is_filler(title):
+    t = (title or "").lower()
+    return any(k in t for k in EXCLUDE_TITLE)
 
 
 def clean(text, limit=400):
@@ -96,7 +107,7 @@ def item_ts(item):
 
 
 def main():
-    # ข่าวเดิมที่เก็บไว้ (สะสมข้ามรอบ จะได้มีข่าวครบทุกวัน)
+    # ข่าวเดิมที่เก็บไว้ (สะสมข้ามรอบ จะได้มีข่าวครบทุกวัน) — ตัดข่าวแนวเคล็ดลับ/fun fact เก่าที่เคยติดมาออกด้วย
     try:
         with open(OUT, encoding="utf-8") as f:
             old = json.load(f)
@@ -104,7 +115,10 @@ def main():
         old = []
     cutoff = datetime.now() - timedelta(days=MAX_AGE_DAYS)
     cutoff_ms = int(cutoff.timestamp() * 1000)
-    items = {i["url"]: i for i in old if i.get("url") and item_ts(i) >= cutoff_ms}
+    items = {
+        i["url"]: i for i in old
+        if i.get("url") and item_ts(i) >= cutoff_ms and not is_filler(i.get("title"))
+    }
     print(f"เก็บข่าวเดิมไว้ {len(items)} ข่าว")
 
     new_count = 0
@@ -118,6 +132,8 @@ def main():
             for entry in feed.entries[:PER_FEED]:
                 link = getattr(entry, "link", "")
                 if not link or link in items:
+                    continue
+                if is_filler(getattr(entry, "title", "")):
                     continue
                 if getattr(entry, "published_parsed", None):
                     dt = datetime.fromtimestamp(calendar.timegm(entry.published_parsed))
@@ -147,6 +163,7 @@ def main():
             print(f"{category}: ข่าวใหม่ {added}")
         except Exception as e:
             print(f"Error fetching {category}: {e}")
+
     # กันข่าวซ้ำ: The Local มักแปะข่าวเดียวกันซ้ำในหลายประเทศ (หัวข้อเหมือนกันเป๊ะ แค่คนละโดเมน)
     # เก็บไว้แค่ชิ้นที่ใหม่สุด ชิ้นที่เหลือตัดทิ้งไปเลย ไม่ขึ้นทั้งบนเว็บและใน LINE
     seen_titles = {}
@@ -156,6 +173,7 @@ def main():
             del items[n["url"]]
         else:
             seen_titles[norm] = n["url"]
+
     # กันรูปซ้ำ: ถ้าหลายข่าวใช้รูปเดียวกัน ให้ข่าวที่ใหม่สุดได้รูปจริง ที่เหลือใช้รูปสุ่มแทน
     seen_img = set()
     for n in sorted(items.values(), key=item_ts, reverse=True):
@@ -174,7 +192,7 @@ def main():
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(result, f, ensure_ascii=False, indent=2)
 
-        per_day = Counter(datetime.fromtimestamp(item_ts(n) / 1000).strftime("%b %d, %Y") for n in result)
+    per_day = Counter(datetime.fromtimestamp(item_ts(n) / 1000).strftime("%b %d, %Y") for n in result)
     for day in sorted(per_day, key=lambda d: datetime.strptime(d, "%b %d, %Y"), reverse=True):
         mark = "" if per_day[day] >= MIN_PER_DAY else f"  <-- น้อยกว่า {MIN_PER_DAY}"
         print(f"{day}: {per_day[day]} ข่าว{mark}")
@@ -183,3 +201,58 @@ def main():
 
 if __name__ == "__main__":
     main()
+EOF
+python3 -c "import ast; ast.parse(open('/tmp/fn2/fetch_news.py',encoding='utf-8').read()); print('syntax ok')"
+
+python3 - <<'EOF'
+import sys, types, os, json
+from datetime import datetime, timedelta
+fp = types.ModuleType("feedparser")
+class E: pass
+def parse(url):
+    c = url.split('/')[-1]
+    class F: pass
+    f = F(); f.entries = []
+    titles = [
+        f"{c} real news story one",
+        f"Top 5 tips for surviving winter in {c}",
+        f"{c} fun fact of the day: something interesting",
+        f"{c} word of the day: hygge",
+        f"{c} real news story two",
+        f"Life hacks for expats in {c}",
+    ]
+    for i, title in enumerate(titles):
+        e = E(); e.title = title; e.link = f"https://t.{c}/a{i}"; e.summary = "s"
+        e.published_parsed = (datetime.now() - timedelta(hours=i)).timetuple()
+        f.entries.append(e)
+    return f
+fp.parse = parse
+sys.modules['feedparser'] = fp
+import importlib.util
+spec = importlib.util.spec_from_file_location("fn", "/tmp/fn2/fetch_news.py")
+fn = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(fn)
+fn.time.sleep = lambda s: None
+fn.page_info = lambda u: (None, "body text")
+fn.OUT = "/tmp/fn2/test_news.json"
+if os.path.exists(fn.OUT):
+    os.remove(fn.OUT)
+
+# สร้างไฟล์เก่าที่มีข่าว filler ติดมาด้วย เพื่อทดสอบว่าถูกตัดออก
+old = [
+    {"id": 1, "title": "Old real Sweden news", "cat": "Sweden", "date": "Dec 02, 2026",
+     "ts": int(datetime.now().timestamp() * 1000), "img": "x", "desc": "d", "url": "https://old/1"},
+    {"id": 2, "title": "Top tips for learning Swedish fast", "cat": "Sweden", "date": "Dec 02, 2026",
+     "ts": int(datetime.now().timestamp() * 1000), "img": "x", "desc": "d", "url": "https://old/2"},
+]
+json.dump(old, open(fn.OUT, "w", encoding="utf-8"))
+
+fn.main()
+result = json.load(open(fn.OUT, encoding="utf-8"))
+titles = [n["title"].lower() for n in result]
+print("จำนวนข่าวทั้งหมดหลังกรอง:", len(result))
+print("มีข่าว tips หลุดมาไหม:", any("tip" in t or "hack" in t for t in titles))
+print("มีข่าว fun fact/word of day หลุดมาไหม:", any("fun fact" in t or "word of the day" in t for t in titles))
+print("ข่าวเก่าที่เป็น tips ถูกลบออกจาก news.json เดิมไหม:", not any("learning swedish fast" in t for t in titles))
+print("ตัวอย่างหัวข้อที่เหลือ:", titles)
+EOF
