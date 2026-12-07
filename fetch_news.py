@@ -1,4 +1,3 @@
-mkdir -p /tmp/fn2 && cat > /tmp/fn2/fetch_news.py <<'EOF'
 import feedparser
 import json
 import re
@@ -201,58 +200,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-EOF
-python3 -c "import ast; ast.parse(open('/tmp/fn2/fetch_news.py',encoding='utf-8').read()); print('syntax ok')"
-
-python3 - <<'EOF'
-import sys, types, os, json
-from datetime import datetime, timedelta
-fp = types.ModuleType("feedparser")
-class E: pass
-def parse(url):
-    c = url.split('/')[-1]
-    class F: pass
-    f = F(); f.entries = []
-    titles = [
-        f"{c} real news story one",
-        f"Top 5 tips for surviving winter in {c}",
-        f"{c} fun fact of the day: something interesting",
-        f"{c} word of the day: hygge",
-        f"{c} real news story two",
-        f"Life hacks for expats in {c}",
-    ]
-    for i, title in enumerate(titles):
-        e = E(); e.title = title; e.link = f"https://t.{c}/a{i}"; e.summary = "s"
-        e.published_parsed = (datetime.now() - timedelta(hours=i)).timetuple()
-        f.entries.append(e)
-    return f
-fp.parse = parse
-sys.modules['feedparser'] = fp
-import importlib.util
-spec = importlib.util.spec_from_file_location("fn", "/tmp/fn2/fetch_news.py")
-fn = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(fn)
-fn.time.sleep = lambda s: None
-fn.page_info = lambda u: (None, "body text")
-fn.OUT = "/tmp/fn2/test_news.json"
-if os.path.exists(fn.OUT):
-    os.remove(fn.OUT)
-
-# สร้างไฟล์เก่าที่มีข่าว filler ติดมาด้วย เพื่อทดสอบว่าถูกตัดออก
-old = [
-    {"id": 1, "title": "Old real Sweden news", "cat": "Sweden", "date": "Dec 02, 2026",
-     "ts": int(datetime.now().timestamp() * 1000), "img": "x", "desc": "d", "url": "https://old/1"},
-    {"id": 2, "title": "Top tips for learning Swedish fast", "cat": "Sweden", "date": "Dec 02, 2026",
-     "ts": int(datetime.now().timestamp() * 1000), "img": "x", "desc": "d", "url": "https://old/2"},
-]
-json.dump(old, open(fn.OUT, "w", encoding="utf-8"))
-
-fn.main()
-result = json.load(open(fn.OUT, encoding="utf-8"))
-titles = [n["title"].lower() for n in result]
-print("จำนวนข่าวทั้งหมดหลังกรอง:", len(result))
-print("มีข่าว tips หลุดมาไหม:", any("tip" in t or "hack" in t for t in titles))
-print("มีข่าว fun fact/word of day หลุดมาไหม:", any("fun fact" in t or "word of the day" in t for t in titles))
-print("ข่าวเก่าที่เป็น tips ถูกลบออกจาก news.json เดิมไหม:", not any("learning swedish fast" in t for t in titles))
-print("ตัวอย่างหัวข้อที่เหลือ:", titles)
-EOF
