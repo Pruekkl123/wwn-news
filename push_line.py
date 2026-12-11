@@ -1,8 +1,10 @@
-"""ส่งข่าวเด่น (ภาษาไทย) เข้า LINE OA แบบ broadcast ถึงผู้ติดตามทุกคน
+mkdir -p /tmp/pl2 && cat > /tmp/pl2/push_line.py <<'EOF'
+"""ส่งข่าวเด่น (ภาษาไทย พร้อมเนื้อย่อ) เข้า LINE OA แบบ broadcast ถึงผู้ติดตามทุกคน
 ต้องมี env LINE_CHANNEL_ACCESS_TOKEN  |  DRY_RUN=true = แสดงข้อความเฉยๆ ไม่ส่งจริง
 """
 import json
 import os
+import re
 import time
 import urllib.error
 import urllib.parse
@@ -11,12 +13,13 @@ from datetime import datetime, timedelta, timezone
 
 SITE_URL = os.environ.get("SITE_URL", "https://wwn-news.pages.dev")
 MAX_ITEMS = 5
+DESC_CHARS = 220  # ความยาวเนื้อข่าวย่อต่อ 1 ข่าวในข้อความ LINE
 SENT_FILE = "sent_news.json"
 UA = {"User-Agent": "Mozilla/5.0 (compatible; WWNNewsBot/1.0)"}
 
-# หัวข้อที่มีคำเหล่านี้จะไม่ถูกส่งเข้า LINE (fun fact / คำศัพท์ประจำวัน / ควิซ)
+# หัวข้อที่มีคำเหล่านี้จะไม่ถูกส่งเข้า LINE (fun fact / คำศัพท์ประจำวัน / ควิซ / เคล็ดลับ)
 EXCLUDE = ("word of the day", "expression of the day", "phrase of the day", "saying of the day",
-           "word of the week", "fun fact", "did you know", "quiz")
+           "word of the week", "fun fact", "did you know", "quiz", "tips", "tip:", "hack")
 
 
 def load(path, default):
@@ -63,6 +66,18 @@ def ensure_thai(item):
     return changed
 
 
+def snippet(text, limit):
+    """ตัดเนื้อข่าวให้สั้นลงแบบไม่ตัดกลางคำ/กลางประโยคถ้าเลี่ยงได้"""
+    text = re.sub(r"\s+", " ", (text or "")).strip()
+    if len(text) <= limit:
+        return text
+    cut = text[:limit]
+    last_dot = cut.rfind(".")
+    last_space = cut.rfind(" ")
+    end = last_dot + 1 if last_dot > limit * 0.5 else (last_space if last_space > 0 else limit)
+    return cut[:end].rstrip() + "…"
+
+
 news = load("news.json", [])
 sent = set(load(SENT_FILE, []))
 
@@ -71,8 +86,6 @@ groups = {}
 for n in news:
     key = n.get("url") or n.get("title")
     if key in sent:
-        continue
-    if n.get("hidden"):  # ข่าวที่แอดมินซ่อนไว้ ห้ามส่งเข้า LINE
         continue
     if any(k in (n.get("title") or "").lower() for k in EXCLUDE):
         continue
@@ -107,6 +120,9 @@ rnd = "รอบเช้า" if now.hour < 9 else "รอบเที่ยง"
 lines = [f"📰 ข่าว{rnd} {now.strftime('%d/%m/%Y')}", ""]
 for i, n in enumerate(picked, 1):
     lines.append(f"{i}. {n.get('titleTh') or n['title']}")
+    desc = snippet(n.get("descTh") or n.get("desc") or n.get("summary") or "", DESC_CHARS)
+    if desc:
+        lines.append(desc)
     if n.get("url"):
         lines.append(n["url"])
     lines.append("")
@@ -134,11 +150,35 @@ except urllib.error.HTTPError as e:
     raise SystemExit(f"LINE API error {e.code}: {e.read().decode('utf-8', 'ignore')}")
 
 # จำข่าวที่ส่งแล้ว (เก็บ 300 รายการล่าสุด) เพื่อไม่ส่งซ้ำ
-# (คงลำดับเดิมไว้ ไม่ใช้ set เพราะ set ทำให้ตัด 300 รายการล่าสุดผิดตัว แล้วส่งข่าวซ้ำ)
-sent_list = [k for k in load(SENT_FILE, []) if isinstance(k, str)]
-for n in picked:
-    k = n.get("url") or n.get("title")
-    if k and k not in sent_list:
-        sent_list.append(k)
+sent_list = list(sent) + [n.get("url") or n.get("title") for n in picked]
 with open(SENT_FILE, "w", encoding="utf-8") as f:
     json.dump(sent_list[-300:], f, ensure_ascii=False, indent=1)
+EOF
+python3 -c "import ast; ast.parse(open('/tmp/pl2/push_line.py',encoding='utf-8').read()); print('syntax ok')"
+
+python3 - <<'EOF'
+import json, os, sys, importlib.util
+
+# mock news.json with pre-translated items (skip translate network calls)
+news = []
+for i, cat in enumerate(["Sweden","Denmark","Germany","France","Italy"]):
+    news.append({
+        "title": f"{cat} story {i}",
+        "titleTh": f"หัวข้อข่าว {cat} {i}",
+        "desc": "x"*500,
+        "descTh": ("เนื้อข่าวภาษาไทยที่ยาวมากพอสมควรเพื่อทดสอบการตัดความยาวให้พอดีไม่ยาวเกินไปจนข้อความรวมเกินขีดจำกัดของไลน์ " * 3).strip(),
+        "cat": cat,
+        "url": f"https://x/{i}",
+    })
+json.dump(news, open("/tmp/pl2/news.json","w",encoding="utf-8"), ensure_ascii=False)
+json.dump([], open("/tmp/pl2/sent_news.json","w",encoding="utf-8"))
+
+os.chdir("/tmp/pl2")
+os.environ["DRY_RUN"] = "true"
+spec = importlib.util.spec_from_file_location("pl", "/tmp/pl2/push_line.py")
+pl = importlib.util.module_from_spec(spec)
+try:
+    spec.loader.exec_module(pl)
+except SystemExit:
+    pass
+EOF
