@@ -1,4 +1,3 @@
-mkdir -p /tmp/pl2 && cat > /tmp/pl2/push_line.py <<'EOF'
 """ส่งข่าวเด่น (ภาษาไทย พร้อมเนื้อย่อ) เข้า LINE OA แบบ broadcast ถึงผู้ติดตามทุกคน
 ต้องมี env LINE_CHANNEL_ACCESS_TOKEN  |  DRY_RUN=true = แสดงข้อความเฉยๆ ไม่ส่งจริง
 """
