@@ -1,4 +1,4 @@
-// Cloudflare Pages Function: /api/admin (v2.5 — Auto version numbering)
+// Cloudflare Pages Function: /api/admin (v2.6 — Fix auto version naming)
 const GH = "https://api.github.com";
 
 function b64encodeUtf8(str) {
@@ -251,7 +251,9 @@ async function handle(ctx) {
 
   if (action === "save-version") {
     var sn = data.name ? vName(data.name) : await getNextVersionName(env);
-    if (!sn) return jsonRes({ error: "ชื่อเวอร์ชันไม่ถูกต้อง (ต้องเป็น v2.5.x)" }, 400);
+    if (!sn) {
+      sn = await getNextVersionName(env);
+    }
     var html;
     if (typeof data.content === "string" && data.content.trim()) {
       html = data.content;
