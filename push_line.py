@@ -1,5 +1,6 @@
 """ส่งข่าวเด่น (ภาษาไทย พร้อมเนื้อย่อ) เข้า LINE OA แบบ broadcast ถึงผู้ติดตามทุกคน
-ต้องมี env LINE_CHANNEL_ACCESS_TOKEN  |  DRY_RUN=true = แสดงข้อความเฉยๆ ไม่ส่งจริง
+env: LINE_CHANNEL_ACCESS_TOKEN (จำเป็น) | DRY_RUN=true = แสดงข้อความเฉยๆ ไม่ส่งจริง | SITE_URL (ไม่บังคับ)
+ข่าวที่แปลไทยไม่สำเร็จจะไม่ถูกส่ง และไม่ถูกบันทึกว่าส่งแล้ว (รอบหน้าจะลองใหม่)
 """
 import json
 import os
@@ -10,15 +11,22 @@ import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
 
-SITE_URL = os.environ.get("SITE_URL", "https://wwn-news.pages.dev")
+SITE_URL = os.environ.get("SITE_URL", "https://wwn-news.pages.dev").rstrip("/")
 MAX_ITEMS = 5
-DESC_CHARS = 220  # ความยาวเนื้อข่าวย่อต่อ 1 ข่าวในข้อความ LINE
+CANDIDATES = 15
+DESC_CHARS = 220
+DESC_SRC_CHARS = 400
 SENT_FILE = "sent_news.json"
-UA = {"User-Agent": "Mozilla/5.0 (compatible; WWNNewsBot/1.0)"}
+UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+                    "(KHTML, like Gecko) Chrome/124.0 Safari/537.36"}
+THAI = re.compile(r"[\u0E00-\u0E7F]")
 
-# หัวข้อที่มีคำเหล่านี้จะไม่ถูกส่งเข้า LINE (fun fact / คำศัพท์ประจำวัน / ควิซ / เคล็ดลับ)
 EXCLUDE = ("word of the day", "expression of the day", "phrase of the day", "saying of the day",
            "word of the week", "fun fact", "did you know", "quiz", "tips", "tip:", "hack")
+
+
+def has_thai(s):
+    return bool(s and THAI.search(s))
 
 
 def load(path, default):
@@ -29,155 +37,162 @@ def load(path, default):
         return default
 
 
-def get_json(url, timeout=12):
+def http_get(url, timeout=15):
     req = urllib.request.Request(url, headers=UA)
     with urllib.request.urlopen(req, timeout=timeout) as r:
-        return json.loads(r.read().decode("utf-8"))
+        return r.read().decode("utf-8", "ignore")
 
 
-def translate_one(text):
-    """แปลข้อความเดียวผ่านฟังก์ชันแปลของเว็บเราเอง (/api/translate) ถ้าไม่สำเร็จคืนค่าว่าง"""
+def via_proxy(text):
+    raw = http_get(SITE_URL + "/api/translate?q=" + urllib.parse.quote(text))
+    try:
+        j = json.loads(raw)
+    except ValueError:
+        raise RuntimeError("proxy ตอบกลับไม่ใช่ JSON: " + raw[:120].replace("\n", " "))
+    if isinstance(j, str):
+        return j
+    return j.get("text") or j.get("translated") or j.get("translation") or j.get("result") or ""
+
+
+def via_google(text):
+    url = ("https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=th&dt=t&q="
+           + urllib.parse.quote(text))
+    j = json.loads(http_get(url))
+    return "".join(seg[0] for seg in (j[0] or []) if seg and seg[0])
+
+
+def translate(text):
+    text = (text or "").strip()[:1500]
     if not text:
         return ""
-    try:
-        j = get_json(SITE_URL.rstrip("/") + "/api/translate?q=" + urllib.parse.quote(text[:1500]))
-        return j.get("text", "") or ""
-    except Exception as e:
-        print(f"translate error: {e}")
-        return ""
-
-
-def ensure_thai(item):
-    """เติม titleTh/descTh ให้ข่าวที่เลือกจะส่ง ถ้ายังไม่มี (แปลเฉพาะตอนนี้ ไม่ยุ่งกับข่าวอื่นทั้งหมด)"""
-    changed = False
-    if not item.get("titleTh"):
-        th = translate_one(item.get("title", ""))
-        if th:
-            item["titleTh"] = th
-            changed = True
-        time.sleep(0.4)
-    if not item.get("descTh"):
-        th = translate_one(item.get("desc", "") or item.get("summary", ""))
-        if th:
-            item["descTh"] = th
-            changed = True
-        time.sleep(0.4)
-    return changed
+    for attempt in range(3):
+        for name, fn in (("proxy", via_proxy), ("google", via_google)):
+            try:
+                out = fn(text)
+                if has_thai(out):
+                    return out
+                print(f"  [{name}] ได้ผลลัพธ์แต่ไม่ใช่ภาษาไทย: {out[:60]!r}")
+            except urllib.error.HTTPError as e:
+                print(f"  [{name}] HTTP {e.code}")
+            except Exception as e:
+                print(f"  [{name}] error: {e}")
+            time.sleep(0.5)
+        wait = 3 * (attempt + 1)
+        print(f"  แปลไม่สำเร็จ รอ {wait} วินาทีแล้วลองใหม่ ({attempt + 1}/3)")
+        time.sleep(wait)
+    return ""
 
 
 def snippet(text, limit):
-    """ตัดเนื้อข่าวให้สั้นลงแบบไม่ตัดกลางคำ/กลางประโยคถ้าเลี่ยงได้"""
     text = re.sub(r"\s+", " ", (text or "")).strip()
     if len(text) <= limit:
         return text
     cut = text[:limit]
-    last_dot = cut.rfind(".")
-    last_space = cut.rfind(" ")
-    end = last_dot + 1 if last_dot > limit * 0.5 else (last_space if last_space > 0 else limit)
+    last_dot = max(cut.rfind("."), cut.rfind(" "))
+    end = last_dot + 1 if last_dot > limit * 0.5 else limit
     return cut[:end].rstrip() + "…"
 
 
-news = load("news.json", [])
-sent = set(load(SENT_FILE, []))
+def ensure_thai(item):
+    if not has_thai(item.get("titleTh")):
+        print(f"แปลหัวข้อ: {item.get('title', '')[:70]}")
+        th = translate(item.get("title", ""))
+        if not th:
+            return False
+        item["titleTh"] = th
+    if not has_thai(item.get("descTh")):
+        src = snippet(item.get("desc") or item.get("summary") or "", DESC_SRC_CHARS)
+        if src:
+            th = translate(src)
+            if th:
+                item["descTh"] = th
+            else:
+                item.pop("descTh", None)
+    return True
 
-# เลือกข่าวที่ยังไม่เคยส่ง สลับหมวดละข่าว (Sweden, Denmark, ...) จนครบ MAX_ITEMS
-groups = {}
-for n in news:
-    key = n.get("url") or n.get("title")
-    if key in sent:
-        continue
-    if any(k in (n.get("title") or "").lower() for k in EXCLUDE):
-        continue
-    groups.setdefault(n.get("cat", ""), []).append(n)
 
-picked = []
-while len(picked) < MAX_ITEMS and any(groups.values()):
-    for cat in list(groups):
-        if groups[cat] and len(picked) < MAX_ITEMS:
-            picked.append(groups[cat].pop(0))
+def round_robin(groups, limit):
+    out = []
+    while len(out) < limit and any(groups.values()):
+        for cat in list(groups):
+            if groups[cat] and len(out) < limit:
+                out.append(groups[cat].pop(0))
+    return out
 
-if not picked:
-    print("ไม่มีข่าวใหม่ที่ยังไม่เคยส่ง ข้ามการส่งรอบนี้")
-    raise SystemExit(0)
 
-# แปลเฉพาะข่าวที่เลือกจะส่งจริง (ไม่กี่ชิ้น จึงไม่โดนจำกัดสิทธิ์เหมือนแปลทีเดียวทั้งหมด)
-news_changed = False
-for n in picked:
-    if ensure_thai(n):
-        news_changed = True
+def main():
+    news = load("news.json", [])
+    sent = set(load(SENT_FILE, []))
 
-if news_changed:
+    groups = {}
+    for n in news:
+        key = n.get("url") or n.get("title")
+        if key in sent or n.get("hidden") or n.get("breaking"):
+            continue
+        if any(k in (n.get("title") or "").lower() for k in EXCLUDE):
+            continue
+        groups.setdefault(n.get("cat", ""), []).append(n)
+
+    candidates = round_robin(groups, CANDIDATES)
+    if not candidates:
+        print("ไม่มีข่าวใหม่ที่ยังไม่เคยส่ง ข้ามการส่งรอบนี้")
+        return
+
+    picked, failed = [], 0
+    for n in candidates:
+        if len(picked) >= MAX_ITEMS:
+            break
+        if ensure_thai(n):
+            picked.append(n)
+        else:
+            failed += 1
+            print(f"ข้ามข่าวนี้ (แปลไม่สำเร็จ): {n.get('title', '')[:70]}")
+
+    with open("news.json", "w", encoding="utf-8") as f:
+        json.dump(news, f, ensure_ascii=False, indent=2)
+    print(f"แปลสำเร็จ {len(picked)} ข่าว, ล้มเหลว {failed} ข่าว (บันทึกคำแปลลง news.json แล้ว)")
+
+    if not picked:
+        raise SystemExit("แปลไทยไม่สำเร็จเลยสักข่าว — ยกเลิกการส่งรอบนี้ (ไม่ส่งภาษาอังกฤษ)")
+
+    now = datetime.now(timezone.utc) + timedelta(hours=7)
+    rnd = "รอบเช้า" if now.hour < 9 else "รอบเที่ยง" if now.hour < 15 else "รอบเย็น"
+    lines = [f"📰 ข่าว{rnd} {now.strftime('%d/%m/%Y')}", ""]
+    for i, n in enumerate(picked, 1):
+        lines.append(f"{i}. {n['titleTh']}")
+        desc = snippet(n.get("descTh", ""), DESC_CHARS)
+        if has_thai(desc):
+            lines.append(desc)
+        if n.get("url"):
+            lines.append(n["url"])
+        lines.append("")
+    lines.append(f"อ่านข่าวทั้งหมด: {SITE_URL}")
+    text = "\n".join(lines)[:4900]
+
+    if os.environ.get("DRY_RUN", "").lower() == "true":
+        print("[DRY RUN] ข้อความที่จะส่ง:\n" + text)
+        return
+
+    token = os.environ.get("LINE_CHANNEL_ACCESS_TOKEN")
+    if not token:
+        raise SystemExit("ยังไม่ได้ตั้ง LINE_CHANNEL_ACCESS_TOKEN")
+
+    req = urllib.request.Request(
+        "https://api.line.me/v2/bot/message/broadcast",
+        data=json.dumps({"messages": [{"type": "text", "text": text}]}).encode("utf-8"),
+        headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
+        method="POST",
+    )
     try:
-        with open("news.json", "w", encoding="utf-8") as f:
-            json.dump(news, f, ensure_ascii=False, indent=2)
-        print("บันทึกคำแปลที่เพิ่งแปลกลับลง news.json แล้ว")
-    except Exception as e:
-        print(f"บันทึก news.json ไม่สำเร็จ: {e}")
+        with urllib.request.urlopen(req, timeout=20) as r:
+            print("ส่งเข้า LINE OA สำเร็จ:", r.status)
+    except urllib.error.HTTPError as e:
+        raise SystemExit(f"LINE API error {e.code}: {e.read().decode('utf-8', 'ignore')}")
 
-now = datetime.now(timezone.utc) + timedelta(hours=7)
-rnd = "รอบเช้า" if now.hour < 9 else "รอบเที่ยง" if now.hour < 15 else "รอบเย็น"
-lines = [f"📰 ข่าว{rnd} {now.strftime('%d/%m/%Y')}", ""]
-for i, n in enumerate(picked, 1):
-    lines.append(f"{i}. {n.get('titleTh') or n['title']}")
-    desc = snippet(n.get("descTh") or n.get("desc") or n.get("summary") or "", DESC_CHARS)
-    if desc:
-        lines.append(desc)
-    if n.get("url"):
-        lines.append(n["url"])
-    lines.append("")
-lines.append(f"อ่านข่าวทั้งหมด: {SITE_URL}")
-text = "\n".join(lines)[:4900]
+    sent_list = list(sent) + [n.get("url") or n.get("title") for n in picked]
+    with open(SENT_FILE, "w", encoding="utf-8") as f:
+        json.dump(sent_list[-300:], f, ensure_ascii=False, indent=1)
 
-if os.environ.get("DRY_RUN", "").lower() == "true":
-    print("[DRY RUN] ข้อความที่จะส่ง:\n" + text)
-    raise SystemExit(0)
 
-token = os.environ.get("LINE_CHANNEL_ACCESS_TOKEN")
-if not token:
-    raise SystemExit("ยังไม่ได้ตั้ง LINE_CHANNEL_ACCESS_TOKEN")
-
-req = urllib.request.Request(
-    "https://api.line.me/v2/bot/message/broadcast",
-    data=json.dumps({"messages": [{"type": "text", "text": text}]}).encode("utf-8"),
-    headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
-    method="POST",
-)
-try:
-    with urllib.request.urlopen(req, timeout=20) as r:
-        print("ส่งเข้า LINE OA สำเร็จ:", r.status)
-except urllib.error.HTTPError as e:
-    raise SystemExit(f"LINE API error {e.code}: {e.read().decode('utf-8', 'ignore')}")
-
-# จำข่าวที่ส่งแล้ว (เก็บ 300 รายการล่าสุด) เพื่อไม่ส่งซ้ำ
-sent_list = list(sent) + [n.get("url") or n.get("title") for n in picked]
-with open(SENT_FILE, "w", encoding="utf-8") as f:
-    json.dump(sent_list[-300:], f, ensure_ascii=False, indent=1)
-EOF
-python3 -c "import ast; ast.parse(open('/tmp/pl2/push_line.py',encoding='utf-8').read()); print('syntax ok')"
-
-python3 - <<'EOF'
-import json, os, sys, importlib.util
-
-# mock news.json with pre-translated items (skip translate network calls)
-news = []
-for i, cat in enumerate(["Sweden","Denmark","Germany","France","Italy"]):
-    news.append({
-        "title": f"{cat} story {i}",
-        "titleTh": f"หัวข้อข่าว {cat} {i}",
-        "desc": "x"*500,
-        "descTh": ("เนื้อข่าวภาษาไทยที่ยาวมากพอสมควรเพื่อทดสอบการตัดความยาวให้พอดีไม่ยาวเกินไปจนข้อความรวมเกินขีดจำกัดของไลน์ " * 3).strip(),
-        "cat": cat,
-        "url": f"https://x/{i}",
-    })
-json.dump(news, open("/tmp/pl2/news.json","w",encoding="utf-8"), ensure_ascii=False)
-json.dump([], open("/tmp/pl2/sent_news.json","w",encoding="utf-8"))
-
-os.chdir("/tmp/pl2")
-os.environ["DRY_RUN"] = "true"
-spec = importlib.util.spec_from_file_location("pl", "/tmp/pl2/push_line.py")
-pl = importlib.util.module_from_spec(spec)
-try:
-    spec.loader.exec_module(pl)
-except SystemExit:
-    pass
-EOF
+if __name__ == "__main__":
+    main()
