@@ -1,297 +1,755 @@
-// Cloudflare Pages Function: /api/admin  (v2 — รองรับเวอร์ชันหน้าเว็บ)
-const GH = "https://api.github.com";
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#f6f3ec">
+<title>WWN Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mitr:wght@500;600&family=Anuphan:wght@400;500;600&display=swap">
+<style>
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+:root{--bg:#f6f3ec;--side:#fbfaf6;--card:#fff;--ink:#2e3a28;--mute:#8b9083;--line:#ebe6da;--g:#5e7e4e;--g2:#7a9a66;--gs:#eef3e8;--mint:#ecfbf4;--mintb:#a7e6c8;--mintt:#2f6b4f;--red:#e5484d;--r:28px;--font:'Anuphan',system-ui,-apple-system,sans-serif;--head:'Mitr','Anuphan',sans-serif;--ease:cubic-bezier(.2,.8,.2,1)}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.6 var(--font);-webkit-font-smoothing:antialiased;min-height:100dvh}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;text-align:inherit}
+a{color:inherit;text-decoration:none}
+.mute{color:var(--mute)}.small{font-size:13px}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-t small{display:block;font:600 11px/1.2 var(--font);color:var(--g)}
+.logo-t b{display:block;font:600 30px/1 var(--head);color:var(--g);letter-spacing:.02em}
+.logo-t span{display:block;font-size:11px;letter-spacing:.38em;color:var(--g2);margin-top:2px}
+.logo .fl{font-size:34px;animation:bob 4s ease-in-out infinite}
 
-function b64encodeUtf8(str) {
-  var bytes = new TextEncoder().encode(str), binary = "", chunk = 0x8000;
-  for (var i = 0; i < bytes.length; i += chunk) binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
-  return btoa(binary);
-}
-function b64decodeUtf8(str) {
-  var binary = atob(str.replace(/\n/g, "")), bytes = new Uint8Array(binary.length);
-  for (var i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-  return new TextDecoder().decode(bytes);
-}
-function jsonRes(obj, status) {
-  return new Response(JSON.stringify(obj), { status: status || 200, headers: { "content-type": "application/json" } });
-}
-function ghHeaders(env) {
-  return { Authorization: "Bearer " + env.GITHUB_TOKEN, Accept: "application/vnd.github+json", "User-Agent": "wwn-admin" };
-}
-function cUrl(env, path) {
-  return GH + "/repos/" + env.GITHUB_REPO + "/contents/" + path;
-}
+.login{min-height:100dvh;display:grid;place-items:center;padding:20px}
+.lcard{width:min(420px,100%);background:#fff;border-radius:36px;padding:42px 34px;text-align:center;border:1px solid var(--line);box-shadow:0 30px 60px -30px rgba(60,70,40,.35);animation:in .5s var(--ease)}
+.lcard .logo{justify-content:center;margin-bottom:22px}
+.lcard h1{font:600 24px var(--head);margin-bottom:4px}
+.lcard .in{margin:22px 0 14px;text-align:center}
+.lerr{color:var(--red);font-size:14px;margin-top:12px;min-height:20px}
 
-async function ghGetText(env, path) {
-  var url = cUrl(env, path);
-  var r = await fetch(url, { headers: ghHeaders(env) });
-  if (!r.ok) return { ok: false, status: r.status, body: await r.text() };
-  var j = await r.json();
-  if (Array.isArray(j)) return { ok: false, status: 400, body: "path นี้เป็นโฟลเดอร์" };
-  var text;
-  if (j.content && j.encoding === "base64") {
-    text = b64decodeUtf8(j.content);
-  } else {
-    var rr = await fetch(url, { headers: Object.assign({}, ghHeaders(env), { Accept: "application/vnd.github.raw+json" }) });
-    if (!rr.ok) return { ok: false, status: rr.status, body: await rr.text() };
-    text = await rr.text();
+.app{display:grid;grid-template-columns:280px minmax(0,1fr);min-height:100dvh}
+.side{position:sticky;top:0;height:100dvh;background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:28px 20px 18px;overflow:auto}
+.side-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.grp{font-size:13px;color:var(--mute);margin:18px 14px 6px}
+.nav{display:flex;align-items:center;gap:14px;width:100%;padding:12px 18px;border-radius:999px;font-weight:500;color:#4a5542;transition:background .2s,color .2s,box-shadow .25s,transform .2s var(--ease);margin-bottom:2px}
+.nav:hover{background:var(--gs)}
+.nav:active{transform:scale(.97)}
+.nav.on{background:var(--g);color:#fff;box-shadow:0 12px 24px -12px var(--g)}
+.me{margin-top:22px;display:flex;align-items:center;gap:12px;padding:14px;border:1px solid var(--line);border-radius:22px;background:#fff}
+.av{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--gs);font-size:22px;flex:none}
+.me div{min-width:0;flex:1}
+.me b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.me small{color:var(--mute);font-size:13px}
+.copy{font-size:12px;color:var(--mute);margin:14px 6px 0}
+.ib{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;flex:none;background:#fff;color:#5a6450;transition:background .2s,transform .15s}
+.ib:hover{background:var(--gs)}.ib:active{transform:scale(.9)}
+.ib.red{color:var(--red)}
+.ib.plain{border:0;background:none}
+.top{display:none}
+.scrim{display:none}
+main{padding:36px 44px 70px;min-width:0;max-width:1280px}
+.view{animation:in .45s var(--ease)}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+@keyframes bob{50%{transform:translateY(-8px) rotate(-4deg)}}
+@keyframes pl{50%{opacity:.4}}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+.hero{position:relative;overflow:hidden;border-radius:36px;background:var(--g);color:#fff;padding:40px 44px;display:flex;align-items:center;gap:28px;min-height:250px;isolation:isolate}
+.hero::before{content:'';position:absolute;right:-70px;top:-90px;width:400px;height:400px;border-radius:50%;background:rgba(255,255,255,.08);z-index:-1}
+.hero::after{content:'';position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.09) 1px,transparent 1px);background-size:22px 22px;z-index:-1}
+.h-av{width:124px;height:124px;border-radius:50%;background:#fff;color:var(--g);border:6px solid rgba(255,255,255,.35);display:grid;place-items:center;font-size:54px;flex:none}
+.h-tx{min-width:0}
+.h-tx small{font-size:18px;opacity:.75}
+.h-tx h1{font:600 clamp(28px,4vw,46px)/1.15 var(--head);color:#fdf3df;margin:4px 0}
+.h-tx p{opacity:.7}
+.ghost{margin-top:18px;display:inline-flex;align-items:center;gap:10px;padding:12px 24px;border-radius:999px;border:1.5px solid rgba(255,255,255,.45);color:#fff;font-weight:500;transition:background .2s}
+.ghost:hover{background:rgba(255,255,255,.12)}
+.mascot{margin-left:auto;font-size:110px;line-height:1;animation:bob 3.5s ease-in-out infinite;filter:drop-shadow(0 18px 20px rgba(0,0,0,.22))}
+
+.note{margin-top:20px;display:flex;gap:16px;align-items:center;padding:18px 26px;border-radius:26px;background:var(--mint);border:1.5px solid var(--mintb);color:var(--mintt);animation:in .5s var(--ease)}
+.note b{font-weight:500;font-size:17px;display:block}
+.note small{display:block;opacity:.75;font-size:13px}
+.note.bad{background:#fff1f1;border-color:#f3b4b4;color:#9b2c2c}
+.note.warn{background:#fff8e6;border-color:#f0d590;color:#8a6212}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:20px;margin-top:22px}
+.stat{display:block;width:100%;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:24px;position:relative;transition:transform .3s var(--ease),box-shadow .3s}
+.stat:hover{transform:translateY(-4px);box-shadow:0 20px 40px -24px rgba(60,70,40,.35)}
+.ic{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:var(--gs);color:var(--g);flex:none}
+.ic.sm{width:44px;height:44px;border-radius:14px}
+.stat .arr{position:absolute;right:22px;top:22px;color:var(--mute)}
+.stat b{display:block;font:600 40px/1 var(--head);margin-top:30px}
+.stat b.txt{font-size:20px;line-height:1.3;word-break:break-all}
+.stat>span:last-child{color:var(--mute);font-size:15px}
+.quick{display:flex;flex-wrap:wrap;gap:14px;margin-top:22px}
+.qa{display:inline-flex;align-items:center;gap:12px;padding:7px 22px 7px 7px;border-radius:999px;background:#fff;border:1px solid var(--line);font-weight:500;font-size:17px;transition:transform .2s var(--ease),box-shadow .2s}
+.qa:hover{transform:translateY(-2px);box-shadow:0 12px 26px -16px rgba(60,70,40,.4)}
+.qa i{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff}
+
+.cols{display:grid;grid-template-columns:1.2fr 1fr;gap:20px;margin-top:22px;align-items:start}
+.panel{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:26px}
+.ph{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.ph h2{font:600 21px var(--head)}
+.ph .lk{margin-left:auto;color:var(--g);font-weight:500;font-size:15px;cursor:pointer}
+.pt{font:600 30px/1.2 var(--head);margin-bottom:6px}
+.sub{color:var(--mute);margin-bottom:22px}
+.row{display:flex;align-items:center;gap:12px;padding:13px 2px;border-bottom:1px dashed var(--line)}
+.row:last-child{border:0}
+.row .t{flex:1;min-width:0}
+.row .t b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:500;line-height:1.5}
+.row .t small{color:var(--mute);font-size:13px}
+.row.hid .t{opacity:.45}
+.tag{display:inline-block;font-size:12px;padding:1px 10px;border-radius:999px;background:var(--gs);color:var(--g);margin-right:6px}
+.chk{list-style:none;padding:0;display:flex;flex-direction:column;gap:14px;margin-bottom:18px}
+.chk li{display:flex;gap:12px;align-items:flex-start;line-height:1.45}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;margin-top:7px;background:#e0b341;animation:pl 1.4s infinite}
+.dot.ok{background:#3fb26b;animation:none}.dot.bad{background:var(--red);animation:none}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.empty{color:var(--mute);text-align:center;padding:30px 0}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 24px;border-radius:999px;background:var(--g);color:#fff;font-weight:500;transition:transform .15s,opacity .2s,box-shadow .2s;box-shadow:0 10px 20px -12px var(--g);white-space:nowrap}
+.btn:active{transform:scale(.96)}
+.btn:disabled{opacity:.5;pointer-events:none}
+.btn.sm{height:38px;padding:0 16px;font-size:14px}
+.btn.line{background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.btn.red{background:var(--red);box-shadow:0 10px 20px -12px var(--red)}
+.btn.full{width:100%}
+.f{display:block;margin-bottom:16px}
+.f>span,.lbl{display:block;font-size:14px;font-weight:500;margin-bottom:6px;color:#4a5542}
+.in{width:100%;height:50px;padding:0 18px;border-radius:16px;border:1.5px solid var(--line);background:#fdfcf9;outline:none;transition:border-color .2s,box-shadow .2s}
+textarea.in{height:auto;padding:14px 18px;min-height:120px;resize:vertical;line-height:1.6}
+textarea.code{font:13px/1.5 ui-monospace,Menlo,monospace;min-height:300px;white-space:pre;overflow:auto;tab-size:4}
+.in:focus{border-color:var(--g2);box-shadow:0 0 0 4px var(--gs)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+.sw{display:flex;align-items:center;gap:12px;cursor:pointer;margin:4px 0 18px;font-weight:500}
+.sw input{appearance:none;-webkit-appearance:none;width:50px;height:30px;border-radius:999px;background:#d9d4c6;position:relative;transition:background .2s;flex:none;cursor:pointer}
+.sw input::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2);transition:transform .25s var(--ease)}
+.sw input:checked{background:var(--g)}
+.sw input:checked::after{transform:translateX(20px)}
+.chipset{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chp{padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:13px;transition:background .2s}
+.chp:hover{background:var(--gs)}
+.chp.on{background:var(--g);color:#fff;border-color:var(--g)}
+.out{background:#f8f6f0;border-radius:16px;padding:14px 16px;font:13px/1.55 ui-monospace,Menlo,monospace;white-space:pre-wrap;word-break:break-word;max-height:280px;overflow:auto;margin-top:14px}
+.lint{border-radius:16px;padding:12px 16px;margin-bottom:16px;font-size:14px;background:var(--mint);color:var(--mintt)}
+.lint.bad{background:#fff1f1;color:#9b2c2c}
+.lint ul{margin:6px 0 0 18px}
+.fests{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-bottom:12px}
+.fo{border:1.5px solid var(--line);border-radius:18px;padding:12px;text-align:center;background:#fff;cursor:pointer;font-size:14px;transition:border-color .2s,box-shadow .2s}
+.fo input{display:none}
+.fo:has(input:checked){border-color:var(--g);box-shadow:0 0 0 4px var(--gs)}
+.fo i{display:block;font-size:28px;font-style:normal}
+.fo .sw2{display:block;height:6px;border-radius:3px;margin-top:8px}
+.lineprev{background:#8aa4c4;border-radius:22px;padding:18px;min-height:160px}
+.bub{background:#fff;border-radius:6px 18px 18px 18px;padding:12px 14px;white-space:pre-wrap;font-size:14px;max-width:92%;word-break:break-word}
+.annprev{padding:12px 18px;border-radius:16px;background:#0c1324;color:#eef1f8;border:1px solid rgba(217,178,95,.45);font-size:14.5px}
+
+.vers{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+.vc{background:#fff;border:1.5px solid var(--line);border-radius:26px;padding:22px;display:flex;flex-direction:column;gap:8px;transition:transform .3s var(--ease),box-shadow .3s;animation:in .45s var(--ease) both}
+.vc:hover{transform:translateY(-3px);box-shadow:0 20px 40px -26px rgba(60,70,40,.4)}
+.vc.on{border-color:var(--g);box-shadow:0 0 0 4px var(--gs)}
+.vc h3{font:600 19px/1.3 var(--head)}
+.vc p{font-size:14px;color:#5a6450}
+.vc .acts{margin-top:auto;padding-top:10px}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:3px 12px;border-radius:999px;background:var(--g);color:#fff;width:max-content}
+.live::before{content:'';width:7px;height:7px;border-radius:50%;background:#b6f5a0;animation:pl 1.4s infinite}
+.skel{height:180px;border-radius:26px;background:linear-gradient(90deg,#efebe2,#f8f6f0,#efebe2);background-size:200% 100%;animation:sh 1.3s infinite}
+@keyframes sh{to{background-position:-200% 0}}
+
+.spin{width:16px;height:16px;border:2px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite;display:inline-block}
+.btn.line .spin,.ib .spin{border-color:#d5d0c4;border-top-color:var(--g)}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));z-index:100;transform:translate(-50%,30px);opacity:0;padding:12px 22px;border-radius:999px;background:var(--ink);color:#fff;font-size:15px;pointer-events:none;transition:transform .35s var(--ease),opacity .35s;max-width:90vw;text-align:center}
+.toast.show{transform:translate(-50%,0);opacity:1}
+.toast.bad{background:var(--red)}
+
+@media (max-width:980px){
+ .app{grid-template-columns:minmax(0,1fr)}
+ .side{position:fixed;left:0;top:0;bottom:0;width:290px;z-index:50;transform:translateX(-105%);transition:transform .35s var(--ease);box-shadow:20px 0 60px -20px rgba(0,0,0,.3)}
+ .side.open{transform:none}
+ .scrim{display:block;position:fixed;inset:0;background:rgba(30,35,25,.35);z-index:40;opacity:0;pointer-events:none;transition:opacity .3s}
+ .scrim.show{opacity:1;pointer-events:auto}
+ .top{display:flex;align-items:center;gap:12px;padding:12px 16px;position:sticky;top:0;z-index:30;background:rgba(246,243,236,.85);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+ .top b{font:600 18px var(--head);color:var(--g);flex:1}
+ main{padding:20px 16px 70px}
+ .cols{grid-template-columns:1fr}
+ .hero{padding:28px;border-radius:30px}
+ .mascot{font-size:72px}
+}
+@media (max-width:640px){
+ .hero{flex-wrap:wrap;gap:18px}
+ .h-av{width:84px;height:84px;font-size:38px;border-width:4px}
+ .mascot{position:absolute;right:18px;top:18px;font-size:52px}
+ .grid2{grid-template-columns:1fr}
+ .stats{grid-template-columns:1fr 1fr;gap:12px}
+ .stat{padding:18px}.stat b{font-size:30px;margin-top:22px}
+ .qa{font-size:15px}
+ .pt{font-size:25px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="login" id="login" hidden>
+  <form class="lcard" id="lForm">
+    <div class="logo"><div class="logo-t"><small>Worldwide News</small><b>W.W.N</b><span>ADMIN</span></div><span class="fl">🗞️</span></div>
+    <h1>เข้าสู่ระบบผู้ดูแล</h1>
+    <p class="mute">จัดการข่าว หน้าเว็บ และ LINE OA</p>
+    <input class="in" id="lPw" type="password" placeholder="รหัสผ่าน" autocomplete="current-password" required>
+    <button class="btn full" id="lBtn">เข้าสู่ระบบ</button>
+    <p class="lerr" id="lErr"></p>
+  </form>
+</div>
+
+<div class="app" id="app" hidden>
+  <aside class="side" id="side">
+    <div class="side-h">
+      <div class="logo"><div class="logo-t"><small>Worldwide News</small><b>W.W.N</b><span>ADMIN</span></div><span class="fl">🗞️</span></div>
+      <button class="ib plain" data-act="refresh" title="รีเฟรชข้อมูล" id="refBtn"></button>
+    </div>
+    <nav id="nav"></nav>
+    <div class="me" id="me"></div>
+    <p class="copy">© <span id="yr"></span> W.W.N Worldwide News · Admin v2.5</p>
+  </aside>
+  <div class="scrim" id="scrim" data-act="menu"></div>
+  <div>
+    <div class="top"><button class="ib" data-act="menu" id="menuBtn" aria-label="เมนู"></button><b>WWN Admin</b><button class="ib" data-act="refresh" id="refBtn2" aria-label="รีเฟรช"></button></div>
+    <main id="main"></main>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(() => {
+'use strict';
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const I = {
+  home: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  news: '<path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 8h3v9a2 2 0 0 1-2 2"/><path d="M8 9h5M8 13h5"/>',
+  bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+  mega: '<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15 9a3 3 0 0 1 0 6M18 6a7 7 0 0 1 0 12"/>',
+  layers: '<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
+  code: '<path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 4l-4 16"/>',
+  tool: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>',
+  play: '<path d="M7 4v16l13-8z"/>',
+  out: '<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M9 8l-4 4 4 4M5 12h11"/>',
+  arrow: '<path d="M7 17 17 7M8 7h9v9"/>',
+  menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+  eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  eyeoff: '<path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3.2 3.9M6.6 6.6C3.8 8.4 2 12 2 12s4 7 10 7a9.6 9.6 0 0 0 4.4-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
+  send: '<path d="m22 2-11 11M22 2l-7 20-4-9-9-4z"/>',
+  trash: '<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>',
+  check: '<path d="m5 12 5 5L20 7"/>',
+  save: '<path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7M8 21v-7h8v7"/>',
+  lang: '<path d="M4 5h9M8.5 3v2M6 5c0 4 3 7 6 8M11 5c0 4-3 8-7 9"/><path d="m13 21 4-9 4 9M14.5 18h5"/>',
+  sync: '<path d="M21 12a9 9 0 0 1-15 6.7L3 16M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5M3 21v-5h5"/>'
+};
+const ic = (n, s = 22) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n] || ''}</svg>`;
+
+const CAT = { Sweden: '🇸🇪 สวีเดน', Norway: '🇳🇴 นอร์เวย์', Denmark: '🇩🇰 เดนมาร์ก', Germany: '🇩🇪 เยอรมนี', France: '🇫🇷 ฝรั่งเศส', Italy: '🇮🇹 อิตาลี', Spain: '🇪🇸 สเปน', Switzerland: '🇨🇭 สวิตเซอร์แลนด์', Austria: '🇦🇹 ออสเตรีย' };
+const FEST = [
+  { id: 'none', name: 'ปกติ', icon: '◈', c1: '#d9b25f', c2: '#0c1324', m: '🗞️' },
+  { id: 'newyear', name: 'ปีใหม่', icon: '🎆', c1: '#e9c46a', c2: '#fff3c4', m: '🎆' },
+  { id: 'christmas', name: 'คริสต์มาส', icon: '🎄', c1: '#e5484d', c2: '#8fe0a8', m: '🎅' },
+  { id: 'valentine', name: 'วาเลนไทน์', icon: '💝', c1: '#ff5d8f', c2: '#ffc4d6', m: '💌' },
+  { id: 'songkran', name: 'สงกรานต์', icon: '💦', c1: '#2bb8ff', c2: '#a8ecff', m: '💦' },
+  { id: 'halloween', name: 'ฮาโลวีน', icon: '🎃', c1: '#ff8a1f', c2: '#c79bff', m: '🎃' },
+  { id: 'cny', name: 'ตรุษจีน', icon: '🧧', c1: '#ef3b42', c2: '#ffd166', m: '🧧' }
+];
+const DEF = { siteTitle: 'WWN NEWS', siteTagline: 'ข่าวแปลไทย', brandIcon: '◈', oaId: '', lineUrl: '', festival: 'none', activeVersion: '' };
+const PATHS = ['index.html', 'admin.html', 'push_line.py', 'fetch_news.py', 'functions/api/admin.js', 'functions/api/translate.js', '.github/workflows/daily_news.yml'];
+const NAV = [
+  ['g', 'งานของฉัน'], ['home', 'ภาพรวม', 'home'], ['news', 'ข่าวทั้งหมด', 'news'], ['breaking', 'ข่าวด่วน', 'bolt'], ['ann', 'ประกาศหน้าเว็บ', 'mega'],
+  ['g', 'หน้าเว็บ'], ['versions', 'เวอร์ชันเว็บ', 'layers'], ['settings', 'ตั้งค่าเว็บ', 'gear'], ['deploy', 'วางโค้ด (Deploy)', 'code'],
+  ['g', 'ระบบ'], ['tools', 'รันและทดสอบ', 'tool']
+];
+const S = { pw: sessionStorage.getItem('wwn-pw') || '', st: null, ver: null, view: 'home', newsQ: '', newsF: 'all', newsN: 60, proxy: null };
+const main = $('#main');
+
+function toast(msg, bad) {
+  const t = $('#toast'); t.textContent = msg; t.classList.toggle('bad', !!bad); t.classList.add('show');
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), bad ? 4200 : 2600);
+}
+const ago = t => {
+  const ms = typeof t === 'number' ? t : Date.parse(t); if (!ms) return '-';
+  const s = (Date.now() - ms) / 1000;
+  if (s < 60) return 'เมื่อครู่'; if (s < 3600) return Math.round(s / 60) + ' นาทีที่แล้ว';
+  if (s < 86400) return Math.round(s / 3600) + ' ชม.ที่แล้ว'; return Math.round(s / 86400) + ' วันที่แล้ว';
+};
+const thDate = () => new Date().toLocaleDateString('th-TH', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+const setting = () => ({ ...DEF, ...((S.st && S.st.settings) || {}) });
+const dot = v => `<span class="dot ${v === true ? 'ok' : v === false ? 'bad' : ''}"></span>`;
+const field = (id, l, v, ph, type) => `<label class="f"><span>${l}</span><input class="in" id="${id}" type="${type || 'text'}" value="${esc(v || '')}" placeholder="${esc(ph || '')}"></label>`;
+const isTh = s => /[\u0E00-\u0E7F]/.test(s || '');
+
+async function api(action, extra) {
+  const r = await fetch('/api/admin', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ password: S.pw, action, ...(extra || {}) }) });
+  const t = await r.text(); let j;
+  try { j = JSON.parse(t); } catch { const e = new Error('เซิร์ฟเวอร์ตอบกลับผิดรูปแบบ (' + r.status + ')'); e.status = r.status; throw e; }
+  if (r.status === 401) { logout(); throw new Error(j.error || 'รหัสผ่านไม่ถูกต้อง'); }
+  if (!r.ok || j.ok === false) {
+    let d = j.detail ? (typeof j.detail === 'string' ? j.detail : JSON.stringify(j.detail)) : '';
+    const e = new Error((j.error || 'ผิดพลาด ' + (j.status || r.status)) + (d ? ' — ' + d.slice(0, 160) : ''));
+    e.status = r.status; throw e;
   }
-  return { ok: true, sha: j.sha, text: text };
+  return j;
 }
-async function ghGetFile(env, path) {
-  var f = await ghGetText(env, path);
-  if (!f.ok) return f;
-  try { return { ok: true, sha: f.sha, content: JSON.parse(f.text) }; }
-  catch (e) { return { ok: false, status: 500, body: "JSON ใน " + path + " เสีย: " + e.message }; }
+async function busy(btn, fn) {
+  if (btn && btn.disabled) return;
+  const h = btn ? btn.innerHTML : '';
+  if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spin"></span>' + (btn.classList.contains('ib') ? '' : ' กำลังทำงาน…'); }
+  try { await fn(); } catch (e) { toast(e.message, true); }
+  finally { if (btn && btn.isConnected) { btn.disabled = false; btn.innerHTML = h; } }
 }
-async function ghGetSha(env, path) {
-  var r = await fetch(cUrl(env, path), { headers: ghHeaders(env) });
-  if (!r.ok) return { ok: false, status: r.status };
-  var j = await r.json();
-  return { ok: !Array.isArray(j), sha: j.sha };
+const cleanCode = s => {
+  const L = String(s || '').replace(/\r\n?/g, '\n').replace(/[\u00a0\u202f\u2007]/g, ' ').replace(/\u200b/g, '').split('\n');
+  while (L.length && !L[0].trim()) L.shift();
+  while (L.length && !L[L.length - 1].trim()) L.pop();
+  if (L.length && /^```/.test(L[0].trim())) L.shift();
+  if (L.length && /^```\s*$/.test(L[L.length - 1].trim())) L.pop();
+  return L.length ? L.join('\n') + '\n' : '';
+};
+function lint(p, c) {
+  const w = [], L = c.split('\n');
+  if (/\.py$/i.test(p)) {
+    const bad = L.findIndex(l => /^\s*(python3?\s+-c|pip3?\s+install|\$\s|>>>\s|cd\s+\/)/.test(l));
+    if (bad >= 0) w.push(`บรรทัด ${bad + 1} เป็นคำสั่ง terminal ไม่ใช่โค้ด Python: "${L[bad].trim().slice(0, 50)}"`);
+    if (L.some(l => /^\t/.test(l)) && L.some(l => /^ {2,}\S/.test(l))) w.push('มีทั้ง tab และเว้นวรรคปนกัน');
+  }
+  if (/\.html?$/i.test(p) && !/<\/html>\s*$/i.test(c)) w.push('ไม่ได้ลงท้ายด้วย </html> — อาจคัดลอกมาไม่ครบ');
+  if (/\.ya?ml$/i.test(p) && /\t/.test(c)) w.push('ไฟล์ YAML ห้ามมี tab');
+  if (/\.json$/i.test(p)) { try { JSON.parse(c); } catch (e) { w.push('JSON ไม่ถูกต้อง: ' + e.message); } }
+  if (/api\/admin\.js$/.test(p) && !/onRequestPost/.test(c)) w.push('ไม่พบ onRequestPost — อาจไม่ใช่ไฟล์ admin.js');
+  if (/```/.test(c)) w.push('ยังมีเครื่องหมาย ``` อยู่กลางไฟล์');
+  return w;
 }
-async function ghPutRaw(env, path, text, sha, message) {
-  var body = { message: message, content: b64encodeUtf8(text) };
-  if (sha) body.sha = sha;
-  var r = await fetch(cUrl(env, path), {
-    method: "PUT",
-    headers: Object.assign({ "Content-Type": "application/json" }, ghHeaders(env)),
-    body: JSON.stringify(body),
-  });
-  return { ok: r.ok, status: r.status, body: await r.text() };
-}
-function ghPutFile(env, path, content, sha, message) {
-  return ghPutRaw(env, path, JSON.stringify(content, null, 2), sha, message);
-}
-async function ghDelete(env, path, sha, message) {
-  var r = await fetch(cUrl(env, path), {
-    method: "DELETE",
-    headers: Object.assign({ "Content-Type": "application/json" }, ghHeaders(env)),
-    body: JSON.stringify({ message: message, sha: sha }),
-  });
-  return { ok: r.ok, status: r.status, body: await r.text() };
-}
-
-var DEFAULT_SETTINGS = { oaId: "", lineUrl: "", siteTitle: "WWN NEWS", siteTagline: "ข่าวแปลไทย", brandIcon: "◈", festival: "none", activeVersion: "", previousVersion: "" };
-
-function vName(n) {
-  var s = String(n || "").trim().replace(/\.html$/i, "");
-  return /^[A-Za-z0-9_-]{1,40}$/.test(s) ? s : null;
-}
-
-async function setActive(env, name, mode) {
-  var sf = await ghGetFile(env, "settings.json");
-  var s = Object.assign({}, DEFAULT_SETTINGS, sf.ok ? sf.content : {});
-  if (mode === "switch") { s.previousVersion = s.activeVersion || ""; s.activeVersion = name; }
-  else if (mode === "restore") { var p = s.previousVersion || ""; s.previousVersion = s.activeVersion || ""; s.activeVersion = p; }
-  else s.activeVersion = name;
-  s.activeAt = Date.now();
-  return ghPutFile(env, "settings.json", s, sf.ok ? sf.sha : null, "admin: active version " + (s.activeVersion || "-"));
-}
-
-export async function onRequestPost(ctx) {
+async function testProxy(q) {
   try {
-    return await handle(ctx);
-  } catch (e) {
-    return jsonRes({ ok: false, error: "เซิร์ฟเวอร์ผิดพลาด: " + (e && e.message ? e.message : String(e)) }, 500);
-  }
+    const r = await fetch('/api/translate?q=' + encodeURIComponent(q));
+    const raw = await r.text(); let text = '';
+    try { const j = JSON.parse(raw); text = typeof j === 'string' ? j : (j.text || j.translated || j.translation || j.result || ''); } catch {}
+    return { ok: isTh(text), status: r.status, type: r.headers.get('content-type') || '', raw, text };
+  } catch (e) { return { ok: false, status: 0, type: '', raw: String(e), text: '' }; }
 }
 
-async function handle(ctx) {
-  var env = ctx.env, request = ctx.request;
-  var data;
-  try { data = await request.json(); } catch (e) { return jsonRes({ error: "bad json" }, 400); }
+function logout() { S.pw = ''; S.st = null; S.ver = null; sessionStorage.removeItem('wwn-pw'); showLogin(); }
+function showLogin(msg) {
+  $('#app').hidden = true; $('#login').hidden = false;
+  $('#lErr').textContent = msg || '';
+  setTimeout(() => $('#lPw').focus(), 60);
+}
+$('#lForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  S.pw = $('#lPw').value; $('#lErr').textContent = '';
+  const b = $('#lBtn'); b.disabled = true; b.innerHTML = '<span class="spin"></span> กำลังตรวจสอบ…';
+  try { await loadStatus(); sessionStorage.setItem('wwn-pw', S.pw); showApp(); }
+  catch (err) { $('#lErr').textContent = err.message; }
+  finally { b.disabled = false; b.textContent = 'เข้าสู่ระบบ'; }
+});
+async function loadStatus() { S.st = await api('status'); renderMe(); }
+function renderMe() {
+  const s = setting();
+  $('#me').innerHTML = `<span class="av">${esc(s.brandIcon || '◈')}</span><div><b>${esc(s.siteTitle)}</b><small>ผู้ดูแลระบบ</small></div><button class="ib plain" data-act="logout" title="ออกจากระบบ">${ic('out', 20)}</button>`;
+}
+function showApp() {
+  $('#login').hidden = true; $('#app').hidden = false;
+  $('#nav').innerHTML = NAV.map(n => n[0] === 'g' ? `<div class="grp">${n[1]}</div>` : `<button class="nav" data-go="${n[0]}">${ic(n[2])}<span>${n[1]}</span></button>`).join('');
+  $('#refBtn').innerHTML = ic('sync', 20); $('#refBtn2').innerHTML = ic('sync', 20); $('#menuBtn').innerHTML = ic('menu', 20);
+  $('#yr').textContent = new Date().getFullYear();
+  route();
+}
+function go(t) { if (location.hash.slice(1) === t) route(); else location.hash = t; }
+function route() {
+  const [v, arg] = (location.hash.slice(1) || 'home').split(':');
+  S.view = VIEWS[v] ? v : 'home';
+  if (v === 'news' && arg) S.newsF = arg;
+  render(); scrollTo(0, 0);
+}
+addEventListener('hashchange', () => { if (!$('#app').hidden) route(); });
+function render() {
+  main.innerHTML = `<div class="view">${VIEWS[S.view]()}</div>`;
+  document.querySelectorAll('.nav').forEach(n => n.classList.toggle('on', n.dataset.go === S.view));
+  $('#side').classList.remove('open'); $('#scrim').classList.remove('show');
+  if (AFTER[S.view]) AFTER[S.view]();
+}
 
-  if (!env.ADMIN_PASSWORD || data.password !== env.ADMIN_PASSWORD) {
-    return jsonRes({ error: "รหัสผ่านไม่ถูกต้อง" }, 401);
+const stat = (i, l, v, g, txt) => `<button class="stat" data-go="${g}"><span class="ic">${ic(i)}</span><span class="arr">${ic('arrow', 18)}</span><b class="${txt ? 'txt' : ''}">${esc(v)}</b><span>${l}</span></button>`;
+const qa = (i, l, c, g) => `<button class="qa" data-go="${g}"><i style="background:${c}">${ic(i, 20)}</i>${l}</button>`;
+const row = n => `<div class="row ${n.hidden ? 'hid' : ''}"><div class="t"><b>${esc(n.title)}</b><small><span class="tag">${esc(CAT[n.cat] || n.cat || 'ข่าว')}</span>${esc(n.date || '')}${n.hidden ? ' · ซ่อนอยู่' : ''}</small></div>
+  ${n.url ? `<a class="ib" href="${esc(n.url)}" target="_blank" rel="noopener" title="เปิดต้นฉบับ">${ic('arrow', 18)}</a>` : ''}
+  <button class="ib" data-act="toggle" data-url="${esc(n.url)}" title="${n.hidden ? 'แสดงข่าวนี้' : 'ซ่อนข่าวนี้'}">${ic(n.hidden ? 'eyeoff' : 'eye', 18)}</button></div>`;
+
+function notes() {
+  const st = S.st || {}, run = st.lastRun, n0 = (st.latestNews || [])[0], out = [];
+  if (!run) out.push(['warn', 'ยังไม่พบประวัติการรันอัตโนมัติ', 'ลองกด "รันตอนนี้" ในหน้ารันและทดสอบ']);
+  else if (run.status !== 'completed') out.push(['', 'กำลังดึงข่าวรอบใหม่อยู่…', 'เริ่มเมื่อ ' + ago(run.created_at), run.html_url]);
+  else if (run.conclusion === 'success') out.push(['', 'รอบอัตโนมัติล่าสุดทำงานสำเร็จ', ago(run.created_at), run.html_url]);
+  else out.push(['bad', 'รอบอัตโนมัติล่าสุดล้มเหลว (' + run.conclusion + ')', ago(run.created_at) + ' · แตะเพื่อดู log', run.html_url]);
+  if (n0) { const t = Date.parse(n0.date); if (t && Date.now() - t > 2 * 864e5) out.push(['warn', 'ข่าวล่าสุดบนเว็บคือวันที่ ' + n0.date, 'ไม่มีข่าวใหม่เกิน 2 วัน ควรตรวจหน้า GitHub Actions']); }
+  return out.map(([c, t, s, u]) => `<${u ? `a href="${esc(u)}" target="_blank" rel="noopener"` : 'div'} class="note ${c}">${ic(c === 'bad' || c === 'warn' ? 'bolt' : 'mega', 24)}<div><b>${esc(t)}</b><small>${esc(s)}</small></div></${u ? 'a' : 'div'}>`).join('');
+}
+
+const VIEWS = {
+  home() {
+    const st = S.st || {}, s = setting(), news = st.latestNews || [];
+    const f = FEST.find(x => x.id === s.festival) || FEST[0];
+    const h = new Date().getHours();
+    const greet = h < 12 ? 'สวัสดีตอนเช้า' : h < 17 ? 'สวัสดีตอนบ่าย' : 'สวัสดีตอนเย็น';
+    const run = st.lastRun, runOk = run ? (run.status !== 'completed' ? null : run.conclusion === 'success') : false;
+    const actionsUrl = run && run.html_url ? run.html_url.replace(/\/runs\/.*$/, '') : 'https://github.com/Pruekkl123/wwn-news/actions';
+    return `
+    <section class="hero">
+      <div class="h-av">${esc(s.brandIcon || '◈')}</div>
+      <div class="h-tx"><small>${greet} · ผู้ดูแลระบบ</small><h1>${esc(s.siteTitle)}</h1><p>${thDate()}</p>
+        <button class="ghost" data-go="settings">${ic('gear', 18)} ปรับแต่งเว็บไซต์</button></div>
+      <div class="mascot" aria-hidden="true">${f.m}</div>
+    </section>
+    ${notes()}
+    <div class="stats">
+      ${stat('news', 'ข่าวบนเว็บ', st.newsCount ?? '–', 'news:all')}
+      ${stat('eyeoff', 'ข่าวที่ซ่อนอยู่', st.hiddenCount ?? '–', 'news:hidden')}
+      ${stat('send', 'ส่งเข้า LINE แล้ว', st.sentCount ?? '–', 'tools')}
+      ${stat('layers', 'เวอร์ชันที่ใช้อยู่', s.activeVersion || 'ยังไม่ได้ตั้ง', 'versions', true)}
+    </div>
+    <div class="quick">
+      ${qa('bolt', 'ข่าวด่วน', '#e5484d', 'breaking')}${qa('play', 'รันตอนนี้', '#1ea7f0', 'tools')}${qa('layers', 'เปลี่ยนเวอร์ชัน', '#8b5cf6', 'versions')}${qa('mega', 'ประกาศ', '#ec4899', 'ann')}
+    </div>
+    <div class="cols">
+      <div class="panel"><div class="ph"><span class="ic sm">${ic('news')}</span><h2>ข่าวล่าสุด</h2><a class="lk" data-go="news:all">ดูทั้งหมด</a></div>
+        ${news.slice(0, 6).map(row).join('') || '<p class="empty">ยังไม่มีข่าว</p>'}</div>
+      <div class="panel"><div class="ph"><span class="ic sm">${ic('sync')}</span><h2>สถานะระบบ</h2></div>
+        <ul class="chk">
+          <li>${dot(runOk)}<span>รอบอัตโนมัติล่าสุด: ${run ? (run.status !== 'completed' ? 'กำลังรัน' : run.conclusion === 'success' ? 'สำเร็จ' : 'ล้มเหลว') + ' · ' + ago(run.created_at) : 'ไม่มีข้อมูล'}</span></li>
+          <li id="pxs">${dot(null)}<span>ตัวแปลภาษา: กำลังทดสอบ…</span></li>
+          <li>${dot(news.length > 0)}<span>ข่าวล่าสุดบนเว็บ: ${esc((news[0] && news[0].date) || '-')}</span></li>
+          <li>${dot(true)}<span>โหมดเทศกาล: ${f.icon} ${f.name}</span></li>
+        </ul>
+        <div class="acts"><a class="btn sm line" href="${esc(actionsUrl)}" target="_blank" rel="noopener">GitHub Actions</a><a class="btn sm line" href="/" target="_blank" rel="noopener">เปิดหน้าเว็บ</a></div>
+      </div>
+    </div>`;
+  },
+
+  news() {
+    const chip = (v, l) => `<button class="chp ${S.newsF === v ? 'on' : ''}" data-act="nf" data-v="${v}">${l}</button>`;
+    return `<h1 class="pt">ข่าวทั้งหมด</h1><p class="sub">ข่าวที่ซ่อนจะไม่ขึ้นบนเว็บและไม่ถูกส่งเข้า LINE</p>
+    <div class="panel">
+      <label class="f"><input class="in" id="nq" type="search" placeholder="ค้นหาข่าวทั้งหมด…" value="${esc(S.newsQ)}"></label>
+      <div class="chipset">${chip('all', 'ทั้งหมด')}${chip('shown', 'แสดงอยู่')}${chip('hidden', 'ซ่อนอยู่')}</div>
+      <div id="nl">${newsList()}</div>
+    </div>`;
+  },
+
+  breaking() {
+    const opts = ['ด่วน', ...Object.keys(CAT)].map(c => `<option value="${c}">${CAT[c] || '⚡ ด่วน'}</option>`).join('');
+    return `<h1 class="pt">ส่งข่าวด่วน</h1><p class="sub">ข่าวจะขึ้นบนสุดของเว็บพร้อมป้าย "ด่วน" และส่งเข้า LINE ได้ทันที</p>
+    <div class="cols">
+      <div class="panel">
+        ${field('bTh', 'หัวข้อข่าว (ภาษาไทย) *', '', 'เช่น เยอรมนีประกาศหยุดรถไฟทั่วประเทศพรุ่งนี้')}
+        <label class="f"><span>รายละเอียด</span><textarea class="in" id="bDesc" placeholder="สรุปข่าวสั้นๆ 2–3 บรรทัด"></textarea></label>
+        <div class="grid2"><label class="f"><span>หมวด</span><select class="in" id="bCat">${opts}</select></label>${field('bUrl', 'ลิงก์ข่าว (ไม่บังคับ)', '', 'https://…')}</div>
+        ${field('bImg', 'ลิงก์รูปภาพ (ไม่บังคับ)', '', 'https://…jpg')}
+        <label class="sw"><input type="checkbox" id="bLine" checked> ส่งเข้า LINE OA ถึงผู้ติดตามทุกคน</label>
+        <button class="btn red" data-act="breaking">${ic('bolt', 18)} เผยแพร่ข่าวด่วน</button>
+      </div>
+      <div class="panel"><div class="ph"><span class="ic sm">${ic('send')}</span><h2>ตัวอย่างใน LINE</h2></div><div class="lineprev"><div class="bub" id="bPrev"></div></div></div>
+    </div>`;
+  },
+
+  ann() {
+    return `<h1 class="pt">ประกาศหน้าเว็บ</h1><p class="sub">แถบข้อความที่แสดงด้านบนของหน้าเว็บ ผู้อ่านกดปิดได้</p>
+    <div class="cols">
+      <div class="panel">
+        <label class="f"><span>ข้อความประกาศ</span><textarea class="in" id="aT" placeholder="เช่น ช่วงปีใหม่ข่าวจะอัปเดตวันละ 2 รอบ"></textarea></label>
+        <label class="sw"><input type="checkbox" id="aS"> แสดงประกาศบนหน้าเว็บ</label>
+        <button class="btn" data-act="ann">${ic('save', 18)} บันทึกประกาศ</button>
+      </div>
+      <div class="panel"><div class="ph"><span class="ic sm">${ic('eye')}</span><h2>ตัวอย่าง</h2></div><div class="annprev" id="aPrev"></div><p class="mute small" id="aState" style="margin-top:10px"></p></div>
+    </div>`;
+  },
+
+  versions() {
+    const next = (S.ver && S.ver.nextName) || 'v2.5.1';
+    return `<h1 class="pt">เวอร์ชันหน้าเว็บ</h1><p class="sub">ระบบตั้งชื่อเวอร์ชันให้อัตโนมัติ เริ่มที่ v2.5.1 กด "ใช้เวอร์ชันนี้" เพื่อเปลี่ยนหน้าเว็บจริงทันที</p>
+    <div id="vl">${verCards()}</div>
+    <div class="cols">
+      <div class="panel"><div class="ph"><span class="ic sm">${ic('save')}</span><h2>บันทึกหน้าเว็บปัจจุบัน</h2></div>
+        <p class="mute small" style="margin-bottom:14px">ระบบจะบันทึก <code>index.html</code> ตอนนี้เป็นเวอร์ชันอัตโนมัติ (รอบถัดไปคือ <b style="color:var(--g)">${next}</b>)</p>
+        ${field('vLabel', 'ชื่อที่แสดง (ป้ายกำกับ)', '', 'เช่น ปรับดีไซน์การ์ดข่าว')}
+        ${field('vNote', 'หมายเหตุเพิ่มเติม', '', 'เช่น เพิ่มอนิเมชันตอนโหลด')}
+        <button class="btn" data-act="savecur">${ic('save', 18)} บันทึกเป็น <span id="vNextLbl">${next}</span></button>
+      </div>
+      <div class="panel"><div class="ph"><span class="ic sm">${ic('code')}</span><h2>เพิ่มเวอร์ชันจากโค้ด HTML</h2></div>
+        <p class="mute small" style="margin-bottom:14px">วางโค้ดเต็มไฟล์เพื่อสร้างเวอร์ชันใหม่โดยระบบรันเลขให้อัตโนมัติ</p>
+        ${field('cLabel', 'ชื่อที่แสดง (ป้ายกำกับ)', '', 'เช่น ดีไซน์ใหม่ มกราคม')}
+        <label class="f"><span>โค้ด HTML</span><textarea class="in code" id="cCode" style="min-height:160px" placeholder="<!doctype html> …"></textarea></label>
+        <button class="btn line" data-act="savecode">${ic('layers', 18)} เพิ่มเวอร์ชันใหม่</button>
+      </div>
+    </div>`;
+  },
+
+  settings() {
+    const s = setting();
+    return `<h1 class="pt">ตั้งค่าเว็บไซต์</h1><p class="sub">ชื่อเว็บ ไอคอน ปุ่ม LINE และโหมดเทศกาล — มีผลกับหน้าเว็บภายในประมาณ 1 นาที</p>
+    <div class="panel">
+      <div class="grid2">${field('sTitle', 'ชื่อเว็บ', s.siteTitle)}${field('sTag', 'คำโปรย', s.siteTagline)}
+      ${field('sIcon', 'ไอคอนแบรนด์ (ตัวอักษรหรืออีโมจิ 1 ตัว)', s.brandIcon)}${field('sOa', 'LINE OA ID', s.oaId, '@985diaue')}</div>
+      ${field('sLine', 'ลิงก์เพิ่มเพื่อน LINE (ไม่บังคับ)', s.lineUrl, 'https://line.me/R/ti/p/@…')}
+      <span class="lbl">โหมดเทศกาล</span>
+      <div class="fests">${FEST.map(f => `<label class="fo"><input type="radio" name="fest" value="${f.id}" ${s.festival === f.id ? 'checked' : ''}><i>${f.icon}</i>${f.name}<span class="sw2" style="background:linear-gradient(90deg,${f.c1},${f.c2})"></span></label>`).join('')}</div>
+      <p class="mute small" style="margin-bottom:18px">โหมดเทศกาลเปลี่ยนสี หน้า splash และฟอนต์ Playpen Sans Thai (ในหน้าเว็บเวอร์ชันใหม่)</p>
+      <button class="btn" data-act="saveset">${ic('save', 18)} บันทึกการตั้งค่า</button>
+    </div>`;
+  },
+
+  deploy() {
+    return `<h1 class="pt">วางโค้ด (Deploy)</h1><p class="sub">วางไฟล์เต็มแล้วบันทึกลง GitHub โดยตรง ระบบจะตรวจหาปัญหาก่อนบันทึก</p>
+    <div class="panel">
+      <span class="lbl">เลือกไฟล์</span>
+      <div class="chipset">${PATHS.map(p => `<button class="chp" data-act="path" data-p="${p}">${p}</button>`).join('')}</div>
+      ${field('dPath', 'path ของไฟล์', '', 'เช่น push_line.py')}
+      <label class="f"><span>โค้ดทั้งไฟล์</span><textarea class="in code" id="dCode" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="วางโค้ดเต็มไฟล์ที่นี่"></textarea></label>
+      <div id="dChk"></div>
+      ${field('dMsg', 'ข้อความ commit (ไม่บังคับ)', '', 'admin: deploy …')}
+      <p class="mute small" style="margin:10px 0 16px">💡 ถ้า deploy ไฟล์ <code>index.html</code> ระบบจะสร้างเวอร์ชันใหม่ให้อัตโนมัติ (เช่น v2.5.x) และสลับมาใช้งานทันที</p>
+      <button class="btn" data-act="deploy">${ic('send', 18)} Deploy ไปที่ GitHub</button>
+      <div class="out" id="dOut" hidden></div>
+    </div>`;
+  },
+
+  tools() {
+    const run = (S.st || {}).lastRun;
+    return `<h1 class="pt">รันและทดสอบ</h1><p class="sub">ปกติระบบรันเองเวลา 06:00 · 12:00 · 18:00 น.</p>
+    <div class="cols">
+      <div class="panel"><div class="ph"><span class="ic sm">${ic('play')}</span><h2>สั่งรันตอนนี้</h2></div>
+        <p class="mute small" style="margin-bottom:14px">ดึงข่าว แปล และส่ง LINE ทันที ใช้เวลาประมาณ 3–5 นาที</p>
+        <label class="sw"><input type="checkbox" id="tDry"> โหมดทดลอง (ไม่ส่ง LINE จริง)</label>
+        <button class="btn" data-act="run">${ic('play', 18)} รันตอนนี้</button>
+        <ul class="chk" style="margin-top:20px">
+          <li>${dot(run ? (run.status !== 'completed' ? null : run.conclusion === 'success') : false)}<span>รอบล่าสุด: ${run ? esc((run.conclusion || run.status) + ' · ' + ago(run.created_at)) : '-'}${run ? ` · <a href="${esc(run.html_url)}" target="_blank" rel="noopener" style="color:var(--g)">ดู log</a>` : ''}</span></li>
+          <li>${dot(true)}<span>ส่งเข้า LINE ไปแล้ว ${esc((S.st || {}).sentCount ?? '-')} ข่าว</span></li>
+        </ul>
+      </div>
+      <div class="panel"><div class="ph"><span class="ic sm">${ic('lang')}</span><h2>ทดสอบตัวแปลภาษา</h2></div>
+        ${field('tQ', 'ข้อความภาษาอังกฤษ', 'Germany raises the minimum wage from January')}
+        <button class="btn line" data-act="tr">${ic('lang', 18)} ทดสอบแปล</button>
+        <div class="out" id="tOut" hidden></div>
+      </div>
+    </div>`;
   }
+};
 
-  var action = data.action;
+function newsList() {
+  const q = S.newsQ.trim().toLowerCase();
+  let list = (S.st && S.st.latestNews) || [];
+  if (S.newsF === 'hidden') list = list.filter(n => n.hidden);
+  else if (S.newsF === 'shown') list = list.filter(n => !n.hidden);
+  if (q) list = list.filter(n => (n.title + ' ' + (CAT[n.cat] || n.cat)).toLowerCase().includes(q));
+  if (!list.length) return '<p class="empty">ไม่พบข่าว</p>';
+  return list.slice(0, S.newsN).map(row).join('') +
+    (list.length > S.newsN ? `<div style="text-align:center;margin-top:16px"><button class="btn line" data-act="more">แสดงเพิ่ม (${list.length - S.newsN})</button></div>` : '');
+}
 
-  if (action === "status") {
-    var news = await ghGetFile(env, "news.json");
-    var lastRun = null;
-    try {
-      var rr = await fetch(GH + "/repos/" + env.GITHUB_REPO + "/actions/workflows/" + env.WORKFLOW_FILE + "/runs?per_page=1", { headers: ghHeaders(env) });
-      var rj = await rr.json();
-      var run = rj.workflow_runs && rj.workflow_runs[0];
-      if (run) lastRun = { status: run.status, conclusion: run.conclusion, created_at: run.created_at, html_url: run.html_url };
-    } catch (e) {}
-    var sentCount = null;
-    var sentFile = await ghGetFile(env, "sent_news.json");
-    if (sentFile.ok) sentCount = sentFile.content.length;
-    var settingsFile = await ghGetFile(env, "settings.json");
-    var settings = settingsFile.ok ? Object.assign({}, DEFAULT_SETTINGS, settingsFile.content) : DEFAULT_SETTINGS;
-    return jsonRes({
-      ok: true,
-      newsCount: news.ok ? news.content.length : null,
-      hiddenCount: news.ok ? news.content.filter(function (n) { return n.hidden; }).length : null,
-      latestNews: news.ok ? news.content.slice(0, 300).map(function (n) { return { title: n.titleTh || n.title, cat: n.cat, date: n.date, url: n.url, hidden: !!n.hidden }; }) : [],
-      lastRun: lastRun,
-      sentCount: sentCount,
-      settings: settings,
-    });
-  }
+function verCards() {
+  const v = S.ver;
+  if (!v) return '<div class="vers"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>';
+  const meta = v.meta || {};
+  const list = v.versions.slice().sort((a, b) => {
+    if (a.name === '_previous') return 1; if (b.name === '_previous') return -1;
+    const pa = (a.name.match(/\d+$/) || [0])[0], pb = (b.name.match(/\d+$/) || [0])[0];
+    return (+pb - +pa) || ((meta[b.name] || {}).savedAt || 0) - ((meta[a.name] || {}).savedAt || 0);
+  });
+  let top = '';
+  if (!v.active) top = `<div class="note warn" style="margin:0 0 18px">${ic('layers', 24)}<div><b>หน้าเว็บตอนนี้ยังไม่ได้ผูกกับเวอร์ชันใด</b><small>กดบันทึกหน้าเว็บปัจจุบันเป็นเวอร์ชัน (ด้านล่าง) จะได้ระบบ v2.5.x ทันที</small></div></div>`;
+  if (!list.length) return top + '<div class="panel"><p class="empty">ยังไม่มีเวอร์ชันที่บันทึกไว้</p></div>';
+  return top + `<div class="vers">${list.map((x, i) => {
+    const m = meta[x.name] || {}, on = x.name === v.active, prev = x.name === '_previous';
+    return `<div class="vc ${on ? 'on' : ''}" style="animation-delay:${i * 60}ms">
+      ${on ? '<span class="live">กำลังใช้งานอยู่</span>' : prev ? '<span class="tag" style="width:max-content">สำรองอัตโนมัติ</span>' : ''}
+      <h3>${esc(prev ? 'เวอร์ชันก่อนหน้า' : x.name)}</h3>
+      <p style="font-weight:500;color:var(--g)">${esc(m.label || '')}</p>
+      <small class="mute">${(x.size / 1024).toFixed(1)} KB${m.savedAt ? ' · ' + ago(m.savedAt) : ''}</small>
+      ${m.note ? `<p>${esc(m.note)}</p>` : prev ? '<p>หน้าเว็บก่อนการสลับครั้งล่าสุด กดใช้เพื่อย้อนกลับ</p>' : ''}
+      <div class="acts">
+        <button class="btn sm ${on ? '' : 'pri'}" data-act="usever" data-n="${esc(x.name)}" ${on ? 'disabled' : ''}>${on ? ic('check', 16) + ' ใช้อยู่' : 'ใช้เวอร์ชันนี้'}</button>
+        <button class="btn sm line" data-act="prever" data-n="${esc(x.name)}">${ic('eye', 16)} ตัวอย่าง</button>
+        ${on ? '' : `<button class="ib red" data-act="delver" data-n="${esc(x.name)}" title="ลบ">${ic('trash', 16)}</button>`}
+      </div></div>`;
+  }).join('')}</div>`;
+}
+async function loadVers() {
+  try {
+    S.ver = await api('versions');
+    if (S.st && S.st.settings) S.st.settings.activeVersion = S.ver.active;
+    const el = $('#vNextLbl'); if (el) el.textContent = S.ver.nextName || 'v2.5.1';
+  } catch (e) { S.ver = { versions: [], meta: {}, active: '', nextName: 'v2.5.1' }; toast(e.message, true); }
+  const el = $('#vl'); if (el) el.innerHTML = verCards();
+}
 
-  if (action === "run-now") {
-    var r1 = await fetch(GH + "/repos/" + env.GITHUB_REPO + "/actions/workflows/" + env.WORKFLOW_FILE + "/dispatches", {
-      method: "POST",
-      headers: Object.assign({ "Content-Type": "application/json" }, ghHeaders(env)),
-      body: JSON.stringify({ ref: "main", inputs: { dry_run: String(!!data.dryRun) } }),
-    });
-    return jsonRes({ ok: r1.ok, status: r1.status, body: await r1.text() });
-  }
-
-  if (action === "hide" || action === "unhide") {
-    var f1 = await ghGetFile(env, "news.json");
-    if (!f1.ok) return jsonRes({ error: "อ่าน news.json ไม่สำเร็จ", detail: f1 }, 500);
-    var list1 = f1.content;
-    var item1 = list1.filter(function (n) { return n.url === data.url; })[0];
-    if (!item1) return jsonRes({ error: "ไม่พบข่าวนี้" }, 404);
-    item1.hidden = action === "hide";
-    var put1 = await ghPutFile(env, "news.json", list1, f1.sha, "admin: " + action + " " + data.url);
-    return jsonRes({ ok: put1.ok, detail: put1 });
-  }
-
-  if (action === "breaking") {
-    var f2 = await ghGetFile(env, "news.json");
-    if (!f2.ok) return jsonRes({ error: "อ่าน news.json ไม่สำเร็จ", detail: f2 }, 500);
-    var list2 = f2.content;
-    var now = Date.now();
-    var item2 = {
-      id: 0,
-      title: data.titleEn || data.titleTh || "Breaking news",
-      titleTh: data.titleTh || data.titleEn || "ข่าวด่วน",
-      cat: data.cat || "ด่วน",
-      date: new Date(now).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }),
-      ts: now,
-      img: data.img || ("https://picsum.photos/seed/" + now + "/800/600"),
-      desc: data.descEn || data.descTh || "",
-      descTh: data.descTh || data.descEn || "",
-      url: data.url || ("https://wwn-news.pages.dev/#breaking-" + now),
-      breaking: true,
+const AFTER = {
+  home() {
+    const upd = () => {
+      const el = $('#pxs'); if (!el) return;
+      el.innerHTML = `${dot(S.proxy === 'wait' ? null : S.proxy)}<span>ตัวแปลภาษา: ${S.proxy === 'wait' ? 'กำลังทดสอบ…' : S.proxy ? 'ใช้งานได้' : 'มีปัญหา — ดูหน้ารันและทดสอบ'}</span>`;
     };
-    list2.unshift(item2);
-    list2.forEach(function (n, i) { n.id = i + 1; });
-    var put2 = await ghPutFile(env, "news.json", list2, f2.sha, "admin: add breaking news");
-    var lineResult = null;
-    if (data.sendLine && env.LINE_CHANNEL_ACCESS_TOKEN) {
-      var text = "🚨 ข่าวด่วน\n\n" + item2.titleTh + "\n" + item2.descTh + "\n\nอ่านเพิ่มเติม: " + item2.url;
-      var r2 = await fetch("https://api.line.me/v2/bot/message/broadcast", {
-        method: "POST",
-        headers: { Authorization: "Bearer " + env.LINE_CHANNEL_ACCESS_TOKEN, "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: [{ type: "text", text: text }] }),
-      });
-      lineResult = { ok: r2.ok, status: r2.status };
-    }
-    return jsonRes({ ok: put2.ok, detail: put2, lineResult: lineResult });
+    if (S.proxy === null) { S.proxy = 'wait'; testProxy('hello').then(r => { S.proxy = r.ok; upd(); }); }
+    upd();
+  },
+  news() {
+    let t; $('#nq').addEventListener('input', e => { clearTimeout(t); t = setTimeout(() => { S.newsQ = e.target.value; S.newsN = 60; $('#nl').innerHTML = newsList(); }, 180); });
+  },
+  breaking() {
+    const p = () => {
+      const t = $('#bTh').value.trim() || 'หัวข้อข่าว', d = $('#bDesc').value.trim(), u = $('#bUrl').value.trim() || 'https://wwn-news.pages.dev/#breaking-…';
+      $('#bPrev').textContent = `🚨 ข่าวด่วน\n\n${t}\n${d}\n\nอ่านเพิ่มเติม: ${u}`;
+    };
+    ['bTh', 'bDesc', 'bUrl'].forEach(id => $('#' + id).addEventListener('input', p)); p();
+  },
+  ann() {
+    const p = () => {
+      $('#aPrev').textContent = '📢 ' + ($('#aT').value.trim() || 'ข้อความประกาศ');
+      $('#aState').textContent = $('#aS').checked ? 'สถานะ: แสดงอยู่บนหน้าเว็บ' : 'สถานะ: ซ่อนอยู่';
+    };
+    $('#aT').addEventListener('input', p); $('#aS').addEventListener('change', p); p();
+    fetch('/announcement.json?_=' + Date.now()).then(r => r.ok ? r.json() : null).then(a => {
+      if (a && $('#aT') && !$('#aT').value) { $('#aT').value = a.text || ''; $('#aS').checked = !!a.show; p(); }
+    }).catch(() => {});
+  },
+  versions() { if (!S.ver) loadVers(); },
+  deploy() {
+    const chk = () => {
+      const path = $('#dPath').value.trim(), raw = $('#dCode').value;
+      document.querySelectorAll('[data-act=path]').forEach(c => c.classList.toggle('on', c.dataset.p === path));
+      if (!raw.trim()) { $('#dChk').innerHTML = ''; return; }
+      const code = cleanCode(raw), w = lint(path, code), L = code.trimEnd().split('\n');
+      $('#dChk').innerHTML = `<div class="lint ${w.length ? 'bad' : ''}">${w.length ? '⚠️ พบปัญหาที่ควรแก้ก่อน deploy' : '✅ ไม่พบปัญหา'} · ${L.length} บรรทัด · บรรทัดสุดท้าย: <code>${esc(L[L.length - 1].trim().slice(0, 60))}</code>${w.length ? '<ul>' + w.map(x => `<li>${esc(x)}</li>`).join('') + '</ul>' : ''}</div>`;
+    };
+    $('#dPath').addEventListener('input', chk);
+    let t; $('#dCode').addEventListener('input', () => { clearTimeout(t); t = setTimeout(chk, 250); });
   }
+};
 
-  if (action === "announcement") {
-    var cur = await ghGetFile(env, "announcement.json");
-    var payload = { text: data.text || "", show: !!data.show, updatedAt: Date.now() };
-    var put3 = await ghPutFile(env, "announcement.json", payload, cur.ok ? cur.sha : null, "admin: update announcement");
-    return jsonRes({ ok: put3.ok, detail: put3 });
-  }
-
-  if (action === "settings") {
-    var curSet = await ghGetFile(env, "settings.json");
-    var payloadSet = Object.assign({}, DEFAULT_SETTINGS, curSet.ok ? curSet.content : {}, data.settings || {});
-    var putSet = await ghPutFile(env, "settings.json", payloadSet, curSet.ok ? curSet.sha : null, "admin: update settings");
-    return jsonRes({ ok: putSet.ok, detail: putSet });
-  }
-
-  if (action === "deploy") {
-    var path = (data.path || "").trim().replace(/^\/+/, "");
-    if (!path) return jsonRes({ error: "ไม่ได้ระบุ path ไฟล์" }, 400);
-    if (typeof data.content !== "string" || !data.content.length) return jsonRes({ error: "ไม่มีเนื้อหาไฟล์ที่จะวาง" }, 400);
-    var existing = await ghGetSha(env, path);
-    var putRaw = await ghPutRaw(env, path, data.content, existing.ok ? existing.sha : null, data.message || ("admin: deploy " + path));
-    if (putRaw.ok && path === "index.html") await setActive(env, "", "switch");
-    return jsonRes({ ok: putRaw.ok, status: putRaw.status, detail: putRaw.body, created: !existing.ok });
-  }
-
-  /* ---------- เวอร์ชันหน้าเว็บ ---------- */
-
-  if (action === "versions") {
-    var lr = await fetch(cUrl(env, "versions"), { headers: ghHeaders(env) });
-    var arr = lr.ok ? await lr.json() : [];
-    var files = (Array.isArray(arr) ? arr : [])
-      .filter(function (f) { return f.type === "file" && /\.html$/i.test(f.name); })
-      .map(function (f) { return { name: f.name.replace(/\.html$/i, ""), size: f.size }; });
-    var metaF = await ghGetFile(env, "versions.json");
-    var setF = await ghGetFile(env, "settings.json");
-    return jsonRes({
-      ok: true,
-      versions: files,
-      meta: metaF.ok ? metaF.content : {},
-      active: setF.ok ? (setF.content.activeVersion || "") : "",
+const ACT = {
+  menu() { const o = $('#side').classList.toggle('open'); $('#scrim').classList.toggle('show', o); },
+  logout() { if (confirm('ออกจากระบบ?')) logout(); },
+  refresh(b) { busy(b, async () => { await loadStatus(); S.ver = null; S.proxy = null; render(); toast('อัปเดตข้อมูลแล้ว'); }); },
+  nf(b) { S.newsF = b.dataset.v; S.newsN = 60; render(); },
+  more() { S.newsN += 60; $('#nl').innerHTML = newsList(); },
+  toggle(b) {
+    const n = ((S.st && S.st.latestNews) || []).find(x => x.url === b.dataset.url); if (!n) return;
+    busy(b, async () => {
+      await api(n.hidden ? 'unhide' : 'hide', { url: n.url });
+      n.hidden = !n.hidden; S.st.hiddenCount = (S.st.hiddenCount || 0) + (n.hidden ? 1 : -1);
+      toast(n.hidden ? 'ซ่อนข่าวแล้ว' : 'แสดงข่าวแล้ว');
+      const r = b.closest('.row'); if (r) r.outerHTML = row(n);
+    });
+  },
+  breaking(b) {
+    const titleTh = $('#bTh').value.trim();
+    if (!titleTh) return toast('กรุณาใส่หัวข้อข่าว', true);
+    const sendLine = $('#bLine').checked;
+    if (sendLine && !confirm('ส่งข่าวด่วนนี้เข้า LINE ถึงผู้ติดตามทุกคน?')) return;
+    busy(b, async () => {
+      const r = await api('breaking', { titleTh, descTh: $('#bDesc').value.trim(), cat: $('#bCat').value, url: $('#bUrl').value.trim(), img: $('#bImg').value.trim(), sendLine });
+      toast(sendLine ? (r.lineResult && r.lineResult.ok ? 'เผยแพร่และส่ง LINE แล้ว' : 'เผยแพร่แล้ว แต่ส่ง LINE ไม่สำเร็จ (' + (r.lineResult ? r.lineResult.status : 'ไม่มี token') + ')') : 'เผยแพร่ข่าวด่วนแล้ว', sendLine && !(r.lineResult && r.lineResult.ok));
+      ['bTh', 'bDesc', 'bUrl', 'bImg'].forEach(id => { $('#' + id).value = ''; });
+      loadStatus().catch(() => {});
+    });
+  },
+  ann(b) {
+    busy(b, async () => { await api('announcement', { text: $('#aT').value.trim(), show: $('#aS').checked }); toast('บันทึกประกาศแล้ว'); });
+  },
+  saveset(b) {
+    const f = document.querySelector('input[name=fest]:checked');
+    const settings = { siteTitle: $('#sTitle').value.trim() || DEF.siteTitle, siteTagline: $('#sTag').value.trim(), brandIcon: $('#sIcon').value.trim() || '◈', oaId: $('#sOa').value.trim(), lineUrl: $('#sLine').value.trim(), festival: f ? f.value : 'none' };
+    busy(b, async () => { await api('settings', { settings }); S.st.settings = { ...setting(), ...settings }; renderMe(); toast('บันทึกการตั้งค่าแล้ว'); });
+  },
+  savecur(b) { saveVer(b, false); },
+  savecode(b) { saveVer(b, true); },
+  usever(b) {
+    const name = b.dataset.n, m = (S.ver.meta || {})[name] || {};
+    const label = name === '_previous' ? 'เวอร์ชันก่อนหน้า' : name;
+    if (!confirm(`เปลี่ยนหน้าเว็บเป็นเวอร์ชัน ${label}?\n\nหน้าเว็บปัจจุบันจะถูกสำรองให้อัตโนมัติ`)) return;
+    busy(b, async () => { await api('use-version', { name }); toast('เปลี่ยนแล้ว หน้าเว็บจะอัปเดตภายในประมาณ 1 นาที'); S.ver = null; $('#vl').innerHTML = verCards(); await loadVers(); });
+  },
+  async prever(b) {
+    const w = window.open('', '_blank');
+    if (!w) return toast('เบราว์เซอร์บล็อกหน้าต่างใหม่ กรุณาอนุญาต pop-up', true);
+    w.document.write('<p style="font-family:sans-serif;padding:24px">กำลังโหลดตัวอย่าง…</p>');
+    try {
+      const j = await api('get-version', { name: b.dataset.n });
+      const html = j.content.replace(/<head([^>]*)>/i, `<head$1><base href="${location.origin}/">`);
+      w.document.open(); w.document.write(html); w.document.close();
+    } catch (e) { w.close(); toast(e.message, true); }
+  },
+  delver(b) {
+    if (!confirm(`ลบเวอร์ชัน "${b.dataset.n}"? ลบแล้วกู้คืนจากหน้านี้ไม่ได้`)) return;
+    busy(b, async () => { await api('delete-version', { name: b.dataset.n }); toast('ลบแล้ว'); await loadVers(); });
+  },
+  path(b) { $('#dPath').value = b.dataset.p; $('#dPath').dispatchEvent(new Event('input')); },
+  deploy(b) {
+    const path = $('#dPath').value.trim().replace(/^\/+/, ''), code = cleanCode($('#dCode').value);
+    if (!path) return toast('กรุณาใส่ path ของไฟล์', true);
+    if (!code.trim()) return toast('กรุณาวางโค้ด', true);
+    const w = lint(path, code);
+    if (w.length && !confirm('พบปัญหา:\n- ' + w.join('\n- ') + '\n\nยังต้องการ deploy ต่อไหม?')) return;
+    if (!w.length && !confirm(`Deploy ไฟล์ ${path} (${code.split('\n').length - 1} บรรทัด)?`)) return;
+    busy(b, async () => {
+      const r = await api('deploy', { path, content: code, message: $('#dMsg').value.trim() || undefined });
+      const o = $('#dOut'); o.hidden = false;
+      o.textContent = `✅ ${r.created ? 'สร้างไฟล์ใหม่' : 'อัปเดตไฟล์'} ${path} สำเร็จ\n${path === 'index.html' ? 'บันทึกเวอร์ชันอัตโนมัติแล้ว · ' : ''}Cloudflare จะอัปเดตภายในประมาณ 1 นาที`;
+      toast('Deploy สำเร็จ'); $('#dCode').value = ''; $('#dChk').innerHTML = '';
+      if (path === 'index.html') { S.ver = null; loadVers().catch(() => {}); }
+    });
+  },
+  run(b) {
+    const dryRun = $('#tDry').checked;
+    busy(b, async () => {
+      await api('run-now', { dryRun });
+      toast(dryRun ? 'สั่งรันแบบทดลองแล้ว ดูผลใน 3–5 นาที' : 'สั่งรันแล้ว ดูผลใน 3–5 นาที');
+      setTimeout(() => loadStatus().then(() => { if (S.view === 'tools' || S.view === 'home') render(); }).catch(() => {}), 15000);
+    });
+  },
+  tr(b) {
+    busy(b, async () => {
+      const r = await testProxy($('#tQ').value.trim() || 'hello'), o = $('#tOut'); o.hidden = false;
+      o.textContent = `${r.ok ? '✅ แปลได้' : '❌ แปลไม่ได้'}\nHTTP: ${r.status}\nประเภท: ${r.type || '-'}\nผลแปล: ${r.text || '-'}\n\nข้อมูลดิบ:\n${String(r.raw).slice(0, 500)}`;
     });
   }
-
-  if (action === "save-version") {
-    var sn = vName(data.name);
-    if (!sn || sn === "_previous") return jsonRes({ error: "ชื่อไฟล์ใช้ได้เฉพาะ a-z, 0-9, - และ _ (ไม่เกิน 40 ตัว)" }, 400);
-    var html;
-    if (typeof data.content === "string" && data.content.trim()) {
-      html = data.content;
-    } else {
-      var curIdx = await ghGetText(env, "index.html");
-      if (!curIdx.ok) return jsonRes({ error: "อ่าน index.html ไม่สำเร็จ", detail: curIdx }, 500);
-      html = curIdx.text;
-    }
-    var vpath = "versions/" + sn + ".html";
-    var ex = await ghGetSha(env, vpath);
-    if (ex.ok && !data.overwrite) return jsonRes({ error: "มีเวอร์ชันชื่อนี้แล้ว" }, 409);
-    var putV = await ghPutRaw(env, vpath, html, ex.ok ? ex.sha : null, "admin: save version " + sn);
-    if (!putV.ok) return jsonRes({ ok: false, error: "บันทึกเวอร์ชันไม่สำเร็จ", detail: putV.body }, 500);
-    var mf = await ghGetFile(env, "versions.json");
-    var meta = mf.ok ? mf.content : {};
-    meta[sn] = { label: data.label || sn, note: data.note || "", savedAt: Date.now() };
-    await ghPutFile(env, "versions.json", meta, mf.ok ? mf.sha : null, "admin: version info " + sn);
-    if (!data.content && !data.backup) await setActive(env, sn);
-    return jsonRes({ ok: true, name: sn });
+};
+async function saveVer(b, fromCode) {
+  const p = fromCode ? 'c' : 'v';
+  const args = { label: $('#' + p + 'Label').value.trim() || 'เวอร์ชันอัปเดต', note: fromCode ? '' : $('#vNote').value.trim() };
+  if (fromCode) {
+    const code = cleanCode($('#cCode').value);
+    if (!code.trim()) return toast('กรุณาวางโค้ด HTML', true);
+    if (!/<\/html>\s*$/i.test(code) && !confirm('โค้ดไม่ได้ลงท้ายด้วย </html> อาจคัดลอกมาไม่ครบ บันทึกต่อไหม?')) return;
+    args.content = code;
   }
-
-  if (action === "use-version") {
-    var un = vName(data.name);
-    if (!un) return jsonRes({ error: "ชื่อเวอร์ชันไม่ถูกต้อง" }, 400);
-    var src = await ghGetText(env, "versions/" + un + ".html");
-    if (!src.ok) return jsonRes({ error: "ไม่พบเวอร์ชันนี้" }, 404);
-    var curPage = await ghGetText(env, "index.html");
-    if (curPage.ok) {
-      var pv = await ghGetSha(env, "versions/_previous.html");
-      await ghPutRaw(env, "versions/_previous.html", curPage.text, pv.ok ? pv.sha : null, "admin: backup before switching");
-    }
-    var putIdx = await ghPutRaw(env, "index.html", src.text, curPage.ok ? curPage.sha : null, "admin: use version " + un);
-    if (!putIdx.ok) return jsonRes({ ok: false, error: "เขียน index.html ไม่สำเร็จ", detail: putIdx.body }, 500);
-    await setActive(env, un, un === "_previous" ? "restore" : "switch");
-    return jsonRes({ ok: true });
-  }
-
-  if (action === "get-version") {
-    var gn = vName(data.name);
-    if (!gn) return jsonRes({ error: "ชื่อเวอร์ชันไม่ถูกต้อง" }, 400);
-    var gv = await ghGetText(env, "versions/" + gn + ".html");
-    if (!gv.ok) return jsonRes({ error: "ไม่พบเวอร์ชันนี้" }, 404);
-    return jsonRes({ ok: true, content: gv.text });
-  }
-
-  if (action === "delete-version") {
-    var dn = vName(data.name);
-    if (!dn) return jsonRes({ error: "ชื่อเวอร์ชันไม่ถูกต้อง" }, 400);
-    var sf2 = await ghGetFile(env, "settings.json");
-    if (sf2.ok && sf2.content.activeVersion === dn) return jsonRes({ error: "ลบเวอร์ชันที่กำลังใช้อยู่ไม่ได้" }, 400);
-    var ds = await ghGetSha(env, "versions/" + dn + ".html");
-    if (!ds.ok) return jsonRes({ error: "ไม่พบเวอร์ชันนี้" }, 404);
-    var del = await ghDelete(env, "versions/" + dn + ".html", ds.sha, "admin: delete version " + dn);
-    if (!del.ok) return jsonRes({ ok: false, error: "ลบไม่สำเร็จ", detail: del.body }, 500);
-    var mf2 = await ghGetFile(env, "versions.json");
-    if (mf2.ok && mf2.content[dn]) {
-      delete mf2.content[dn];
-      await ghPutFile(env, "versions.json", mf2.content, mf2.sha, "admin: remove version info " + dn);
-    }
-    return jsonRes({ ok: true });
-  }
-
-  return jsonRes({ error: "ไม่รู้จัก action นี้" }, 400);
+  busy(b, async () => {
+    await api('save-version', args);
+    toast('บันทึกเวอร์ชันใหม่แล้ว');
+    ['Label'].forEach(k => { $('#' + p + k).value = ''; });
+    if (fromCode) $('#cCode').value = ''; else $('#vNote').value = '';
+    await loadVers();
+  });
 }
+
+document.addEventListener('click', e => {
+  const g = e.target.closest('[data-go]');
+  if (g) { e.preventDefault(); go(g.dataset.go); return; }
+  const a = e.target.closest('[data-act]');
+  if (a && ACT[a.dataset.act]) { e.preventDefault(); ACT[a.dataset.act](a); }
+});
+
+if (S.pw) loadStatus().then(showApp).catch(e => showLogin(e.message));
+else showLogin();
+})();
+</script>
+</body>
+</html>
