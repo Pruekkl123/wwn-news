@@ -244,7 +244,7 @@ dialog.closing .sheet{animation:down .25s ease-in forwards}
 
 <header class="hdr" id="hdr">
   <div class="wrap hdr-in">
-    <a class="brand" href="./"><span class="mark" id="bIcon">◈</span><span style="min-width:0"><span class="bt" id="bTitle">WWN NEWS</span><span class="bs" id="bTag">ข่าวแปลไทย</span></span></a>
+    <a class="brand" href="./"><span class="mark" id="bIcon">◈</span><span style="min-width:0"><span class="bt" id="bTitle">WWN NEWS</span><span class="bs" id="bTag">W.W.N by Just studio</span></span></a>
     <button class="ibtn" id="sBtn" aria-label="ค้นหา" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
     <a class="pill-line" id="lineBtn" target="_blank" rel="noopener" hidden>＋ เพิ่มเพื่อน LINE</a>
   </div>
@@ -293,7 +293,7 @@ dialog.closing .sheet{animation:down .25s ease-in forwards}
     halloween: { name: 'Happy Halloween', icon: '🎃', p: '🦇' },
     cny:       { name: 'ซินเจียยู่อี่ ซินนี้ฮวดไช้', icon: '🧧', p: '🏮' }
   };
-  const DEF = { siteTitle: 'WWN NEWS', siteTagline: 'ข่าวแปลไทย', brandIcon: '◈', oaId: '@985diaue', lineUrl: '', festival: 'none' };
+  const DEF = { siteTitle: 'WWN NEWS', siteTagline: 'W.W.N by Just studio', brandIcon: '◈', oaId: '@985diaue', lineUrl: '', festival: 'none' };
 
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const hash = s => { let h = 5381; s = String(s); for (let i = 0; i < s.length; i++) h = (h * 33) ^ s.charCodeAt(i); return (h >>> 0).toString(36); };
@@ -388,7 +388,9 @@ dialog.closing .sheet{animation:down .25s ease-in forwards}
     H.dataset.fest = f; H.classList.toggle('fest', f !== 'none');
     if (f !== 'none') loadFestFont();
     $('#bTitle').textContent = s.siteTitle; $('#fTitle').textContent = s.siteTitle;
-    $('#bTag').textContent = f !== 'none' ? FEST[f].icon + ' ' + FEST[f].name : s.siteTagline;
+    
+    const tagText = s.siteTagline || 'W.W.N by Just studio';
+    $('#bTag').textContent = f !== 'none' ? FEST[f].icon + ' ' + FEST[f].name + ' · ' + tagText : tagText;
     
     const mark = $('#bIcon');
     if (f === 'christmas') {
@@ -397,7 +399,7 @@ dialog.closing .sheet{animation:down .25s ease-in forwards}
       mark.textContent = s.brandIcon || '◈';
     }
 
-    document.title = s.siteTitle + ' — ' + s.siteTagline;
+    document.title = s.siteTitle + ' — ' + tagText;
     const line = s.lineUrl || (s.oaId ? 'https://line.me/R/ti/p/' + encodeURIComponent(s.oaId) : '');
     [$('#lineBtn'), $('#lineFab')].forEach(el => { if (line) { el.href = line; el.hidden = false; } else el.hidden = true; });
     return s;
