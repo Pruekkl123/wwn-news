@@ -530,7 +530,7 @@ dialog.closing .sheet{animation:down .25s ease-in forwards}
     const cats = Object.keys(catCnt).sort((a, b) => catCnt[b] - catCnt[a]);
     const dates = Object.keys(dateCnt).sort((a, b) => {
       if (a === 'อื่นๆ') return 1; if (b === 'อื่นๆ') return -1;
-      return 0; // เรียงตามลำดับเดิมที่มา
+      return 0;
     });
 
     const chip = (v, l, c, type) => `<button class="chip" data-${type}="${esc(v)}" aria-pressed="${(type === 'cat' ? state.cat : state.date) === v}">${esc(l)} <b>${c}</b></button>`;
@@ -631,7 +631,7 @@ dialog.closing .sheet{animation:down .25s ease-in forwards}
     if (e.target === dlg || e.target.closest('[data-close]')) return closeDlg();
     const sh = e.target.closest('[data-share]');
     if (sh) {
-      const url = sh.dataset.share, title = $('#sheet h2') ? $('#sheet h2'].textContent : document.title;
+      const url = sh.dataset.share, title = $('#sheet h2') ? $('#sheet h2').textContent : document.title;
       if (navigator.share) { try { await navigator.share({ title, url }); } catch {} }
       else { try { await navigator.clipboard.writeText(url); toast('คัดลอกลิงก์แล้ว'); } catch { toast('คัดลอกไม่สำเร็จ'); } }
     }
