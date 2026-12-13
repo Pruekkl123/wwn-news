@@ -1,40 +1,58 @@
 name: Daily LINE sync
+
 on:
   workflow_dispatch:
     inputs:
       dry_run:
-        description: "ทดสอบ (ไม่ส่งเข้า LINE จริง)"
-        type: boolean
-        default: true
+        description: "ทดสอบโดยไม่ส่ง LINE จริง"
+        required: false
+        default: "false"
+
 permissions:
   contents: write
+
+concurrency:
+  group: daily-news
+  cancel-in-progress: false
+
 jobs:
   sync:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install feedparser deep-translator
-      - name: ดึงข่าว + แปลไทย
-        run: |
-          python fetch_news.py
-          python translate_news.py
+
+      - name: ติดตั้งไลบรารี
+        run: pip install feedparser deep-translator requests
+
+      - name: ดึงข่าว
+        run: python fetch_news.py
+
+      - name: แปลไทยทั้งหมด (ไม่บังคับ)
+        if: hashFiles('translate_news.py') != ''
+        continue-on-error: true
+        timeout-minutes: 8
+        run: python translate_news.py
+
       - name: ส่งข่าวเข้า LINE OA
-        run: python push_line.py
+        continue-on-error: true
         env:
           LINE_CHANNEL_ACCESS_TOKEN: ${{ secrets.LINE_CHANNEL_ACCESS_TOKEN }}
-          DRY_RUN: ${{ inputs.dry_run }}
-      - name: Commit news.json และรายการที่ส่งแล้ว
+          DRY_RUN: ${{ github.event.inputs.dry_run }}
+        run: python push_line.py
+
+      - name: บันทึกข่าวลง GitHub
+        if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-                    git add news.json
-          [ -f sent_news.json ] && git add sent_news.json || true
-
-          if ! git diff --cached --quiet; then
-            git commit -m "chore: daily news sync"
-            git pull --rebase
-            git push
-          fi
+          git add news.json
+          [ -f sent_news.json ] && git add sent_news.json
+          if git diff --cached --quiet; then echo "ไม่มีอะไรเปลี่ยน"; exit 0; fi
+          git commit -m "update news $(TZ=Asia/Bangkok date '+%Y-%m-%d %H:%M')"
+          git pull --rebase -X theirs origin main
+          git push
