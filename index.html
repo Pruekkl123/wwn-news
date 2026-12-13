@@ -431,7 +431,7 @@ dialog.closing .sheet{animation:down .25s ease-in forwards}
 
   let ALL = [], VIEW = [], shown = 0, UPDATED = 0;
   const MAP = new Map();
-  const state = { cat: 'all', q: '' };
+  const state = { cat: 'all', date: 'all', q: '' };
   const grid = $('#grid'), more = $('#more');
 
   const tagHTML = n => n.breaking ? '<span class="tag hot">⚡ ด่วน</span>' : `<span class="tag">${esc(catLabel(n.cat))}</span>`;
@@ -498,11 +498,20 @@ dialog.closing .sheet{animation:down .25s ease-in forwards}
   }
   new IntersectionObserver(es => { if (es[0].isIntersecting) renderMore(); }, { rootMargin: '800px' }).observe(more);
 
+  function getDateKey(ts) {
+    if (!ts) return 'อื่นๆ';
+    const d = new Date(ts);
+    return d.toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+
   function applyFilter() {
     const q = state.q.trim().toLowerCase();
-    let list = state.cat === 'all' ? ALL : ALL.filter(n => n.cat === state.cat);
+    let list = ALL;
+    if (state.cat !== 'all') list = list.filter(n => n.cat === state.cat);
+    if (state.date !== 'all') list = list.filter(n => getDateKey(n.ts) === state.date);
     if (q) list = list.filter(n => [n.titleTh, n.title, n.descTh, n.desc, catLabel(n.cat)].join(' ').toLowerCase().includes(q));
-    const useHero = state.cat === 'all' && !q && list.length >= 4;
+    
+    const useHero = state.cat === 'all' && state.date === 'all' && !q && list.length >= 4;
     $('#hero').hidden = !useHero;
     if (useHero) { renderHero(list.slice(0, 4)); VIEW = list.slice(4); } else VIEW = list;
     $('#count').textContent = list.length + ' ข่าว' + (UPDATED ? ' · อัปเดต ' + ago(UPDATED) : '');
@@ -512,11 +521,27 @@ dialog.closing .sheet{animation:down .25s ease-in forwards}
   }
 
   function renderChips() {
-    const cnt = {};
-    ALL.forEach(n => { cnt[n.cat] = (cnt[n.cat] || 0) + 1; });
-    const cats = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]);
-    const chip = (v, l, c) => `<button class="chip" data-cat="${esc(v)}" aria-pressed="${state.cat === v}">${esc(l)} <b>${c}</b></button>`;
-    $('#chips').innerHTML = chip('all', '✦ ทั้งหมด', ALL.length) + cats.map(c => chip(c, catLabel(c), cnt[c])).join('');
+    const catCnt = {}, dateCnt = {};
+    ALL.forEach(n => {
+      catCnt[n.cat] = (catCnt[n.cat] || 0) + 1;
+      const dk = getDateKey(n.ts);
+      dateCnt[dk] = (dateCnt[dk] || 0) + 1;
+    });
+    const cats = Object.keys(catCnt).sort((a, b) => catCnt[b] - catCnt[a]);
+    const dates = Object.keys(dateCnt).sort((a, b) => {
+      if (a === 'อื่นๆ') return 1; if (b === 'อื่นๆ') return -1;
+      return 0; // เรียงตามลำดับเดิมที่มา
+    });
+
+    const chip = (v, l, c, type) => `<button class="chip" data-${type}="${esc(v)}" aria-pressed="${(type === 'cat' ? state.cat : state.date) === v}">${esc(l)} <b>${c}</b></button>`;
+    
+    let html = `<div style="font-size:12px;color:var(--mute);margin-bottom:6px;font-weight:600">หมวดหมู่</div>`;
+    html += `<div style="display:flex;gap:8px;overflow-x:auto;scrollbar-width:none">` + chip('all', '✦ ทุกหมวด', ALL.length, 'cat') + cats.map(c => chip(c, catLabel(c), catCnt[c], 'cat')).join('') + `</div>`;
+    
+    html += `<div style="font-size:12px;color:var(--mute);margin:14px 0 6px;font-weight:600">วันที่</div>`;
+    html += `<div style="display:flex;gap:8px;overflow-x:auto;scrollbar-width:none">` + chip('all', '📅 ทุกวัน', ALL.length, 'date') + dates.map(d => chip(d, '📅 ' + d, dateCnt[d], 'date')).join('') + `</div>`;
+
+    $('#chips').innerHTML = html;
   }
 
   function renderTicker() {
@@ -606,7 +631,7 @@ dialog.closing .sheet{animation:down .25s ease-in forwards}
     if (e.target === dlg || e.target.closest('[data-close]')) return closeDlg();
     const sh = e.target.closest('[data-share]');
     if (sh) {
-      const url = sh.dataset.share, title = $('#sheet h2') ? $('#sheet h2').textContent : document.title;
+      const url = sh.dataset.share, title = $('#sheet h2') ? $('#sheet h2'].textContent : document.title;
       if (navigator.share) { try { await navigator.share({ title, url }); } catch {} }
       else { try { await navigator.clipboard.writeText(url); toast('คัดลอกลิงก์แล้ว'); } catch { toast('คัดลอกไม่สำเร็จ'); } }
     }
@@ -625,8 +650,13 @@ dialog.closing .sheet{animation:down .25s ease-in forwards}
 
   $('#chips').addEventListener('click', e => {
     const b = e.target.closest('.chip'); if (!b) return;
-    state.cat = b.dataset.cat;
-    $('#chips').querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c === b));
+    if (b.dataset.cat !== undefined) {
+      state.cat = b.dataset.cat;
+      $('#chips').querySelectorAll('[data-cat]').forEach(c => c.setAttribute('aria-pressed', c === b));
+    } else if (b.dataset.date !== undefined) {
+      state.date = b.dataset.date;
+      $('#chips').querySelectorAll('[data-date]').forEach(c => c.setAttribute('aria-pressed', c === b));
+    }
     b.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', inline: 'center', block: 'nearest' });
     applyFilter();
     const top = $('#latest').getBoundingClientRect().top + scrollY - 70;
