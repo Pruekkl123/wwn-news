@@ -1,4 +1,4 @@
-// Cloudflare Pages Function: /api/admin  (v2 — รองรับเวอร์ชันหน้าเว็บ)
+// Cloudflare Pages Function: /api/admin (v2.5 — Auto version numbering)
 const GH = "https://api.github.com";
 
 function b64encodeUtf8(str) {
@@ -75,7 +75,7 @@ var DEFAULT_SETTINGS = { oaId: "", lineUrl: "", siteTitle: "WWN NEWS", siteTagli
 
 function vName(n) {
   var s = String(n || "").trim().replace(/\.html$/i, "");
-  return /^[A-Za-z0-9_-]{1,40}$/.test(s) ? s : null;
+  return /^v2\.5\.\d+$/i.test(s) || s === "_previous" ? s : null;
 }
 
 async function setActive(env, name, mode) {
@@ -86,6 +86,17 @@ async function setActive(env, name, mode) {
   else s.activeVersion = name;
   s.activeAt = Date.now();
   return ghPutFile(env, "settings.json", s, sf.ok ? sf.sha : null, "admin: active version " + (s.activeVersion || "-"));
+}
+
+async function getNextVersionName(env) {
+  var lr = await fetch(cUrl(env, "versions"), { headers: ghHeaders(env) });
+  var arr = lr.ok ? await lr.json() : [];
+  var max = 0;
+  (Array.isArray(arr) ? arr : []).forEach(function (f) {
+    var m = /^v2\.5\.(\d+)\.html$/i.exec(f.name || "");
+    if (m) { var n = parseInt(m[1], 10); if (n > max) max = n; }
+  });
+  return "v2.5." + (max + 1);
 }
 
 export async function onRequestPost(ctx) {
@@ -206,7 +217,15 @@ async function handle(ctx) {
     if (typeof data.content !== "string" || !data.content.length) return jsonRes({ error: "ไม่มีเนื้อหาไฟล์ที่จะวาง" }, 400);
     var existing = await ghGetSha(env, path);
     var putRaw = await ghPutRaw(env, path, data.content, existing.ok ? existing.sha : null, data.message || ("admin: deploy " + path));
-    if (putRaw.ok && path === "index.html") await setActive(env, "", "switch");
+    if (putRaw.ok && path === "index.html") {
+      var vn = await getNextVersionName(env);
+      await ghPutRaw(env, "versions/" + vn + ".html", data.content, null, "admin: auto version " + vn);
+      var mf = await ghGetFile(env, "versions.json");
+      var meta = mf.ok ? mf.content : {};
+      meta[vn] = { label: "Deploy " + new Date().toLocaleString("th-TH", { dateStyle: "short", timeStyle: "short" }), note: data.message || "อัปเดตผ่าน Deploy", savedAt: Date.now() };
+      await ghPutFile(env, "versions.json", meta, mf.ok ? mf.sha : null, "admin: meta " + vn);
+      await setActive(env, vn, "switch");
+    }
     return jsonRes({ ok: putRaw.ok, status: putRaw.status, detail: putRaw.body, created: !existing.ok });
   }
 
@@ -220,17 +239,19 @@ async function handle(ctx) {
       .map(function (f) { return { name: f.name.replace(/\.html$/i, ""), size: f.size }; });
     var metaF = await ghGetFile(env, "versions.json");
     var setF = await ghGetFile(env, "settings.json");
+    var nextV = await getNextVersionName(env);
     return jsonRes({
       ok: true,
       versions: files,
       meta: metaF.ok ? metaF.content : {},
       active: setF.ok ? (setF.content.activeVersion || "") : "",
+      nextName: nextV,
     });
   }
 
   if (action === "save-version") {
-    var sn = vName(data.name);
-    if (!sn || sn === "_previous") return jsonRes({ error: "ชื่อไฟล์ใช้ได้เฉพาะ a-z, 0-9, - และ _ (ไม่เกิน 40 ตัว)" }, 400);
+    var sn = data.name ? vName(data.name) : await getNextVersionName(env);
+    if (!sn) return jsonRes({ error: "ชื่อเวอร์ชันไม่ถูกต้อง (ต้องเป็น v2.5.x)" }, 400);
     var html;
     if (typeof data.content === "string" && data.content.trim()) {
       html = data.content;
@@ -241,7 +262,6 @@ async function handle(ctx) {
     }
     var vpath = "versions/" + sn + ".html";
     var ex = await ghGetSha(env, vpath);
-    if (ex.ok && !data.overwrite) return jsonRes({ error: "มีเวอร์ชันชื่อนี้แล้ว" }, 409);
     var putV = await ghPutRaw(env, vpath, html, ex.ok ? ex.sha : null, "admin: save version " + sn);
     if (!putV.ok) return jsonRes({ ok: false, error: "บันทึกเวอร์ชันไม่สำเร็จ", detail: putV.body }, 500);
     var mf = await ghGetFile(env, "versions.json");
