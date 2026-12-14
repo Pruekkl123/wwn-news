@@ -221,7 +221,7 @@ textarea.code{font:13px/1.5 ui-monospace,Menlo,monospace;min-height:300px;white-
     </div>
     <nav id="nav"></nav>
     <div class="me" id="me"></div>
-    <p class="copy">© <span id="yr"></span> W.W.N Worldwide News · Admin v2.6</p>
+    <p class="copy">© <span id="yr"></span> W.W.N Worldwide News · Admin v2.7</p>
   </aside>
   <div class="scrim" id="scrim" data-act="menu"></div>
   <div>
@@ -236,7 +236,6 @@ textarea.code{font:13px/1.5 ui-monospace,Menlo,monospace;min-height:300px;white-
 (() => {
 'use strict';
 
-// ใส่ Client ID ของคุณลงไปแล้วเรียบร้อย
 const GOOGLE_CLIENT_ID = '487168849435-ovco7qihv0qfaarc3qs7jdhq714dlmc9.apps.googleusercontent.com';
 
 const hasGID = /\.apps\.googleusercontent\.com$/.test(GOOGLE_CLIENT_ID) && !/ใส่/.test(GOOGLE_CLIENT_ID);
@@ -276,7 +275,7 @@ const FEST = [
   { id: 'halloween', name: 'ฮาโลวีน', icon: '🎃', c1: '#ff8a1f', c2: '#c79bff', m: '🎃' },
   { id: 'cny', name: 'ตรุษจีน', icon: '🧧', c1: '#ef3b42', c2: '#ffd166', m: '🧧' }
 ];
-const DEF = { siteTitle: 'WWN NEWS', siteTagline: 'W.W.N by Just studio', brandIcon: '◈', oaId: '', lineUrl: '', festival: 'none', activeVersion: '' };
+const DEF = { siteTitle: 'WWN NEWS', siteTagline: 'W.W.N by Just studio', brandIcon: '◈', oaId: '', lineUrl: '', festival: 'none', disableLine: false, activeVersion: '' };
 const PATHS = ['index.html', 'admin.html', 'push_line.py', 'fetch_news.py', 'functions/api/admin.js', 'functions/api/translate.js', '.github/workflows/daily_news.yml'];
 const NAV = [
   ['g', 'งานของฉัน'], ['home', 'ภาพรวม', 'home'], ['news', 'ข่าวทั้งหมด', 'news'], ['breaking', 'ข่าวด่วน', 'bolt'], ['ann', 'ประกาศหน้าเว็บ', 'mega'],
@@ -369,7 +368,6 @@ async function testProxy(q) {
   } catch (e) { return { ok: false, status: 0, type: '', raw: String(e), text: '' }; }
 }
 
-/* ---------- Google Sign-In ---------- */
 let gReady = false, gTries = 0;
 function loadGoogle() {
   if (!hasGID) { $('#gWrap').hidden = true; $('#gNote').hidden = false; return; }
@@ -462,11 +460,12 @@ const row = n => `<div class="row ${n.hidden ? 'hid' : ''}"><div class="t"><b>${
 
 function notes() {
   const st = S.st || {}, run = st.lastRun, n0 = (st.latestNews || [])[0], out = [];
+  const s = setting();
+  if (s.disableLine) out.push(['warn', 'โหมดดึงข่าวเข้าเว็บเท่านั้น (ปิด LINE อยู่)', 'เครดิต LINE ปลอดภัย ข่าวจะอัปเดตบนเว็บปกติ']);
   if (!run) out.push(['warn', 'ยังไม่พบประวัติการรันอัตโนมัติ', 'ลองกด "รันตอนนี้" ในหน้ารันและทดสอบ']);
   else if (run.status !== 'completed') out.push(['', 'กำลังดึงข่าวรอบใหม่อยู่…', 'เริ่มเมื่อ ' + ago(run.created_at), run.html_url]);
   else if (run.conclusion === 'success') out.push(['', 'รอบอัตโนมัติล่าสุดทำงานสำเร็จ', ago(run.created_at), run.html_url]);
   else out.push(['bad', 'รอบอัตโนมัติล่าสุดล้มเหลว (' + run.conclusion + ')', ago(run.created_at) + ' · แตะเพื่อดู log', run.html_url]);
-  if (n0) { const t = Date.parse(n0.date); if (t && Date.now() - t > 2 * 864e5) out.push(['warn', 'ข่าวล่าสุดบนเว็บคือวันที่ ' + n0.date, 'ไม่มีข่าวใหม่เกิน 2 วัน ควรตรวจหน้า GitHub Actions']); }
   return out.map(([c, t, s, u]) => `<${u ? `a href="${esc(u)}" target="_blank" rel="noopener"` : 'div'} class="note ${c}">${ic(c === 'bad' || c === 'warn' ? 'bolt' : 'mega', 24)}<div><b>${esc(t)}</b><small>${esc(s)}</small></div></${u ? 'a' : 'div'}>`).join('');
 }
 
@@ -504,8 +503,8 @@ const VIEWS = {
           <li>${dot(runOk)}<span>รอบอัตโนมัติล่าสุด: ${run ? (run.status !== 'completed' ? 'กำลังรัน' : run.conclusion === 'success' ? 'สำเร็จ' : 'ล้มเหลว') + ' · ' + ago(run.created_at) : 'ไม่มีข้อมูล'}</span></li>
           <li id="pxs">${dot(null)}<span>ตัวแปลภาษา: กำลังทดสอบ…</span></li>
           <li>${dot(news.length > 0)}<span>ข่าวล่าสุดบนเว็บ: ${esc((news[0] && news[0].date) || '-')}</span></li>
+          <li>${dot(!s.disableLine)}<span>ส่ง LINE อัตโนมัติ: ${s.disableLine ? 'ปิดอยู่ (โหมดดึงเข้าเว็บอย่างเดียว)' : 'เปิดอยู่'}</span></li>
           <li>${dot(true)}<span>โหมดเทศกาล: ${f.icon} ${f.name}</span></li>
-          <li>${dot(true)}<span>เข้าสู่ระบบด้วย: ${u ? 'Google (' + esc(u.email) + ')' : 'รหัสผ่าน'}</span></li>
         </ul>
         <div class="acts"><a class="btn sm line" href="${esc(actionsUrl)}" target="_blank" rel="noopener">GitHub Actions</a><a class="btn sm line" href="/" target="_blank" rel="noopener">เปิดหน้าเว็บ</a></div>
       </div>
@@ -523,6 +522,7 @@ const VIEWS = {
   },
 
   breaking() {
+    const s = setting();
     const opts = ['ด่วน', ...Object.keys(CAT)].map(c => `<option value="${c}">${CAT[c] || '⚡ ด่วน'}</option>`).join('');
     return `<h1 class="pt">ส่งข่าวด่วน</h1><p class="sub">ข่าวจะขึ้นบนสุดของเว็บพร้อมป้าย "ด่วน" และส่งเข้า LINE ได้ทันที</p>
     <div class="cols">
@@ -531,7 +531,7 @@ const VIEWS = {
         <label class="f"><span>รายละเอียด</span><textarea class="in" id="bDesc" placeholder="สรุปข่าวสั้นๆ 2–3 บรรทัด"></textarea></label>
         <div class="grid2"><label class="f"><span>หมวด</span><select class="in" id="bCat">${opts}</select></label>${field('bUrl', 'ลิงก์ข่าว (ไม่บังคับ)', '', 'https://…')}</div>
         ${field('bImg', 'ลิงก์รูปภาพ (ไม่บังคับ)', '', 'https://…jpg')}
-        <label class="sw"><input type="checkbox" id="bLine" checked> ส่งเข้า LINE OA ถึงผู้ติดตามทุกคน</label>
+        <label class="sw"><input type="checkbox" id="bLine" ${s.disableLine ? '' : 'checked'}> ส่งเข้า LINE OA ถึงผู้ติดตามทุกคน ${s.disableLine ? '(ปิดโหมด LINE อยู่)' : ''}</label>
         <button class="btn red" data-act="breaking">${ic('bolt', 18)} เผยแพร่ข่าวด่วน</button>
       </div>
       <div class="panel"><div class="ph"><span class="ic sm">${ic('send')}</span><h2>ตัวอย่างใน LINE</h2></div><div class="lineprev"><div class="bub" id="bPrev"></div></div></div>
@@ -577,9 +577,11 @@ const VIEWS = {
       <div class="grid2">${field('sTitle', 'ชื่อเว็บ', s.siteTitle)}${field('sTag', 'คำโปรย (ใต้ชื่อเว็บมุมซ้ายบน)', s.siteTagline)}
       ${field('sIcon', 'ไอคอนแบรนด์ (ตัวอักษรหรืออีโมจิ 1 ตัว)', s.brandIcon)}${field('sOa', 'LINE OA ID', s.oaId, '@985diaue')}</div>
       ${field('sLine', 'ลิงก์เพิ่มเพื่อน LINE (ไม่บังคับ)', s.lineUrl, 'https://line.me/R/ti/p/@…')}
+      <div style="background:var(--gs);border:1.5px solid var(--g2);border-radius:20px;padding:20px;margin:20px 0">
+        <label class="sw" style="margin:0"><input type="checkbox" id="sDisableLine" ${s.disableLine ? 'checked' : ''}> ปิดการส่ง LINE ชั่วคราว (โหมดดึงข่าวเข้าเว็บอย่างเดียว ประหยัดเครดิต LINE)</label>
+      </div>
       <span class="lbl">โหมดเทศกาล</span>
       <div class="fests">${FEST.map(f => `<label class="fo"><input type="radio" name="fest" value="${f.id}" ${s.festival === f.id ? 'checked' : ''}><i>${f.icon}</i>${f.name}<span class="sw2" style="background:linear-gradient(90deg,${f.c1},${f.c2})"></span></label>`).join('')}</div>
-      <p class="mute small" style="margin-bottom:18px">โหมดคริสต์มาสจะใช้โลโก้ christmas-logo.png อัตโนมัติ</p>
       <button class="btn" data-act="saveset">${ic('save', 18)} บันทึกการตั้งค่า</button>
     </div>`;
   },
@@ -743,7 +745,7 @@ const ACT = {
   },
   saveset(b) {
     const f = document.querySelector('input[name=fest]:checked');
-    const settings = { siteTitle: $('#sTitle').value.trim() || DEF.siteTitle, siteTagline: $('#sTag').value.trim(), brandIcon: $('#sIcon').value.trim() || '◈', oaId: $('#sOa').value.trim(), lineUrl: $('#sLine').value.trim(), festival: f ? f.value : 'none' };
+    const settings = { siteTitle: $('#sTitle').value.trim() || DEF.siteTitle, siteTagline: $('#sTag').value.trim(), brandIcon: $('#sIcon').value.trim() || '◈', oaId: $('#sOa').value.trim(), lineUrl: $('#sLine').value.trim(), disableLine: $('#sDisableLine').checked, festival: f ? f.value : 'none' };
     busy(b, async () => { await api('settings', { settings }); S.st.settings = { ...setting(), ...settings }; renderMe(); toast('บันทึกการตั้งค่าแล้ว'); });
   },
   savecur(b) { saveVer(b, false); },
