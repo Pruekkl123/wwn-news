@@ -28,7 +28,11 @@ a{color:inherit;text-decoration:none}
 .lcard{width:min(420px,100%);background:#fff;border-radius:36px;padding:42px 34px;text-align:center;border:1px solid var(--line);box-shadow:0 30px 60px -30px rgba(60,70,40,.35);animation:in .5s var(--ease)}
 .lcard .logo{justify-content:center;margin-bottom:22px}
 .lcard h1{font:600 24px var(--head);margin-bottom:4px}
-.lcard .in{margin:22px 0 14px;text-align:center}
+.lcard .in{margin:0 0 14px;text-align:center}
+.gwrap{display:flex;justify-content:center;min-height:44px;margin:24px 0 6px}
+.gnote{font-size:13px;color:#8a6212;background:#fff8e6;border:1px solid #f0d590;border-radius:14px;padding:10px 14px;margin:22px 0 6px}
+.or{display:flex;align-items:center;gap:12px;margin:18px 0;color:var(--mute);font-size:13px}
+.or::before,.or::after{content:'';flex:1;height:1px;background:var(--line)}
 .lerr{color:var(--red);font-size:14px;margin-top:12px;min-height:20px}
 
 .app{display:grid;grid-template-columns:280px minmax(0,1fr);min-height:100dvh}
@@ -40,10 +44,11 @@ a{color:inherit;text-decoration:none}
 .nav:active{transform:scale(.97)}
 .nav.on{background:var(--g);color:#fff;box-shadow:0 12px 24px -12px var(--g)}
 .me{margin-top:22px;display:flex;align-items:center;gap:12px;padding:14px;border:1px solid var(--line);border-radius:22px;background:#fff}
-.av{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--gs);font-size:22px;flex:none}
+.av{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--gs);font-size:22px;flex:none;overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover}
 .me div{min-width:0;flex:1}
 .me b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.me small{color:var(--mute);font-size:13px}
+.me small{display:block;color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .copy{font-size:12px;color:var(--mute);margin:14px 6px 0}
 .ib{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;flex:none;background:#fff;color:#5a6450;transition:background .2s,transform .15s}
 .ib:hover{background:var(--gs)}.ib:active{transform:scale(.9)}
@@ -61,7 +66,8 @@ main{padding:36px 44px 70px;min-width:0;max-width:1280px}
 .hero{position:relative;overflow:hidden;border-radius:36px;background:var(--g);color:#fff;padding:40px 44px;display:flex;align-items:center;gap:28px;min-height:250px;isolation:isolate}
 .hero::before{content:'';position:absolute;right:-70px;top:-90px;width:400px;height:400px;border-radius:50%;background:rgba(255,255,255,.08);z-index:-1}
 .hero::after{content:'';position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.09) 1px,transparent 1px);background-size:22px 22px;z-index:-1}
-.h-av{width:124px;height:124px;border-radius:50%;background:#fff;color:var(--g);border:6px solid rgba(255,255,255,.35);display:grid;place-items:center;font-size:54px;flex:none}
+.h-av{width:124px;height:124px;border-radius:50%;background:#fff;color:var(--g);border:6px solid rgba(255,255,255,.35);display:grid;place-items:center;font-size:54px;flex:none;overflow:hidden}
+.h-av img{width:100%;height:100%;object-fit:cover}
 .h-tx{min-width:0}
 .h-tx small{font-size:18px;opacity:.75}
 .h-tx h1{font:600 clamp(28px,4vw,46px)/1.15 var(--head);color:#fdf3df;margin:4px 0}
@@ -198,6 +204,9 @@ textarea.code{font:13px/1.5 ui-monospace,Menlo,monospace;min-height:300px;white-
     <div class="logo"><div class="logo-t"><small>Worldwide News</small><b>W.W.N</b><span>ADMIN</span></div><span class="fl">🗞️</span></div>
     <h1>เข้าสู่ระบบผู้ดูแล</h1>
     <p class="mute">จัดการข่าว หน้าเว็บ และ LINE OA</p>
+    <div class="gwrap" id="gWrap"><div id="gBtn"></div></div>
+    <p class="gnote" id="gNote" hidden>ยังไม่ได้ใส่ Google Client ID ในไฟล์ admin.html — ใช้รหัสผ่านไปก่อนได้</p>
+    <div class="or"><span>หรือใช้รหัสผ่าน</span></div>
     <input class="in" id="lPw" type="password" placeholder="รหัสผ่าน" autocomplete="current-password" required>
     <button class="btn full" id="lBtn">เข้าสู่ระบบ</button>
     <p class="lerr" id="lErr"></p>
@@ -212,7 +221,7 @@ textarea.code{font:13px/1.5 ui-monospace,Menlo,monospace;min-height:300px;white-
     </div>
     <nav id="nav"></nav>
     <div class="me" id="me"></div>
-    <p class="copy">© <span id="yr"></span> W.W.N Worldwide News · Admin v2.5</p>
+    <p class="copy">© <span id="yr"></span> W.W.N Worldwide News · Admin v2.6</p>
   </aside>
   <div class="scrim" id="scrim" data-act="menu"></div>
   <div>
@@ -226,6 +235,11 @@ textarea.code{font:13px/1.5 ui-monospace,Menlo,monospace;min-height:300px;white-
 <script>
 (() => {
 'use strict';
+
+// ใส่ Client ID ของคุณลงไปแล้วเรียบร้อย
+const GOOGLE_CLIENT_ID = '487168849435-ovco7qihv0qfaarc3qs7jdhq714dlmc9.apps.googleusercontent.com';
+
+const hasGID = /\.apps\.googleusercontent\.com$/.test(GOOGLE_CLIENT_ID) && !/ใส่/.test(GOOGLE_CLIENT_ID);
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const I = {
@@ -262,14 +276,21 @@ const FEST = [
   { id: 'halloween', name: 'ฮาโลวีน', icon: '🎃', c1: '#ff8a1f', c2: '#c79bff', m: '🎃' },
   { id: 'cny', name: 'ตรุษจีน', icon: '🧧', c1: '#ef3b42', c2: '#ffd166', m: '🧧' }
 ];
-const DEF = { siteTitle: 'WWN NEWS', siteTagline: 'ข่าวแปลไทย', brandIcon: '◈', oaId: '', lineUrl: '', festival: 'none', activeVersion: '' };
+const DEF = { siteTitle: 'WWN NEWS', siteTagline: 'W.W.N by Just studio', brandIcon: '◈', oaId: '', lineUrl: '', festival: 'none', activeVersion: '' };
 const PATHS = ['index.html', 'admin.html', 'push_line.py', 'fetch_news.py', 'functions/api/admin.js', 'functions/api/translate.js', '.github/workflows/daily_news.yml'];
 const NAV = [
   ['g', 'งานของฉัน'], ['home', 'ภาพรวม', 'home'], ['news', 'ข่าวทั้งหมด', 'news'], ['breaking', 'ข่าวด่วน', 'bolt'], ['ann', 'ประกาศหน้าเว็บ', 'mega'],
   ['g', 'หน้าเว็บ'], ['versions', 'เวอร์ชันเว็บ', 'layers'], ['settings', 'ตั้งค่าเว็บ', 'gear'], ['deploy', 'วางโค้ด (Deploy)', 'code'],
   ['g', 'ระบบ'], ['tools', 'รันและทดสอบ', 'tool']
 ];
-const S = { pw: sessionStorage.getItem('wwn-pw') || '', st: null, ver: null, view: 'home', newsQ: '', newsF: 'all', newsN: 60, proxy: null };
+const readJSON = k => { try { return JSON.parse(sessionStorage.getItem(k) || 'null'); } catch { return null; } };
+const S = {
+  pw: sessionStorage.getItem('wwn-pw') || '',
+  token: sessionStorage.getItem('wwn-gtoken') || '',
+  user: readJSON('wwn-guser'),
+  st: null, ver: null, view: 'home', newsQ: '', newsF: 'all', newsN: 60, proxy: null
+};
+if (S.user && S.user.exp && S.user.exp * 1000 < Date.now()) { S.token = ''; S.user = null; sessionStorage.removeItem('wwn-gtoken'); sessionStorage.removeItem('wwn-guser'); }
 const main = $('#main');
 
 function toast(msg, bad) {
@@ -287,12 +308,22 @@ const setting = () => ({ ...DEF, ...((S.st && S.st.settings) || {}) });
 const dot = v => `<span class="dot ${v === true ? 'ok' : v === false ? 'bad' : ''}"></span>`;
 const field = (id, l, v, ph, type) => `<label class="f"><span>${l}</span><input class="in" id="${id}" type="${type || 'text'}" value="${esc(v || '')}" placeholder="${esc(ph || '')}"></label>`;
 const isTh = s => /[\u0E00-\u0E7F]/.test(s || '');
+const decodeJwt = t => {
+  try {
+    let b = t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    b += '='.repeat((4 - b.length % 4) % 4);
+    const s = atob(b);
+    return JSON.parse(new TextDecoder().decode(Uint8Array.from(s, c => c.charCodeAt(0))));
+  } catch { return null; }
+};
 
 async function api(action, extra) {
-  const r = await fetch('/api/admin', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ password: S.pw, action, ...(extra || {}) }) });
+  if (S.token && S.user && S.user.exp && S.user.exp * 1000 < Date.now()) { logout(); throw new Error('เซสชัน Google หมดอายุ กรุณาเข้าสู่ระบบใหม่'); }
+  const auth = S.token ? { idToken: S.token } : { password: S.pw };
+  const r = await fetch('/api/admin', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...auth, action, ...(extra || {}) }) });
   const t = await r.text(); let j;
   try { j = JSON.parse(t); } catch { const e = new Error('เซิร์ฟเวอร์ตอบกลับผิดรูปแบบ (' + r.status + ')'); e.status = r.status; throw e; }
-  if (r.status === 401) { logout(); throw new Error(j.error || 'รหัสผ่านไม่ถูกต้อง'); }
+  if (r.status === 401) { logout(); throw new Error(j.error || 'ไม่มีสิทธิ์เข้าใช้งาน'); }
   if (!r.ok || j.ok === false) {
     let d = j.detail ? (typeof j.detail === 'string' ? j.detail : JSON.stringify(j.detail)) : '';
     const e = new Error((j.error || 'ผิดพลาด ' + (j.status || r.status)) + (d ? ' — ' + d.slice(0, 160) : ''));
@@ -338,15 +369,57 @@ async function testProxy(q) {
   } catch (e) { return { ok: false, status: 0, type: '', raw: String(e), text: '' }; }
 }
 
-function logout() { S.pw = ''; S.st = null; S.ver = null; sessionStorage.removeItem('wwn-pw'); showLogin(); }
+/* ---------- Google Sign-In ---------- */
+let gReady = false, gTries = 0;
+function loadGoogle() {
+  if (!hasGID) { $('#gWrap').hidden = true; $('#gNote').hidden = false; return; }
+  if (gReady) return;
+  if (!$('#gsi')) {
+    const sc = document.createElement('script');
+    sc.id = 'gsi'; sc.src = 'https://accounts.google.com/gsi/client'; sc.async = true; sc.defer = true;
+    sc.onload = initGoogle;
+    sc.onerror = () => { $('#gWrap').hidden = true; $('#gNote').hidden = false; $('#gNote').textContent = 'โหลดปุ่ม Google ไม่สำเร็จ ลองรีเฟรชหน้า หรือใช้รหัสผ่าน'; };
+    document.head.append(sc);
+  } else initGoogle();
+}
+function initGoogle() {
+  if (!(window.google && google.accounts && google.accounts.id)) { if (++gTries < 30) setTimeout(initGoogle, 200); return; }
+  google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: onGoogle, auto_select: false, cancel_on_tap_outside: true });
+  google.accounts.id.renderButton($('#gBtn'), { theme: 'outline', size: 'large', shape: 'pill', text: 'signin_with', locale: 'th', width: 300 });
+  gReady = true;
+}
+async function onGoogle(res) {
+  const p = decodeJwt(res.credential);
+  S.token = res.credential; S.pw = '';
+  S.user = p ? { name: p.name || '', email: p.email || '', picture: p.picture || '', exp: p.exp || 0 } : null;
+  $('#lErr').textContent = '';
+  try {
+    await loadStatus();
+    sessionStorage.setItem('wwn-gtoken', S.token);
+    sessionStorage.setItem('wwn-guser', JSON.stringify(S.user));
+    sessionStorage.removeItem('wwn-pw');
+    showApp();
+    toast('ยินดีต้อนรับ ' + ((S.user && S.user.name) || ''));
+  } catch (e) {
+    S.token = ''; S.user = null;
+    $('#lErr').textContent = e.message;
+  }
+}
+
+function logout() {
+  S.pw = ''; S.token = ''; S.user = null; S.st = null; S.ver = null;
+  ['wwn-pw', 'wwn-gtoken', 'wwn-guser'].forEach(k => sessionStorage.removeItem(k));
+  try { if (window.google && google.accounts && google.accounts.id) google.accounts.id.disableAutoSelect(); } catch {}
+  showLogin();
+}
 function showLogin(msg) {
   $('#app').hidden = true; $('#login').hidden = false;
   $('#lErr').textContent = msg || '';
-  setTimeout(() => $('#lPw').focus(), 60);
+  loadGoogle();
 }
 $('#lForm').addEventListener('submit', async e => {
   e.preventDefault();
-  S.pw = $('#lPw').value; $('#lErr').textContent = '';
+  S.pw = $('#lPw').value; S.token = ''; S.user = null; $('#lErr').textContent = '';
   const b = $('#lBtn'); b.disabled = true; b.innerHTML = '<span class="spin"></span> กำลังตรวจสอบ…';
   try { await loadStatus(); sessionStorage.setItem('wwn-pw', S.pw); showApp(); }
   catch (err) { $('#lErr').textContent = err.message; }
@@ -354,14 +427,16 @@ $('#lForm').addEventListener('submit', async e => {
 });
 async function loadStatus() { S.st = await api('status'); renderMe(); }
 function renderMe() {
-  const s = setting();
-  $('#me').innerHTML = `<span class="av">${esc(s.brandIcon || '◈')}</span><div><b>${esc(s.siteTitle)}</b><small>ผู้ดูแลระบบ</small></div><button class="ib plain" data-act="logout" title="ออกจากระบบ">${ic('out', 20)}</button>`;
+  const s = setting(), u = S.user;
+  const av = u && u.picture ? `<img src="${esc(u.picture)}" alt="" referrerpolicy="no-referrer">` : esc(s.brandIcon || '◈');
+  $('#me').innerHTML = `<span class="av">${av}</span><div><b>${esc((u && u.name) || s.siteTitle)}</b><small>${esc((u && u.email) || 'ผู้ดูแลระบบ (รหัสผ่าน)')}</small></div><button class="ib plain" data-act="logout" title="ออกจากระบบ">${ic('out', 20)}</button>`;
 }
 function showApp() {
   $('#login').hidden = true; $('#app').hidden = false;
   $('#nav').innerHTML = NAV.map(n => n[0] === 'g' ? `<div class="grp">${n[1]}</div>` : `<button class="nav" data-go="${n[0]}">${ic(n[2])}<span>${n[1]}</span></button>`).join('');
   $('#refBtn').innerHTML = ic('sync', 20); $('#refBtn2').innerHTML = ic('sync', 20); $('#menuBtn').innerHTML = ic('menu', 20);
   $('#yr').textContent = new Date().getFullYear();
+  renderMe();
   route();
 }
 function go(t) { if (location.hash.slice(1) === t) route(); else location.hash = t; }
@@ -397,16 +472,17 @@ function notes() {
 
 const VIEWS = {
   home() {
-    const st = S.st || {}, s = setting(), news = st.latestNews || [];
+    const st = S.st || {}, s = setting(), news = st.latestNews || [], u = S.user;
     const f = FEST.find(x => x.id === s.festival) || FEST[0];
     const h = new Date().getHours();
     const greet = h < 12 ? 'สวัสดีตอนเช้า' : h < 17 ? 'สวัสดีตอนบ่าย' : 'สวัสดีตอนเย็น';
     const run = st.lastRun, runOk = run ? (run.status !== 'completed' ? null : run.conclusion === 'success') : false;
     const actionsUrl = run && run.html_url ? run.html_url.replace(/\/runs\/.*$/, '') : 'https://github.com/Pruekkl123/wwn-news/actions';
+    const av = u && u.picture ? `<img src="${esc(u.picture)}" alt="" referrerpolicy="no-referrer">` : esc(s.brandIcon || '◈');
     return `
     <section class="hero">
-      <div class="h-av">${esc(s.brandIcon || '◈')}</div>
-      <div class="h-tx"><small>${greet} · ผู้ดูแลระบบ</small><h1>${esc(s.siteTitle)}</h1><p>${thDate()}</p>
+      <div class="h-av">${av}</div>
+      <div class="h-tx"><small>${greet} · ${esc((u && u.name) || 'ผู้ดูแลระบบ')}</small><h1>${esc(s.siteTitle)}</h1><p>${thDate()}</p>
         <button class="ghost" data-go="settings">${ic('gear', 18)} ปรับแต่งเว็บไซต์</button></div>
       <div class="mascot" aria-hidden="true">${f.m}</div>
     </section>
@@ -429,10 +505,11 @@ const VIEWS = {
           <li id="pxs">${dot(null)}<span>ตัวแปลภาษา: กำลังทดสอบ…</span></li>
           <li>${dot(news.length > 0)}<span>ข่าวล่าสุดบนเว็บ: ${esc((news[0] && news[0].date) || '-')}</span></li>
           <li>${dot(true)}<span>โหมดเทศกาล: ${f.icon} ${f.name}</span></li>
+          <li>${dot(true)}<span>เข้าสู่ระบบด้วย: ${u ? 'Google (' + esc(u.email) + ')' : 'รหัสผ่าน'}</span></li>
         </ul>
         <div class="acts"><a class="btn sm line" href="${esc(actionsUrl)}" target="_blank" rel="noopener">GitHub Actions</a><a class="btn sm line" href="/" target="_blank" rel="noopener">เปิดหน้าเว็บ</a></div>
       </div>
-    </div>`;
+    `;
   },
 
   news() {
@@ -475,7 +552,7 @@ const VIEWS = {
 
   versions() {
     const next = (S.ver && S.ver.nextName) || 'v2.5.1';
-    return `<h1 class="pt">เวอร์ชันหน้าเว็บ</h1><p class="sub">ระบบตั้งชื่อเวอร์ชันให้อัตโนมัติ เริ่มที่ v2.5.1 กด "ใช้เวอร์ชันนี้" เพื่อเปลี่ยนหน้าเว็บจริงทันที</p>
+    return `<h1 class="pt">เวอร์ชันหน้าเว็บ</h1><p class="sub">ระบบตั้งชื่อเวอร์ชันให้อัตโนมัติ กด "ใช้เวอร์ชันนี้" เพื่อเปลี่ยนหน้าเว็บจริงทันที</p>
     <div id="vl">${verCards()}</div>
     <div class="cols">
       <div class="panel"><div class="ph"><span class="ic sm">${ic('save')}</span><h2>บันทึกหน้าเว็บปัจจุบัน</h2></div>
@@ -497,12 +574,12 @@ const VIEWS = {
     const s = setting();
     return `<h1 class="pt">ตั้งค่าเว็บไซต์</h1><p class="sub">ชื่อเว็บ ไอคอน ปุ่ม LINE และโหมดเทศกาล — มีผลกับหน้าเว็บภายในประมาณ 1 นาที</p>
     <div class="panel">
-      <div class="grid2">${field('sTitle', 'ชื่อเว็บ', s.siteTitle)}${field('sTag', 'คำโปรย', s.siteTagline)}
+      <div class="grid2">${field('sTitle', 'ชื่อเว็บ', s.siteTitle)}${field('sTag', 'คำโปรย (ใต้ชื่อเว็บมุมซ้ายบน)', s.siteTagline)}
       ${field('sIcon', 'ไอคอนแบรนด์ (ตัวอักษรหรืออีโมจิ 1 ตัว)', s.brandIcon)}${field('sOa', 'LINE OA ID', s.oaId, '@985diaue')}</div>
       ${field('sLine', 'ลิงก์เพิ่มเพื่อน LINE (ไม่บังคับ)', s.lineUrl, 'https://line.me/R/ti/p/@…')}
       <span class="lbl">โหมดเทศกาล</span>
       <div class="fests">${FEST.map(f => `<label class="fo"><input type="radio" name="fest" value="${f.id}" ${s.festival === f.id ? 'checked' : ''}><i>${f.icon}</i>${f.name}<span class="sw2" style="background:linear-gradient(90deg,${f.c1},${f.c2})"></span></label>`).join('')}</div>
-      <p class="mute small" style="margin-bottom:18px">โหมดเทศกาลเปลี่ยนสี หน้า splash และฟอนต์ Playpen Sans Thai (ในหน้าเว็บเวอร์ชันใหม่)</p>
+      <p class="mute small" style="margin-bottom:18px">โหมดคริสต์มาสจะใช้โลโก้ christmas-logo.png อัตโนมัติ</p>
       <button class="btn" data-act="saveset">${ic('save', 18)} บันทึกการตั้งค่า</button>
     </div>`;
   },
@@ -516,7 +593,7 @@ const VIEWS = {
       <label class="f"><span>โค้ดทั้งไฟล์</span><textarea class="in code" id="dCode" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="วางโค้ดเต็มไฟล์ที่นี่"></textarea></label>
       <div id="dChk"></div>
       ${field('dMsg', 'ข้อความ commit (ไม่บังคับ)', '', 'admin: deploy …')}
-      <p class="mute small" style="margin:10px 0 16px">💡 ถ้า deploy ไฟล์ <code>index.html</code> ระบบจะสร้างเวอร์ชันใหม่ให้อัตโนมัติ (เช่น v2.5.x) และสลับมาใช้งานทันที</p>
+      <p class="mute small" style="margin:10px 0 16px">💡 ถ้า deploy ไฟล์ <code>index.html</code> ระบบจะสร้างเวอร์ชันใหม่ให้อัตโนมัติ และสลับมาใช้งานทันที</p>
       <button class="btn" data-act="deploy">${ic('send', 18)} Deploy ไปที่ GitHub</button>
       <div class="out" id="dOut" hidden></div>
     </div>`;
@@ -565,7 +642,7 @@ function verCards() {
     return (+pb - +pa) || ((meta[b.name] || {}).savedAt || 0) - ((meta[a.name] || {}).savedAt || 0);
   });
   let top = '';
-  if (!v.active) top = `<div class="note warn" style="margin:0 0 18px">${ic('layers', 24)}<div><b>หน้าเว็บตอนนี้ยังไม่ได้ผูกกับเวอร์ชันใด</b><small>กดบันทึกหน้าเว็บปัจจุบันเป็นเวอร์ชัน (ด้านล่าง) จะได้ระบบ v2.5.x ทันที</small></div></div>`;
+  if (!v.active) top = `<div class="note warn" style="margin:0 0 18px">${ic('layers', 24)}<div><b>หน้าเว็บตอนนี้ยังไม่ได้ผูกกับเวอร์ชันใด</b><small>กดบันทึกหน้าเว็บปัจจุบันเป็นเวอร์ชัน (ด้านล่าง)</small></div></div>`;
   if (!list.length) return top + '<div class="panel"><p class="empty">ยังไม่มีเวอร์ชันที่บันทึกไว้</p></div>';
   return top + `<div class="vers">${list.map((x, i) => {
     const m = meta[x.name] || {}, on = x.name === v.active, prev = x.name === '_previous';
@@ -576,7 +653,7 @@ function verCards() {
       <small class="mute">${(x.size / 1024).toFixed(1)} KB${m.savedAt ? ' · ' + ago(m.savedAt) : ''}</small>
       ${m.note ? `<p>${esc(m.note)}</p>` : prev ? '<p>หน้าเว็บก่อนการสลับครั้งล่าสุด กดใช้เพื่อย้อนกลับ</p>' : ''}
       <div class="acts">
-        <button class="btn sm ${on ? '' : 'pri'}" data-act="usever" data-n="${esc(x.name)}" ${on ? 'disabled' : ''}>${on ? ic('check', 16) + ' ใช้อยู่' : 'ใช้เวอร์ชันนี้'}</button>
+        <button class="btn sm" data-act="usever" data-n="${esc(x.name)}" ${on ? 'disabled' : ''}>${on ? ic('check', 16) + ' ใช้อยู่' : 'ใช้เวอร์ชันนี้'}</button>
         <button class="btn sm line" data-act="prever" data-n="${esc(x.name)}">${ic('eye', 16)} ตัวอย่าง</button>
         ${on ? '' : `<button class="ib red" data-act="delver" data-n="${esc(x.name)}" title="ลบ">${ic('trash', 16)}</button>`}
       </div></div>`;
@@ -672,7 +749,7 @@ const ACT = {
   savecur(b) { saveVer(b, false); },
   savecode(b) { saveVer(b, true); },
   usever(b) {
-    const name = b.dataset.n, m = (S.ver.meta || {})[name] || {};
+    const name = b.dataset.n;
     const label = name === '_previous' ? 'เวอร์ชันก่อนหน้า' : name;
     if (!confirm(`เปลี่ยนหน้าเว็บเป็นเวอร์ชัน ${label}?\n\nหน้าเว็บปัจจุบันจะถูกสำรองให้อัตโนมัติ`)) return;
     busy(b, async () => { await api('use-version', { name }); toast('เปลี่ยนแล้ว หน้าเว็บจะอัปเดตภายในประมาณ 1 นาที'); S.ver = null; $('#vl').innerHTML = verCards(); await loadVers(); });
@@ -734,7 +811,7 @@ async function saveVer(b, fromCode) {
   busy(b, async () => {
     await api('save-version', args);
     toast('บันทึกเวอร์ชันใหม่แล้ว');
-    ['Label'].forEach(k => { $('#' + p + k).value = ''; });
+    $('#' + p + 'Label').value = '';
     if (fromCode) $('#cCode').value = ''; else $('#vNote').value = '';
     await loadVers();
   });
@@ -747,7 +824,7 @@ document.addEventListener('click', e => {
   if (a && ACT[a.dataset.act]) { e.preventDefault(); ACT[a.dataset.act](a); }
 });
 
-if (S.pw) loadStatus().then(showApp).catch(e => showLogin(e.message));
+if (S.pw || S.token) loadStatus().then(showApp).catch(e => showLogin(e.message));
 else showLogin();
 })();
 </script>
