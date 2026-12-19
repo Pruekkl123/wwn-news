@@ -47,14 +47,14 @@ header{position:fixed;top:0;left:0;right:0;z-index:50;transition:.25s;background
 .lang-btn:hover{border-color:var(--accent);color:var(--accent)}
 
 /* Hero */
-.hero{min-height:90vh;display:flex;align-items:center;padding-top:72px;overflow:hidden}
+.hero{min-height:85vh;display:flex;align-items:center;padding-top:72px;overflow:hidden}
 .hero::before{content:"";position:absolute;width:700px;height:700px;border-radius:50%;background:radial-gradient(circle,rgba(37,99,235,.06),transparent 65%);top:-160px;right:-220px;pointer-events:none}
 .hero .wrap{position:relative;z-index:1;width:100%}
 .hero h1{font-size:clamp(48px,9vw,104px);letter-spacing:-.01em;margin-bottom:18px}
 .hero h1 span{background:linear-gradient(90deg,var(--accent),#3b82f6);-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero .lead{font-size:clamp(17px,2.2vw,22px);margin-bottom:38px}
 .hero-btns{display:flex;gap:14px;flex-wrap:wrap}
-.stats{display:flex;gap:44px;margin-top:60px;flex-wrap:wrap}
+.stats{display:flex;gap:44px;margin-top:50px;flex-wrap:wrap}
 .stats b{display:block;font-size:28px;font-weight:600;color:var(--text);line-height:1.3}
 .stats span{font-size:14px;color:var(--muted)}
 
@@ -69,9 +69,19 @@ header{position:fixed;top:0;left:0;right:0;z-index:50;transition:.25s;background
 .portal-btn{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:500;color:var(--accent);padding:8px 18px;border-radius:999px;background:#eff6ff;transition:.2s}
 .portal-card:hover .portal-btn{background:var(--accent);color:#fff}
 
+/* News Section (ข่าวล่าสุด) */
+#news{background:var(--bg)}
+.news-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:24px;margin-top:40px}
+.news-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:28px;display:flex;flex-direction:column;justify-content:space-between;transition:.25s;box-shadow:0 1px 3px rgba(0,0,0,.02)}
+.news-card:hover{border-color:var(--accent);transform:translateY(-3px);box-shadow:0 10px 25px rgba(0,0,0,.05)}
+.news-meta{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:12px}
+.news-tag{background:#eff6ff;color:var(--accent);padding:2px 10px;border-radius:999px;font-weight:500}
+.news-card h3{font-size:20px;margin-bottom:12px;line-height:1.4}
+.news-card p{color:var(--muted);font-size:15px;margin-bottom:20px;flex:1}
+.news-link{color:var(--accent);font-weight:500;font-size:15px;display:inline-flex;align-items:center;gap:4px}
+
 /* About & Contact */
-#about{background:var(--bg)}
-.info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;margin-top:44px}
+.info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;margin-top:40px}
 .info-box{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:32px;box-shadow:0 1px 3px rgba(0,0,0,.02)}
 .info-box h3{font-size:20px;margin-bottom:12px}
 .info-box p{color:var(--muted);font-size:15px;margin-bottom:20px}
@@ -97,9 +107,9 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
       <span>W.W.N NEWS</span>
     </a>
     <nav class="menu">
+      <a href="#news" data-i18n="nav_news">ข่าวล่าสุด</a>
       <a href="#portal" data-i18n="nav_menu">เมนูด่วน</a>
       <a href="#about" data-i18n="nav_about">เกี่ยวกับเรา</a>
-      <a href="#contact" data-i18n="nav_contact">ติดต่อ</a>
       <button class="lang-btn" id="langBtn">EN</button>
     </nav>
   </div>
@@ -111,10 +121,22 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
     <h1>W.W.N <span>News</span></h1>
     <p class="lead" data-i18n="hero_tagline" id="tagline"></p>
     <div class="hero-btns">
-      <a href="#portal" class="btn btn-pri" data-i18n="btn_portal">เมนูด่วนทั้งหมด ↓</a>
+      <a href="#news" class="btn btn-pri" data-i18n="btn_news">ดูข่าวล่าสุด ↓</a>
       <a href="https://line.me/R/ti/p/@985diaue" target="_blank" rel="noopener" class="btn btn-ghost" data-i18n="btn_line">เพิ่มเพื่อน LINE OA</a>
     </div>
     <div class="stats" id="stats"></div>
+  </div>
+</section>
+
+<!-- ส่วนข่าวล่าสุด (Latest News) -->
+<section id="news" style="background:var(--bg2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <div class="wrap">
+    <div>
+      <span class="eyebrow" data-i18n="news_eyebrow">Latest Updates</span>
+      <h2 data-i18n="news_title">ข่าวสารและบทความล่าสุด</h2>
+      <p class="lead" data-i18n="news_lead">อัปเดตสถานการณ์รอบโลก ธุรกิจ และเทคโนโลยี ส่งตรงวันละ 3 รอบ</p>
+    </div>
+    <div class="news-grid" id="newsGrid"></div>
   </div>
 </section>
 
@@ -135,7 +157,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
     <div>
       <span class="eyebrow" data-i18n="about_eyebrow">About W.W.N</span>
       <h2 data-i18n="about_title">สำนักข่าว W.W.N News</h2>
-      <p class="lead" data-i18n="about_lead">รายงานข่าวรอบโลก ธุรกิจ เทคโนโลยี และวิทยาศาสตร์ แปลและเรียบเรียงให้อ่านง่าย ส่งตรงวันละ 3 รอบ</p>
+      <p class="lead" data-i18n="about_lead">รายงานข่าวรอบโลก ธุรกิจ เทคโนโลยี และวิทยาศาสตร์ แปลและเรียบเรียงให้อ่านง่าย</p>
     </div>
     <div class="info-grid">
       <div class="info-box">
@@ -174,19 +196,22 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 
   const I18N = {
     th: {
+      nav_news: 'ข่าวล่าสุด',
       nav_menu: 'เมนูด่วน',
       nav_about: 'เกี่ยวกับเรา',
-      nav_contact: 'ติดต่อ',
       hero_eyebrow: 'Worldwide News',
       hero_tagline: 'สำนักข่าวออนไลน์ รวบรวมข่าวโลก ธุรกิจ และเทคโนโลยีสำหรับคนไทย',
-      btn_portal: 'เมนูด่วนทั้งหมด ↓',
+      btn_news: 'ดูข่าวล่าสุด ↓',
       btn_line: 'เพิ่มเพื่อน LINE OA',
+      news_eyebrow: 'Latest Updates',
+      news_title: 'ข่าวสารและบทความล่าสุด',
+      news_lead: 'อัปเดตสถานการณ์รอบโลก ธุรกิจ และเทคโนโลยี ส่งตรงวันละ 3 รอบ',
       portal_eyebrow: 'Quick Access',
       portal_title: 'เมนูด่วนและช่องทางต่างๆ',
       portal_lead: 'เลือกหัวข้อที่คุณต้องการตรวจสอบหรือเข้าชมด้านล่าง',
       about_eyebrow: 'About W.W.N',
       about_title: 'สำนักข่าว W.W.N News',
-      about_lead: 'รายงานข่าวรอบโลก ธุรกิจ เทคโนโลยี และวิทยาศาสตร์ แปลและเรียบเรียงให้อ่านง่าย ส่งตรงวันละ 3 รอบ',
+      about_lead: 'รายงานข่าวรอบโลก ธุรกิจ เทคโนโลยี และวิทยาศาสตร์ แปลและเรียบเรียงให้อ่านง่าย',
       schedule_title: 'เวลาอัปเดตข่าว',
       schedule_desc: 'ส่งข่าวสารให้คุณไม่พลาดทุกเหตุการณ์สำคัญ วันละ 3 รอบ ได้แก่ 06:00, 12:00 และ 18:00 น.',
       parent_title: 'บริษัทแม่',
@@ -199,6 +224,12 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
       since_launch: 'นับตั้งแต่เปิดตัว',
       news_schedule: 'อัปเดตข่าว 06:00 · 12:00 · 18:00',
       line_label: '@985diaue (แอด LINE รับข่าวสาร)',
+      read_more: 'อ่านเพิ่มเติม →',
+      news_items: [
+        { title: 'สรุปประเด็นร้อนรอบโลก: เทรนด์เทคโนโลยีและเศรษฐกิจประจำสัปดาห์', category: 'Global News', time: 'รอบ 12:00 น.', desc: 'อัปเดตความเคลื่อนไหวครั้งสำคัญของเศรษฐกิจโลกและนวัตกรรมใหม่ที่น่าจับตา', link: 'https://line.me/R/ti/p/@985diaue' },
+        { title: 'นวัตกรรม AI พลิกโฉมอุตสาหกรรม: สิ่งที่ธุรกิจต้องเตรียมรับมือ', category: 'Technology', time: 'รอบ 06:00 น.', desc: 'เจาะลึกการนำปัญญาประดิษฐ์มาปรับใช้ในองค์กรและการทำงานยุคดิจิทัล', link: 'https://line.me/R/ti/p/@985diaue' },
+        { title: 'รายงานพิเศษ: ทิศทางตลาดพลังงานสะอาดและแนวโน้มการลงทุน', category: 'Business', time: 'รอบ 18:00 น.', desc: 'วิเคราะห์ทิศทางพลังงานแห่งอนาคตและโอกาสการเติบโตของธุรกิจรักษ์โลก', link: 'https://line.me/R/ti/p/@985diaue' }
+      ],
       portals: [
         { title: 'ติชม / Feedback', desc: 'ส่งความคิดเห็น ข้อเสนอแนะ หรือติชมเนื้อหาข่าวของเรา', icon: '💌', link: 'https://line.me/R/ti/p/@985diaue' },
         { title: 'Announcement', desc: 'ติดตามประกาศและสรุปประเด็นข่าวสำคัญประจำวัน', icon: '📢', link: '#about' },
@@ -209,19 +240,22 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
       ]
     },
     en: {
+      nav_news: 'Latest News',
       nav_menu: 'Menu',
       nav_about: 'About',
-      nav_contact: 'Contact',
       hero_eyebrow: 'Worldwide News',
       hero_tagline: 'Global news, business, and technology insights for everyone',
-      btn_portal: 'Quick Menu ↓',
+      btn_news: 'Latest News ↓',
       btn_line: 'Add LINE OA',
+      news_eyebrow: 'Latest Updates',
+      news_title: 'Latest News & Articles',
+      news_lead: 'Global affairs, business, and tech updates delivered 3 times a day',
       portal_eyebrow: 'Quick Access',
       portal_title: 'Quick Menu & Channels',
       portal_lead: 'Select a topic or channel you want to access below',
       about_eyebrow: 'About W.W.N',
       about_title: 'W.W.N News Portal',
-      about_lead: 'Covering world news, business, tech, and science. Delivered 3 times daily.',
+      about_lead: 'Covering world news, business, tech, and science in easy-to-read formats.',
       schedule_title: 'Update Schedule',
       schedule_desc: 'Daily updates 3 times a day: 06:00, 12:00, and 18:00 (ICT).',
       parent_title: 'Parent Company',
@@ -234,6 +268,12 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
       since_launch: 'Since Launch',
       news_schedule: 'Updates at 06:00 · 12:00 · 18:00',
       line_label: '@985diaue (Add LINE for news)',
+      read_more: 'Read More →',
+      news_items: [
+        { title: 'Global News Roundup: Weekly Tech and Economic Trends', category: 'Global News', time: '12:00 Update', desc: 'Key movements in the global economy and innovative breakthroughs to watch.', link: 'https://line.me/R/ti/p/@985diaue' },
+        { title: 'AI Innovation Transforming Industries: What Businesses Need', category: 'Technology', time: '06:00 Update', desc: 'Deep dive into adopting artificial intelligence in modern organizations.', link: 'https://line.me/R/ti/p/@985diaue' },
+        { title: 'Special Report: Clean Energy Market Directions & Investment', category: 'Business', time: '18:00 Update', desc: 'Analyzing future energy trends and sustainable business growth opportunities.', link: 'https://line.me/R/ti/p/@985diaue' }
+      ],
       portals: [
         { title: 'Feedback / ติชม', desc: 'Send us your feedback and suggestions', icon: '💌', link: 'https://line.me/R/ti/p/@985diaue' },
         { title: 'Announcement', desc: 'Check out official announcements and updates', icon: '📢', link: '#about' },
@@ -255,13 +295,6 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
   const fmtDate = (iso, lang) => toDate(iso).toLocaleDateString(lang === 'th' ? 'th-TH-u-ca-gregory' : 'en-US', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Bangkok' });
   const daysSince = iso => Math.floor((Date.now() - toDate(iso)) / 86400000);
   
-  const ageText = (iso, lang) => {
-    const d = daysSince(iso);
-    if (d < 0) return lang === 'th' ? `อีก ${-d} วันจะเปิดตัว` : `In ${-d} days`;
-    if (d === 0) return lang === 'th' ? 'เปิดตัววันนี้' : 'Launching today';
-    return lang === 'th' ? `ให้บริการมาแล้ว ${d.toLocaleString('th-TH')} วัน` : `Active for ${d.toLocaleString('en-US')} days`;
-  };
-
   function updateContent() {
     const t = I18N[currentLang];
     document.documentElement.lang = currentLang;
@@ -272,6 +305,18 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
     });
 
     $('langBtn').textContent = currentLang === 'th' ? 'EN' : 'TH';
+
+    // ข่าวล่าสุด (News List)
+    $('newsGrid').innerHTML = t.news_items.map(n =>
+      '<div class="news-card">' +
+        '<div>' +
+          '<div class="news-meta"><span class="news-tag">' + esc(n.category) + '</span><span>' + esc(n.time) + '</span></div>' +
+          '<h3>' + esc(n.title) + '</h3>' +
+          '<p>' + esc(n.desc) + '</p>' +
+        '</div>' +
+        '<a class="news-link" href="' + esc(n.link) + '" target="_blank" rel="noopener">' + esc(t.read_more) + '</a>' +
+      '</div>'
+    ).join('');
 
     // Portal Cards (6 ช่อง)
     $('portalGrid').innerHTML = t.portals.map(p =>
