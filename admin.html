@@ -2,10 +2,12 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#f6f3ec">
-<title>WWN Admin</title>
+<title>WWN & Just Studio Admin</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mitr:wght@500;600&family=Anuphan:wght@400;500;600&display=swap">
@@ -20,9 +22,9 @@ a{color:inherit;text-decoration:none}
 .mute{color:var(--mute)}.small{font-size:13px}
 .logo{display:flex;align-items:center;gap:10px}
 .logo-t small{display:block;font:600 11px/1.2 var(--font);color:var(--g)}
-.logo-t b{display:block;font:600 30px/1 var(--head);color:var(--g);letter-spacing:.02em}
+.logo-t b{display:block;font:600 26px/1 var(--head);color:var(--g);letter-spacing:.02em}
 .logo-t span{display:block;font-size:11px;letter-spacing:.38em;color:var(--g2);margin-top:2px}
-.logo .fl{font-size:34px;animation:bob 4s ease-in-out infinite}
+.logo .fl{font-size:30px;animation:bob 4s ease-in-out infinite}
 
 .login{min-height:100dvh;display:grid;place-items:center;padding:20px}
 .lcard{width:min(420px,100%);background:#fff;border-radius:36px;padding:42px 34px;text-align:center;border:1px solid var(--line);box-shadow:0 30px 60px -30px rgba(60,70,40,.35);animation:in .5s var(--ease)}
@@ -167,14 +169,14 @@ textarea.code{font:13px/1.5 ui-monospace,Menlo,monospace;min-height:300px;white-
 
 .spin{width:16px;height:16px;border:2px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite;display:inline-block}
 .btn.line .spin,.ib .spin{border-color:#d5d0c4;border-top-color:var(--g)}
-.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));z-index:100;transform:translate(-50%,30px);opacity:0;padding:12px 22px;border-radius:999px;background:var(--ink);color:#fff;font-size:15px;pointer-events:none;transition:transform .35s var(--ease),opacity .35s;max-width:90vw;text-align:center}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));z-index:100;transform:translate(-50%,30px);opacity:0;padding:12px 22px;border-radius:999px;background:var(--ink);color:#fff;font-size:15px;pointer-events:none;transition:transform .35s var(--ease),opacity .35s;max-width:90vw;width:max-content;text-align:center}
 .toast.show{transform:translate(-50%,0);opacity:1}
 .toast.bad{background:var(--red)}
 
 @media (max-width:980px){
  .app{grid-template-columns:minmax(0,1fr)}
- .side{position:fixed;left:0;top:0;bottom:0;width:290px;z-index:50;transform:translateX(-105%);transition:transform .35s var(--ease);box-shadow:20px 0 60px -20px rgba(0,0,0,.3)}
- .side.open{transform:none}
+ .side{position:fixed;left:0;top:0;bottom:0;width:290px;z-index:50;transform:translateX(-105%);visibility:hidden;transition:transform .35s var(--ease),visibility .35s}
+ .side.open{transform:none;visibility:visible;box-shadow:20px 0 60px -20px rgba(0,0,0,.3)}
  .scrim{display:block;position:fixed;inset:0;background:rgba(30,35,25,.35);z-index:40;opacity:0;pointer-events:none;transition:opacity .3s}
  .scrim.show{opacity:1;pointer-events:auto}
  .top{display:flex;align-items:center;gap:12px;padding:12px 16px;position:sticky;top:0;z-index:30;background:rgba(246,243,236,.85);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
@@ -184,10 +186,13 @@ textarea.code{font:13px/1.5 ui-monospace,Menlo,monospace;min-height:300px;white-
  .hero{padding:28px;border-radius:30px}
  .mascot{font-size:72px}
 }
+@media (min-width:641px) and (max-width:980px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.grid2:has(> .in){gap:10px 18px}
 @media (max-width:640px){
  .hero{flex-wrap:wrap;gap:18px}
  .h-av{width:84px;height:84px;font-size:38px;border-width:4px}
- .mascot{position:absolute;right:18px;top:18px;font-size:52px}
+ .mascot{position:absolute;right:18px;top:18px;font-size:44px}
+ .h-tx{flex:1 1 100%}
  .grid2{grid-template-columns:1fr}
  .stats{grid-template-columns:1fr 1fr;gap:12px}
  .stat{padding:18px}.stat b{font-size:30px;margin-top:22px}
@@ -201,9 +206,9 @@ textarea.code{font:13px/1.5 ui-monospace,Menlo,monospace;min-height:300px;white-
 
 <div class="login" id="login" hidden>
   <form class="lcard" id="lForm">
-    <div class="logo"><div class="logo-t"><small>Worldwide News</small><b>W.W.N</b><span>ADMIN</span></div><span class="fl">🗞️</span></div>
+    <div class="logo"><div class="logo-t"><small>WWN & Just Studio</small><b>ADMIN</b><span>CONTROL</span></div><span class="fl">🛠️</span></div>
     <h1>เข้าสู่ระบบผู้ดูแล</h1>
-    <p class="mute">จัดการข่าว หน้าเว็บ และ LINE OA</p>
+    <p class="mute">จัดการ W.W.N และ Just Studio</p>
     <div class="gwrap" id="gWrap"><div id="gBtn"></div></div>
     <p class="gnote" id="gNote" hidden>ยังไม่ได้ใส่ Google Client ID ในไฟล์ admin.html — ใช้รหัสผ่านไปก่อนได้</p>
     <div class="or"><span>หรือใช้รหัสผ่าน</span></div>
@@ -216,16 +221,16 @@ textarea.code{font:13px/1.5 ui-monospace,Menlo,monospace;min-height:300px;white-
 <div class="app" id="app" hidden>
   <aside class="side" id="side">
     <div class="side-h">
-      <div class="logo"><div class="logo-t"><small>Worldwide News</small><b>W.W.N</b><span>ADMIN</span></div><span class="fl">🗞️</span></div>
+      <div class="logo"><div class="logo-t"><small>WWN & Just Studio</small><b>ADMIN</b><span>CONTROL</span></div><span class="fl">🛠️</span></div>
       <button class="ib plain" data-act="refresh" title="รีเฟรชข้อมูล" id="refBtn"></button>
     </div>
     <nav id="nav"></nav>
     <div class="me" id="me"></div>
-    <p class="copy">© <span id="yr"></span> W.W.N Worldwide News · Admin v2.7</p>
+    <p class="copy">© <span id="yr"></span> W.W.N & Just Studio · Admin v2.9</p>
   </aside>
   <div class="scrim" id="scrim" data-act="menu"></div>
   <div>
-    <div class="top"><button class="ib" data-act="menu" id="menuBtn" aria-label="เมนู"></button><b>WWN Admin</b><button class="ib" data-act="refresh" id="refBtn2" aria-label="รีเฟรช"></button></div>
+    <div class="top"><button class="ib" data-act="menu" id="menuBtn" aria-label="เมนู"></button><b>Admin Control</b><button class="ib" data-act="refresh" id="refBtn2" aria-label="รีเฟรช"></button></div>
     <main id="main"></main>
   </div>
 </div>
@@ -261,7 +266,8 @@ const I = {
   check: '<path d="m5 12 5 5L20 7"/>',
   save: '<path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7M8 21v-7h8v7"/>',
   lang: '<path d="M4 5h9M8.5 3v2M6 5c0 4 3 7 6 8M11 5c0 4-3 8-7 9"/><path d="m13 21 4-9 4 9M14.5 18h5"/>',
-  sync: '<path d="M21 12a9 9 0 0 1-15 6.7L3 16M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5M3 21v-5h5"/>'
+  sync: '<path d="M21 12a9 9 0 0 1-15 6.7L3 16M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5M3 21v-5h5"/>',
+  building: '<path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4M10 10h4M10 14h4M10 18h4"/>'
 };
 const ic = (n, s = 22) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n] || ''}</svg>`;
 
@@ -276,10 +282,11 @@ const FEST = [
   { id: 'cny', name: 'ตรุษจีน', icon: '🧧', c1: '#ef3b42', c2: '#ffd166', m: '🧧' }
 ];
 const DEF = { siteTitle: 'WWN NEWS', siteTagline: 'W.W.N by Just studio', brandIcon: '◈', oaId: '', lineUrl: '', festival: 'none', disableLine: false, activeVersion: '' };
-const PATHS = ['index.html', 'admin.html', 'push_line.py', 'fetch_news.py', 'functions/api/admin.js', 'functions/api/translate.js', '.github/workflows/daily_news.yml'];
+const PATHS = ['index.html', 'admin.html', 'feedback.html', 'push_line.py', 'fetch_news.py', 'functions/api/admin.js', 'functions/api/translate.js'];
 const NAV = [
   ['g', 'งานของฉัน'], ['home', 'ภาพรวม', 'home'], ['news', 'ข่าวทั้งหมด', 'news'], ['breaking', 'ข่าวด่วน', 'bolt'], ['ann', 'ประกาศหน้าเว็บ', 'mega'],
-  ['g', 'หน้าเว็บ'], ['versions', 'เวอร์ชันเว็บ', 'layers'], ['settings', 'ตั้งค่าเว็บ', 'gear'], ['deploy', 'วางโค้ด (Deploy)', 'code'],
+  ['g', 'Just Studio'], ['just', 'จัดการ Just Studio', 'building'],
+  ['g', 'หน้าเว็บ W.W.N'], ['versions', 'เวอร์ชันเว็บ', 'layers'], ['settings', 'ตั้งค่าเว็บ', 'gear'], ['deploy', 'วางโค้ด (Deploy)', 'code'],
   ['g', 'ระบบ'], ['tools', 'รันและทดสอบ', 'tool']
 ];
 const readJSON = k => { try { return JSON.parse(sessionStorage.getItem(k) || 'null'); } catch { return null; } };
@@ -287,7 +294,7 @@ const S = {
   pw: sessionStorage.getItem('wwn-pw') || '',
   token: sessionStorage.getItem('wwn-gtoken') || '',
   user: readJSON('wwn-guser'),
-  st: null, ver: null, view: 'home', newsQ: '', newsF: 'all', newsN: 60, proxy: null
+  st: null, ver: null, just: null, view: 'home', newsQ: '', newsF: 'all', newsN: 60, proxy: null
 };
 if (S.user && S.user.exp && S.user.exp * 1000 < Date.now()) { S.token = ''; S.user = null; sessionStorage.removeItem('wwn-gtoken'); sessionStorage.removeItem('wwn-guser'); }
 const main = $('#main');
@@ -306,6 +313,8 @@ const thDate = () => new Date().toLocaleDateString('th-TH', { weekday: 'long', d
 const setting = () => ({ ...DEF, ...((S.st && S.st.settings) || {}) });
 const dot = v => `<span class="dot ${v === true ? 'ok' : v === false ? 'bad' : ''}"></span>`;
 const field = (id, l, v, ph, type) => `<label class="f"><span>${l}</span><input class="in" id="${id}" type="${type || 'text'}" value="${esc(v || '')}" placeholder="${esc(ph || '')}"></label>`;
+// ยอมเฉพาะลิงก์ http/https กันลิงก์แฝงโค้ด (javascript:) จากแหล่งข่าวภายนอก
+const safeUrl = u => { try { const x = new URL(u); return /^https?:$/.test(x.protocol) ? x.href : ''; } catch { return ''; } };
 const isTh = s => /[\u0E00-\u0E7F]/.test(s || '');
 const decodeJwt = t => {
   try {
@@ -405,7 +414,7 @@ async function onGoogle(res) {
 }
 
 function logout() {
-  S.pw = ''; S.token = ''; S.user = null; S.st = null; S.ver = null;
+  S.pw = ''; S.token = ''; S.user = null; S.st = null; S.ver = null; S.just = null;
   ['wwn-pw', 'wwn-gtoken', 'wwn-guser'].forEach(k => sessionStorage.removeItem(k));
   try { if (window.google && google.accounts && google.accounts.id) google.accounts.id.disableAutoSelect(); } catch {}
   showLogin();
@@ -419,7 +428,7 @@ $('#lForm').addEventListener('submit', async e => {
   e.preventDefault();
   S.pw = $('#lPw').value; S.token = ''; S.user = null; $('#lErr').textContent = '';
   const b = $('#lBtn'); b.disabled = true; b.innerHTML = '<span class="spin"></span> กำลังตรวจสอบ…';
-  try { await loadStatus(); sessionStorage.setItem('wwn-pw', S.pw); showApp(); }
+  try { await loadStatus(); sessionStorage.setItem('wwn-pw', S.pw); $('#lPw').value = ''; showApp(); }
   catch (err) { $('#lErr').textContent = err.message; }
   finally { b.disabled = false; b.textContent = 'เข้าสู่ระบบ'; }
 });
@@ -455,18 +464,18 @@ function render() {
 const stat = (i, l, v, g, txt) => `<button class="stat" data-go="${g}"><span class="ic">${ic(i)}</span><span class="arr">${ic('arrow', 18)}</span><b class="${txt ? 'txt' : ''}">${esc(v)}</b><span>${l}</span></button>`;
 const qa = (i, l, c, g) => `<button class="qa" data-go="${g}"><i style="background:${c}">${ic(i, 20)}</i>${l}</button>`;
 const row = n => `<div class="row ${n.hidden ? 'hid' : ''}"><div class="t"><b>${esc(n.title)}</b><small><span class="tag">${esc(CAT[n.cat] || n.cat || 'ข่าว')}</span>${esc(n.date || '')}${n.hidden ? ' · ซ่อนอยู่' : ''}</small></div>
-  ${n.url ? `<a class="ib" href="${esc(n.url)}" target="_blank" rel="noopener" title="เปิดต้นฉบับ">${ic('arrow', 18)}</a>` : ''}
+  ${safeUrl(n.url) ? `<a class="ib" href="${esc(safeUrl(n.url))}" target="_blank" rel="noopener" title="เปิดต้นฉบับ">${ic('arrow', 18)}</a>` : ''}
   <button class="ib" data-act="toggle" data-url="${esc(n.url)}" title="${n.hidden ? 'แสดงข่าวนี้' : 'ซ่อนข่าวนี้'}">${ic(n.hidden ? 'eyeoff' : 'eye', 18)}</button></div>`;
 
 function notes() {
-  const st = S.st || {}, run = st.lastRun, n0 = (st.latestNews || [])[0], out = [];
+  const st = S.st || {}, run = st.lastRun, out = [];
   const s = setting();
   if (s.disableLine) out.push(['warn', 'โหมดดึงข่าวเข้าเว็บเท่านั้น (ปิด LINE อยู่)', 'เครดิต LINE ปลอดภัย ข่าวจะอัปเดตบนเว็บปกติ']);
   if (!run) out.push(['warn', 'ยังไม่พบประวัติการรันอัตโนมัติ', 'ลองกด "รันตอนนี้" ในหน้ารันและทดสอบ']);
   else if (run.status !== 'completed') out.push(['', 'กำลังดึงข่าวรอบใหม่อยู่…', 'เริ่มเมื่อ ' + ago(run.created_at), run.html_url]);
   else if (run.conclusion === 'success') out.push(['', 'รอบอัตโนมัติล่าสุดทำงานสำเร็จ', ago(run.created_at), run.html_url]);
   else out.push(['bad', 'รอบอัตโนมัติล่าสุดล้มเหลว (' + run.conclusion + ')', ago(run.created_at) + ' · แตะเพื่อดู log', run.html_url]);
-  return out.map(([c, t, s, u]) => `<${u ? `a href="${esc(u)}" target="_blank" rel="noopener"` : 'div'} class="note ${c}">${ic(c === 'bad' || c === 'warn' ? 'bolt' : 'mega', 24)}<div><b>${esc(t)}</b><small>${esc(s)}</small></div></${u ? 'a' : 'div'}>`).join('');
+  return out.map(([c, t, s, link]) => [c, t, s, safeUrl(link)]).map(([c, t, s, u]) => `<${u ? `a href="${esc(u)}" target="_blank" rel="noopener"` : 'div'} class="note ${c}">${ic(c === 'bad' || c === 'warn' ? 'bolt' : 'mega', 24)}<div><b>${esc(t)}</b><small>${esc(s)}</small></div></${u ? 'a' : 'div'}>`).join('');
 }
 
 const VIEWS = {
@@ -490,10 +499,10 @@ const VIEWS = {
       ${stat('news', 'ข่าวบนเว็บ', st.newsCount ?? '–', 'news:all')}
       ${stat('eyeoff', 'ข่าวที่ซ่อนอยู่', st.hiddenCount ?? '–', 'news:hidden')}
       ${stat('send', 'ส่งเข้า LINE แล้ว', st.sentCount ?? '–', 'tools')}
-      ${stat('layers', 'เวอร์ชันที่ใช้อยู่', s.activeVersion || 'ยังไม่ได้ตั้ง', 'versions', true)}
+      ${stat('building', 'จัดการ Just Studio', 'Studio', 'just')}
     </div>
     <div class="quick">
-      ${qa('bolt', 'ข่าวด่วน', '#e5484d', 'breaking')}${qa('play', 'รันตอนนี้', '#1ea7f0', 'tools')}${qa('layers', 'เปลี่ยนเวอร์ชัน', '#8b5cf6', 'versions')}${qa('mega', 'ประกาศ', '#ec4899', 'ann')}
+      ${qa('building', 'Just Studio', '#2563eb', 'just')}${qa('bolt', 'ข่าวด่วน', '#e5484d', 'breaking')}${qa('play', 'รันตอนนี้', '#1ea7f0', 'tools')}${qa('layers', 'เปลี่ยนเวอร์ชัน', '#8b5cf6', 'versions')}
     </div>
     <div class="cols">
       <div class="panel"><div class="ph"><span class="ic sm">${ic('news')}</span><h2>ข่าวล่าสุด</h2><a class="lk" data-go="news:all">ดูทั้งหมด</a></div>
@@ -547,6 +556,32 @@ const VIEWS = {
         <button class="btn" data-act="ann">${ic('save', 18)} บันทึกประกาศ</button>
       </div>
       <div class="panel"><div class="ph"><span class="ic sm">${ic('eye')}</span><h2>ตัวอย่าง</h2></div><div class="annprev" id="aPrev"></div><p class="mute small" id="aState" style="margin-top:10px"></p></div>
+    </div>`;
+  },
+
+  just() {
+    if (!S.just) return `<h1 class="pt">จัดการ Just Studio</h1><p class="sub">กำลังโหลดข้อมูล…</p><div class="skel"></div>`;
+    const justCfg = S.just;
+    return `<h1 class="pt">จัดการ Just Studio</h1><p class="sub">แก้คำโปรยและพาร์ตเนอร์ที่แสดงบนหน้าเว็บ Just Studio (ภาษาไทย) หน้าเว็บจะอัปเดตภายในประมาณ 2 นาที</p>
+    <div class="panel">
+      ${field('jTagline', 'คำโปรย (Tagline หน้าเว็บ Just Studio)', justCfg.tagline)}
+      <span class="lbl" style="margin-top:20px">พาร์ตเนอร์ (Partners)</span>
+      <div id="jPartnersList">
+        ${justCfg.partners.map((p, i) => `
+          <div style="background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px;display:flex;flex-direction:column;gap:10px">
+            <div class="grid2">
+              <input class="in" value="${esc(p.name)}" data-jpart-name="${i}" placeholder="ชื่อพาร์ตเนอร์">
+              <input class="in" value="${esc(p.url)}" data-jpart-url="${i}" placeholder="ลิงก์เว็บไซต์ (URL)">
+            </div>
+            <input class="in" value="${esc(p.desc || '')}" data-jpart-desc="${i}" placeholder="คำอธิบายสั้นๆ">
+            <button class="btn sm red" style="width:max-content" data-act="deljpart" data-i="${i}">${ic('trash', 16)} ลบพาร์ตเนอร์นี้</button>
+          </div>
+        `).join('')}
+      </div>
+      <button class="btn sm line" data-act="addjpart" style="margin-top:10px">+ เพิ่มพาร์ตเนอร์</button>
+      <div style="margin-top:24px">
+        <button class="btn" data-act="savejust">${ic('save', 18)} บันทึกข้อมูล Just Studio</button>
+      </div>
     </div>`;
   },
 
@@ -699,6 +734,11 @@ const AFTER = {
       if (a && $('#aT') && !$('#aT').value) { $('#aT').value = a.text || ''; $('#aS').checked = !!a.show; p(); }
     }).catch(() => {});
   },
+  just() {
+    if (S.just) return;
+    api('just-get').then(r => { S.just = { tagline: '', partners: [], ...r.just }; if (S.view === 'just') render(); })
+      .catch(e => { if (S.view === 'just') main.innerHTML = `<h1 class="pt">จัดการ Just Studio</h1><div class="note bad">${ic('bolt', 24)}<div><b>โหลดข้อมูลไม่สำเร็จ</b><small>${esc(e.message)}</small></div></div><button class="btn" data-go="just" style="margin-top:16px">ลองใหม่</button>`; });
+  },
   versions() { if (!S.ver) loadVers(); },
   deploy() {
     const chk = () => {
@@ -716,7 +756,7 @@ const AFTER = {
 const ACT = {
   menu() { const o = $('#side').classList.toggle('open'); $('#scrim').classList.toggle('show', o); },
   logout() { if (confirm('ออกจากระบบ?')) logout(); },
-  refresh(b) { busy(b, async () => { await loadStatus(); S.ver = null; S.proxy = null; render(); toast('อัปเดตข้อมูลแล้ว'); }); },
+  refresh(b) { busy(b, async () => { await loadStatus(); S.ver = null; S.proxy = null; S.just = null; render(); toast('อัปเดตข้อมูลแล้ว'); }); },
   nf(b) { S.newsF = b.dataset.v; S.newsN = 60; render(); },
   more() { S.newsN += 60; $('#nl').innerHTML = newsList(); },
   toggle(b) {
@@ -742,6 +782,40 @@ const ACT = {
   },
   ann(b) {
     busy(b, async () => { await api('announcement', { text: $('#aT').value.trim(), show: $('#aS').checked }); toast('บันทึกประกาศแล้ว'); });
+  },
+  addjpart() {
+    const list = $('#jPartnersList');
+    const i = list.querySelectorAll('div').length;
+    const div = document.createElement('div');
+    div.style.cssText = 'background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px;display:flex;flex-direction:column;gap:10px';
+    div.innerHTML = `
+      <div class="grid2">
+        <input class="in" value="" data-jpart-name="${i}" placeholder="ชื่อพาร์ตเนอร์">
+        <input class="in" value="" data-jpart-url="${i}" placeholder="ลิงก์เว็บไซต์ (URL)">
+      </div>
+      <input class="in" value="" data-jpart-desc="${i}" placeholder="คำอธิบายสั้นๆ">
+      <button class="btn sm red" style="width:max-content" data-act="deljpart" data-i="${i}">🗑️ ลบพาร์ตเนอร์นี้</button>
+    `;
+    list.append(div);
+  },
+  deljpart(b) {
+    b.closest('div').remove();
+    toast('ลบพาร์ตเนอร์แล้ว (กดบันทึกเพื่อยืนยัน)');
+  },
+  savejust(b) {
+    busy(b, async () => {
+      const tagline = $('#jTagline').value.trim();
+      const partners = [];
+      document.querySelectorAll('#jPartnersList > div').forEach(card => {
+        const name = card.querySelector('[data-jpart-name]').value.trim();
+        const url = card.querySelector('[data-jpart-url]').value.trim();
+        const desc = card.querySelector('[data-jpart-desc]').value.trim();
+        if (name) partners.push({ name, url, desc });
+      });
+      const r = await api('just-save', { just: { tagline, partners } });
+      S.just = r.just;
+      toast('บันทึกแล้ว หน้าเว็บ Just Studio จะอัปเดตใน 2 นาที');
+    });
   },
   saveset(b) {
     const f = document.querySelector('input[name=fest]:checked');
@@ -825,6 +899,16 @@ document.addEventListener('click', e => {
   const a = e.target.closest('[data-act]');
   if (a && ACT[a.dataset.act]) { e.preventDefault(); ACT[a.dataset.act](a); }
 });
+
+// ออกจากระบบอัตโนมัติเมื่อไม่มีการใช้งาน 30 นาที
+const IDLE_MS = 30 * 60 * 1000;
+let lastUse = Date.now();
+const checkIdle = () => {
+  if ((S.pw || S.token) && Date.now() - lastUse > IDLE_MS) { logout(); toast('ออกจากระบบอัตโนมัติ เพราะไม่มีการใช้งาน 30 นาที', true); }
+};
+['pointerdown', 'keydown', 'scroll'].forEach(ev => addEventListener(ev, () => { checkIdle(); lastUse = Date.now(); }, { passive: true, capture: true }));
+document.addEventListener('visibilitychange', checkIdle);
+setInterval(checkIdle, 60000);
 
 if (S.pw || S.token) loadStatus().then(showApp).catch(e => showLogin(e.message));
 else showLogin();
