@@ -393,14 +393,14 @@
 </div>
 
 <script>
-    // 🔥 นำ Firebase Config ของคุณมาใส่ตรงนี้
+    // 🔥 ใส่ Firebase Config เรียบร้อยแล้ว
     const firebaseConfig = {
-        apiKey: "YOUR_API_KEY",
-        authDomain: "YOUR_AUTH_DOMAIN",
-        projectId: "YOUR_PROJECT_ID",
-        storageBucket: "YOUR_STORAGE_BUCKET",
-        messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-        appId: "YOUR_APP_ID"
+        apiKey: "AIzaSyBBBcmmsbpSNr9yxJFH4a5oq3D1c4AH4Cc",
+        authDomain: "matemanage.firebaseapp.com",
+        projectId: "matemanage",
+        storageBucket: "matemanage.appspot.com",
+        messagingSenderId: "20602826781",
+        appId: "1:20602826781:web:ffc92a129853d1631956f4"
     };
 
     firebase.initializeApp(firebaseConfig);
@@ -655,7 +655,7 @@
     }
 
     async function openSummaryModal() {
-        await fetchOrgData(currentOrg); // ดึงข้อมูลล่าสุดจาก Cloud เสมอ
+        await fetchOrgData(currentOrg);
         const contentList = document.getElementById('modalContentList');
         const members = getMembers();
 
