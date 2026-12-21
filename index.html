@@ -1,709 +1,786 @@
-<!doctype html>
-<html lang="th" data-fest="none">
+<!DOCTYPE html>
+<html lang="th">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>WWN NEWS — ข่าวยุโรปแปลไทย</title>
-<meta name="description" content="ข่าวจาก 9 ประเทศในยุโรป แปลเป็นภาษาไทย อัปเดตทุกวัน">
-<meta property="og:title" content="WWN NEWS — ข่าวยุโรปแปลไทย">
-<meta property="og:description" content="ข่าวจาก 9 ประเทศในยุโรป แปลเป็นภาษาไทย อัปเดตวันละ 3 รอบ">
-<meta name="theme-color" content="#070b16">
-<script>
-(function(){var h=document.documentElement;try{var s=JSON.parse(localStorage.getItem('wwn-set')||'{}');var f=s.festival||'none';h.dataset.fest=f;if(f!=='none')h.classList.add('fest');if(sessionStorage.getItem('wwn-splash'))h.classList.add('nosplash')}catch(e){}if(matchMedia('(prefers-reduced-motion: reduce)').matches)h.classList.add('nosplash')})();
-</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preconnect" href="https://wsrv.nl">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Prompt:wght@400;500;600&display=swap" media="print" onload="this.media='all'">
-<style>
-*{box-sizing:border-box;margin:0}
-[hidden]{display:none!important}
-:root{--bg:#070b16;--bg2:#0c1324;--card:#0f182d;--line:rgba(255,255,255,.08);--text:#eef1f8;--mute:#8e9bb8;--acc:#d9b25f;--acc2:#f6dfa3;--font:'Prompt',system-ui,-apple-system,'Segoe UI',sans-serif;--serif:'Fraunces',Georgia,serif;--r:20px;--ease:cubic-bezier(.2,.8,.2,1);color-scheme:dark}
-html[data-fest=newyear]{--acc:#e9c46a;--acc2:#fff3c4}
-html[data-fest=christmas]{--acc:#e5484d;--acc2:#8fe0a8}
-html[data-fest=valentine]{--acc:#ff5d8f;--acc2:#ffc4d6}
-html[data-fest=songkran]{--acc:#2bb8ff;--acc2:#a8ecff}
-html[data-fest=halloween]{--acc:#ff8a1f;--acc2:#c79bff}
-html[data-fest=cny]{--acc:#ef3b42;--acc2:#ffd166}
-html.fest{--font:'Playpen Sans Thai','Prompt',system-ui,sans-serif}
-html.lock{overflow:hidden}
-body{background:var(--bg);color:var(--text);font:400 16px/1.65 var(--font);-webkit-font-smoothing:antialiased;min-height:100vh;overflow-x:hidden}
-body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(60% 45% at 90% -5%,color-mix(in srgb,var(--acc) 16%,transparent),transparent 70%),radial-gradient(50% 40% at 0% 0%,rgba(60,90,200,.16),transparent 70%)}
-img{display:block;max-width:100%}
-a{color:inherit;text-decoration:none}
-button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
-:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
-.wrap{width:min(1200px,100% - 32px);margin-inline:auto}
-.clamp2,.clamp3{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}
-.clamp2{-webkit-line-clamp:2}.clamp3{-webkit-line-clamp:3}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MateManage - Cloud Sync</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
 
-#splash{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:radial-gradient(80% 60% at 50% 40%,#111a33,#05080f);transition:transform .8s cubic-bezier(.7,0,.2,1);overflow:hidden}
-html.nosplash #splash{display:none}
-#splash.out{transform:translateY(-100%)}
-html[data-fest=newyear] #splash{background:radial-gradient(80% 60% at 50% 40%,#1d1640,#07050f)}
-html[data-fest=christmas] #splash{background:radial-gradient(80% 60% at 50% 40%,#0f2b1e,#030d08)}
-html[data-fest=valentine] #splash{background:radial-gradient(80% 60% at 50% 40%,#3a0f24,#10040a)}
-html[data-fest=songkran] #splash{background:radial-gradient(80% 60% at 50% 40%,#0b2c48,#020b16)}
-html[data-fest=halloween] #splash{background:radial-gradient(80% 60% at 50% 40%,#2a1406,#0b0502)}
-html[data-fest=cny] #splash{background:radial-gradient(80% 60% at 50% 40%,#3d0a0d,#120203)}
-.pts{position:absolute;inset:0;pointer-events:none}
-.pt{position:absolute;top:-8vh;left:var(--x);font-size:var(--s);color:var(--acc);opacity:.8;animation:fall var(--d) linear var(--dl) infinite;will-change:transform}
-html[data-fest=valentine] .pt,html[data-fest=halloween] .pt,html[data-fest=cny] .pt{animation-name:float}
-@keyframes fall{from{transform:translateY(0)}to{transform:translateY(120vh) rotate(var(--r))}}
-@keyframes float{from{transform:translateY(120vh)}to{transform:translateY(-10vh) rotate(var(--r))}}
-.sp-in{text-align:center;position:relative;padding:20px}
-.sp-in::before{content:'';position:absolute;left:50%;top:40%;width:420px;height:420px;margin:-210px 0 0 -210px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--acc) 22%,transparent),transparent 65%);z-index:-1;animation:glow 2.4s ease-in-out infinite alternate}
-@keyframes glow{from{transform:scale(.85);opacity:.6}to{transform:scale(1.1);opacity:1}}
-.sp-ring{width:120px;height:120px;margin:0 auto 22px;position:relative;display:grid;place-items:center}
-.sp-ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
-.sp-ring circle{fill:none;stroke:var(--acc);stroke-width:2;stroke-linecap:round;stroke-dasharray:340;stroke-dashoffset:340;animation:draw 1.1s var(--ease) .1s forwards}
-@keyframes draw{to{stroke-dashoffset:0}}
-.sp-icon{font-size:46px;color:var(--acc);animation:pop .7s var(--ease) .35s both}
-@keyframes pop{from{opacity:0;transform:scale(.4) rotate(-20deg)}}
-.sp-title{font:700 clamp(34px,8vw,58px)/1.1 var(--serif);letter-spacing:.08em;display:flex;justify-content:center}
-.sp-title span{display:inline-block;background:linear-gradient(180deg,var(--acc2),var(--acc));-webkit-background-clip:text;background-clip:text;color:transparent;animation:rise .6s var(--ease) both;animation-delay:calc(.45s + var(--i) * 55ms)}
-.sp-sub{margin-top:12px;color:var(--mute);font-size:15px;animation:rise .6s var(--ease) .9s both}
-.sp-fest{margin-top:10px;font-size:19px;font-weight:600;color:var(--acc2);animation:rise .6s var(--ease) 1s both}
-.sp-fest:empty{display:none}
-.sp-bar{width:140px;height:2px;margin:26px auto 0;background:rgba(255,255,255,.1);border-radius:2px;overflow:hidden}
-.sp-bar i{display:block;height:100%;background:var(--acc);transform-origin:left;animation:load 1.4s var(--ease) forwards}
-@keyframes load{from{transform:scaleX(0)}}
-@keyframes rise{from{opacity:0;transform:translateY(24px) scale(.98)}to{opacity:1;transform:none}}
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-soft: rgba(79, 70, 229, 0.12);
+            --text-main: #0f172a;
+            --text-sub: #334155;
+            --text-muted: #64748b;
+            --danger: #ef4444;
 
-.hdr{position:sticky;top:0;z-index:40;background:rgba(7,11,22,.72);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border-bottom:1px solid transparent;transition:border-color .3s,box-shadow .3s}
-.hdr.scrolled{border-color:var(--line);box-shadow:0 10px 30px -15px rgba(0,0,0,.7)}
-.hdr-in{display:flex;align-items:center;gap:10px;height:64px}
-.brand{display:flex;align-items:center;gap:10px;margin-right:auto;min-width:0}
-.mark{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#0b0f1c;font-weight:700;font-size:18px;box-shadow:0 6px 20px -6px var(--acc);overflow:hidden}
-.mark img{width:100%;height:100%;object-fit:cover}
-.bt{display:block;font:700 20px/1.1 var(--serif);letter-spacing:.03em;background:linear-gradient(90deg,var(--acc2),var(--acc));-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap}
-.bs{display:block;font-size:12px;color:var(--mute);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ibtn{flex:none;width:42px;height:42px;border-radius:999px;display:grid;place-items:center;border:1px solid var(--line);background:rgba(255,255,255,.04);transition:transform .2s var(--ease),background .2s}
-.ibtn:hover{background:rgba(255,255,255,.09)}.ibtn:active{transform:scale(.92)}
-.pill-line{flex:none;height:42px;padding:0 18px;border-radius:999px;background:#06c755;color:#fff;font-weight:600;font-size:14px;display:inline-flex;align-items:center;gap:6px;transition:transform .2s var(--ease)}
-.pill-line:active{transform:scale(.95)}
-.sbar{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s var(--ease)}
-.sbar.open{grid-template-rows:1fr}
-.sbar>div{overflow:hidden}
-.sbar input{display:block;width:100%;margin:2px 0 12px;height:46px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--text);padding:0 20px;font:inherit;outline:none;transition:border-color .2s}
-.sbar input:focus{border-color:var(--acc)}
+            --glass-bg: rgba(255, 255, 255, 0.55);
+            --glass-bg-strong: rgba(255, 255, 255, 0.72);
+            --glass-bg-soft: rgba(255, 255, 255, 0.38);
+            --glass-border: rgba(255, 255, 255, 0.75);
+            --glass-blur: blur(24px) saturate(180%);
+            --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -1px 0 rgba(255, 255, 255, 0.25);
 
-.tick{display:flex;align-items:center;gap:12px;height:44px;border-bottom:1px solid var(--line);overflow:hidden}
-.tick-l{flex:none;font-size:12px;font-weight:600;padding:3px 12px;border-radius:999px;background:var(--acc);color:#0b0f1c}
-.tick-l.hot{background:#e5484d;color:#fff;animation:pulse 1.6s ease-in-out infinite}
-.tick-v{flex:1;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
-.tick-t{display:flex;width:max-content;animation:tick var(--dur,60s) linear infinite}
-.tick-v:hover .tick-t{animation-play-state:paused}
-.tick-t button{white-space:nowrap;padding-right:32px;font-size:14px;color:var(--mute);transition:color .2s}
-.tick-t button::before{content:'◆';color:var(--acc);margin-right:10px;font-size:9px;vertical-align:2px}
-.tick-t button:hover{color:var(--text)}
-@keyframes tick{to{transform:translateX(-50%)}}
-@keyframes pulse{50%{opacity:.55}}
-.ann{margin-top:16px;display:flex;gap:12px;align-items:center;padding:12px 12px 12px 18px;border-radius:16px;border:1px solid color-mix(in srgb,var(--acc) 40%,transparent);background:color-mix(in srgb,var(--acc) 10%,transparent);animation:rise .6s var(--ease)}
-.ann p{flex:1;font-size:14.5px}
+            --radius-main: 30px;
+            --radius-element: 16px;
+        }
 
-.hero{display:grid;grid-template-columns:1.65fr 1fr;gap:20px;margin-top:24px}
-.lead{position:relative;border-radius:var(--r);overflow:hidden;min-height:460px;cursor:pointer;isolation:isolate;background:var(--card)}
-.lead img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;animation:kb 18s ease-in-out infinite alternate}
-@keyframes kb{to{transform:scale(1.08)}}
-.lead::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,transparent 25%,rgba(5,8,18,.55) 55%,rgba(5,8,18,.96))}
-.lead-b{position:absolute;inset:auto 0 0;padding:28px}
-.lead h2{font-size:clamp(22px,2.6vw,32px);line-height:1.4;font-weight:600;margin:12px 0 8px}
-.lead p{color:#c9d1e4;font-size:15px;margin-bottom:10px}
-.lead .tag{background:rgba(7,11,22,.6)}
-.side{display:flex;flex-direction:column;gap:12px}
-.side-i{flex:1;display:grid;grid-template-columns:116px 1fr;gap:14px;align-items:center;padding:10px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.025);cursor:pointer;transition:transform .35s var(--ease),border-color .3s,background .3s}
-.side-i .th{aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:var(--card)}
-.side-i img{width:100%;height:100%;object-fit:cover}
-.side-i h3{font-size:15px;font-weight:500;line-height:1.5;margin-top:4px}
+        * { box-sizing: border-box; }
 
-.sec-h{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:44px 0 6px}
-.kick{font:600 12px/1 var(--serif);letter-spacing:.22em;color:var(--acc);text-transform:uppercase;margin-bottom:6px}
-.sec-h h2{font-size:26px;font-weight:600;line-height:1.2}
-.chips-w{position:sticky;top:64px;z-index:30;background:linear-gradient(var(--bg) 75%,transparent);padding:10px 0 16px}
-.chips{display:grid;gap:8px}
-.crow{display:flex;align-items:center;gap:10px;min-width:0}
-.crow>span{flex:none;width:58px;font-size:12px;font-weight:600;color:var(--mute);white-space:nowrap}
-.crow>div{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;min-width:0}
-.crow>div::-webkit-scrollbar{display:none}
-.chip{flex:none;height:38px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);font-size:14px;color:var(--mute);display:inline-flex;align-items:center;gap:6px;transition:background .25s,color .25s,border-color .25s,transform .2s var(--ease),box-shadow .25s}
-.chip b{font-weight:500;font-size:11px;opacity:.7}
-.chip:active{transform:scale(.95)}
-.chip[aria-pressed=true]{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#0b0f1c;border-color:transparent;font-weight:600;box-shadow:0 8px 22px -10px var(--acc)}
+        body {
+            font-family: 'Plus Jakarta Sans', 'Noto Sans Thai', sans-serif;
+            background: #e9edff;
+            color: var(--text-main);
+            margin: 0;
+            padding: 24px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
 
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:20px}
-.card{border-radius:var(--r);overflow:hidden;background:var(--card);border:1px solid var(--line);cursor:pointer;display:flex;flex-direction:column;transition:transform .4s var(--ease),border-color .3s,box-shadow .4s;content-visibility:auto;contain-intrinsic-size:auto 380px}
-.card .th{aspect-ratio:16/10;overflow:hidden;background:#0a1122;position:relative}
-.card .th img{width:100%;height:100%;object-fit:cover;transition:transform .8s var(--ease),opacity .5s}
-.card .th .tag{position:absolute;left:12px;top:12px;background:rgba(7,11,22,.75)}
-.cb{padding:16px 18px 18px;display:flex;flex-direction:column;gap:8px;flex:1}
-.card h3{font-size:17px;font-weight:500;line-height:1.55}
-.card p{font-size:14px;color:var(--mute)}
-.card .meta{margin-top:auto;padding-top:4px}
-@media (hover:hover){
- .card:hover{transform:translateY(-6px);border-color:color-mix(in srgb,var(--acc) 50%,transparent);box-shadow:0 24px 50px -24px rgba(0,0,0,.85)}
- .card:hover .th img{transform:scale(1.07)}
- .side-i:hover{transform:translateX(4px);border-color:color-mix(in srgb,var(--acc) 45%,transparent);background:rgba(255,255,255,.05)}
-}
-.tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;padding:4px 11px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);color:var(--text)}
-.tag.hot{background:#e5484d;border-color:transparent;color:#fff}
-.meta{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--mute)}
-.rv{opacity:0}
-.rv.in{animation:rise .7s var(--ease) calc(var(--i,0) * 70ms) both}
-img.fade{opacity:0;transition:opacity .5s}
-img.fade.ld{opacity:1}
-.pending::after{content:'กำลังแปล…';display:inline-block;margin-left:8px;font-size:11px;font-weight:500;padding:1px 8px;border-radius:999px;background:color-mix(in srgb,var(--acc) 18%,transparent);color:var(--acc);vertical-align:2px;animation:pulse 1.4s ease-in-out infinite}
-.swap{animation:swap .5s var(--ease)}
-@keyframes swap{from{opacity:0;transform:translateY(6px)}}
+        .blob {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(70px);
+            opacity: 0.75;
+            z-index: 0;
+            pointer-events: none;
+            animation: floatBlob 18s ease-in-out infinite;
+        }
+        .blob-1 { width: 460px; height: 460px; background: #818cf8; top: -140px; left: -120px; }
+        .blob-2 { width: 420px; height: 420px; background: #38bdf8; bottom: -160px; right: -100px; animation-delay: -6s; }
+        .blob-3 { width: 340px; height: 340px; background: #c084fc; top: 40%; left: 55%; animation-delay: -12s; }
+        .blob-4 { width: 260px; height: 260px; background: #f9a8d4; top: 60%; left: 5%; animation-delay: -9s; opacity: 0.55; }
 
-.sk,.skl{position:relative;overflow:hidden;background:var(--card)}
-.sk{border-radius:var(--r);border:1px solid var(--line);height:340px}
-.sk.big{height:auto;min-height:clamp(300px,50vw,460px)}
-.sk.sm{height:auto;flex:1;min-height:96px;border-radius:16px}
-.skl{height:13px;border-radius:7px;background:rgba(255,255,255,.07);margin:12px 0}
-.sk::after,.skl::after{content:'';position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,rgba(255,255,255,.06),transparent);animation:shim 1.3s infinite}
-@keyframes shim{to{transform:translateX(100%)}}
-.more{display:grid;place-items:center;padding:36px}
-.spin{width:28px;height:28px;border:2px solid rgba(255,255,255,.12);border-top-color:var(--acc);border-radius:50%;animation:spin .8s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-.empty{text-align:center;color:var(--mute);padding:60px 0}
+        @keyframes floatBlob {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(50px, -40px) scale(1.12); }
+            66% { transform: translate(-40px, 35px) scale(0.92); }
+        }
 
-dialog{padding:0;border:0;background:transparent;color:inherit;width:100%;max-width:760px;max-height:none;margin:auto}
-dialog::backdrop{background:rgba(3,6,14,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-dialog[open]::backdrop{animation:fadein .3s}
-dialog.closing::backdrop{animation:fadeout .25s forwards}
-.sheet{background:var(--bg2);border:1px solid var(--line);border-radius:24px;overflow:auto;max-height:90dvh;overscroll-behavior:contain}
-dialog[open] .sheet{animation:up .45s var(--ease)}
-dialog.closing .sheet{animation:down .25s ease-in forwards}
-@keyframes up{from{opacity:0;transform:translateY(40px) scale(.97)}}
-@keyframes down{to{opacity:0;transform:translateY(40px) scale(.97)}}
-@keyframes fadein{from{opacity:0}}
-@keyframes fadeout{to{opacity:0}}
-.m-img{position:relative;aspect-ratio:16/9;background:#0a1122;overflow:hidden}
-.m-img img{width:100%;height:100%;object-fit:cover}
-.x{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:999px;display:grid;place-items:center;background:rgba(7,11,22,.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.15);transition:transform .2s var(--ease)}
-.x:active{transform:scale(.9)}
-.m-body{padding:22px 24px 28px}
-.m-body h2{font-size:clamp(21px,3vw,27px);line-height:1.45;font-weight:600;margin:14px 0 6px}
-.en{color:var(--mute);font-size:14px;font-style:italic}
-.m-desc{margin:18px 0 24px;font-size:16.5px;line-height:1.9;color:#d6dcea}
-.m-desc p+p{margin-top:14px}
-.m-act{display:flex;flex-wrap:wrap;gap:10px}
-.btn{height:46px;padding:0 20px;border-radius:999px;display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:rgba(255,255,255,.05);font-weight:500;font-size:15px;transition:transform .2s var(--ease),background .2s}
-.btn:hover{background:rgba(255,255,255,.1)}
-.btn:active{transform:scale(.96)}
-.btn.pri{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#0b0f1c;border:0;font-weight:600}
-.btn.ln{background:#06c755;color:#fff;border:0}
-.note{font-size:12.5px;color:var(--mute);margin-top:16px}
+        .container {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 720px;
+            padding: 44px;
+            border-radius: var(--radius-main);
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: var(--glass-blur);
+            -webkit-backdrop-filter: var(--glass-blur);
+            box-shadow: 0 30px 80px rgba(31, 38, 135, 0.18), var(--glass-highlight);
+            animation: fadeInScale 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
 
-.fabs{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:10px;z-index:35}
-.fab{width:52px;height:52px;border-radius:999px;display:grid;place-items:center;box-shadow:0 12px 30px -10px rgba(0,0,0,.8);transition:transform .35s var(--ease),opacity .35s}
-.fab.top{background:var(--bg2);border:1px solid var(--line);font-size:20px;opacity:0;transform:translateY(16px) scale(.8);pointer-events:none}
-.fab.top.show{opacity:1;transform:none;pointer-events:auto}
-.fab.line{background:#06c755;color:#fff;font-weight:700;font-size:12px;letter-spacing:.03em}
-.fab:active{transform:scale(.92)}
-.newpill{position:fixed;top:76px;left:50%;z-index:45;transform:translate(-50%,-160%);opacity:0;padding:10px 20px;border-radius:999px;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#0b0f1c;font-weight:600;font-size:14px;box-shadow:0 12px 30px -10px rgba(0,0,0,.8);transition:transform .5s var(--ease),opacity .4s}
-.newpill.show{transform:translate(-50%,0);opacity:1}
-.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));z-index:120;transform:translate(-50%,20px);opacity:0;padding:10px 18px;border-radius:999px;background:#1a2440;border:1px solid var(--line);font-size:14px;pointer-events:none;transition:transform .35s var(--ease),opacity .35s}
-.toast.show{transform:translate(-50%,0);opacity:1}
-.ft{margin-top:72px;border-top:1px solid var(--line);padding:32px 0 calc(32px + env(safe-area-inset-bottom))}
-.ft-in{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-end}
-.ft p{color:var(--mute);font-size:13.5px;max-width:560px;margin-top:8px}
+        .container::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 45%);
+            pointer-events: none;
+        }
 
-@media (max-width:900px){.hero{grid-template-columns:1fr}.lead{min-height:380px}}
-@media (max-width:640px){
- .wrap{width:calc(100% - 24px)}
- .pill-line{display:none}
- .grid{gap:14px}
- .lead-b{padding:20px}
- .sec-h{margin-top:30px}
- .side-i{grid-template-columns:100px 1fr}
- dialog{margin:auto 0 0;max-width:100%}
- .sheet{border-radius:24px 24px 0 0;max-height:92dvh}
- .m-body{padding:18px 18px calc(24px + env(safe-area-inset-bottom))}
-}
-@media (prefers-reduced-motion:reduce){
- *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
- .rv{opacity:1}
- .tick-t{animation:none!important}.tick-v{overflow-x:auto}
-}
-</style>
+        .container > * { position: relative; }
+
+        @keyframes fadeInScale {
+            from { opacity: 0; transform: translateY(18px) scale(0.97); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .header { text-align: center; margin-bottom: 32px; }
+        .header h1 {
+            font-size: 32px;
+            font-weight: 800;
+            margin: 0 0 8px 0;
+            letter-spacing: -0.8px;
+            background: linear-gradient(135deg, #1e293b 0%, #4f46e5 60%, #9333ea 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .header p { font-size: 15px; color: var(--text-muted); margin: 0; font-weight: 500; }
+
+        .form-group { margin-bottom: 20px; }
+        label { display: block; font-size: 13px; font-weight: 700; color: var(--text-sub); margin-bottom: 8px; letter-spacing: 0.2px; }
+
+        input[type="text"], input[type="password"], input[type="date"], textarea, select {
+            width: 100%;
+            padding: 14px 18px;
+            border-radius: var(--radius-element);
+            font-size: 15px;
+            font-family: inherit;
+            font-weight: 500;
+            color: var(--text-main);
+            background: rgba(255, 255, 255, 0.5);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            box-shadow: inset 0 2px 6px rgba(15, 23, 42, 0.04);
+            transition: all 0.25s ease;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.85);
+            border-color: rgba(99, 102, 241, 0.6);
+            box-shadow: 0 0 0 5px rgba(99, 102, 241, 0.15);
+        }
+
+        textarea { resize: vertical; min-height: 100px; }
+
+        .checkbox-grid, .radio-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 12px;
+        }
+
+        .checkbox-card, .radio-card {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 16px;
+            margin: 0;
+            border-radius: var(--radius-element);
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-sub);
+            cursor: pointer;
+            background: var(--glass-bg-soft);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            box-shadow: var(--glass-highlight);
+            transition: all 0.25s ease;
+        }
+
+        .checkbox-card:hover, .radio-card:hover {
+            transform: translateY(-2px);
+            background: rgba(255, 255, 255, 0.6);
+            box-shadow: 0 10px 24px rgba(79, 70, 229, 0.12);
+        }
+
+        .checkbox-card input, .radio-card input { accent-color: var(--primary); width: 18px; height: 18px; cursor: pointer; }
+
+        .checkbox-card:has(input:checked), .radio-card:has(input:checked) {
+            background: linear-gradient(135deg, rgba(224, 231, 255, 0.85), rgba(237, 233, 254, 0.75));
+            border-color: rgba(99, 102, 241, 0.55);
+            color: var(--primary);
+            box-shadow: 0 8px 20px rgba(79, 70, 229, 0.18);
+        }
+
+        .btn-action {
+            position: relative;
+            overflow: hidden;
+            width: 100%;
+            padding: 16px;
+            margin-top: 12px;
+            border-radius: var(--radius-element);
+            font-size: 16px;
+            font-weight: 700;
+            font-family: inherit;
+            color: white;
+            cursor: pointer;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.88), rgba(139, 92, 246, 0.88));
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            box-shadow: 0 10px 25px -6px rgba(79, 70, 229, 0.45);
+            transition: transform 0.2s ease, box-shadow 0.25s ease;
+        }
+        .btn-action:hover { transform: translateY(-2px); box-shadow: 0 16px 30px -6px rgba(79, 70, 229, 0.55); }
+        .btn-action:active { transform: scale(0.98); }
+
+        .btn-admin { background: linear-gradient(135deg, rgba(139, 92, 246, 0.88), rgba(124, 58, 237, 0.88)); }
+        .btn-info { background: linear-gradient(135deg, rgba(14, 165, 233, 0.88), rgba(2, 132, 199, 0.88)); }
+        .btn-warning { background: linear-gradient(135deg, rgba(245, 158, 11, 0.88), rgba(217, 119, 6, 0.88)); }
+        .btn-secondary { background: rgba(255, 255, 255, 0.5); color: #475569; border: 1px solid var(--glass-border); }
+        .btn-signout { background: rgba(254, 226, 226, 0.55); color: var(--danger); border: 1px solid rgba(254, 202, 202, 0.9); }
+        .btn-signout:hover { background: rgba(239, 68, 68, 0.88); color: white; }
+
+        .hint { font-size: 13px; color: var(--text-muted); margin-top: 6px; font-weight: 500; }
+        .admin-badge { display: inline-block; padding: 6px 16px; margin-bottom: 16px; border-radius: 999px; font-size: 13px; font-weight: 800; color: #7c3aed; background: rgba(237, 233, 254, 0.7); border: 1px solid var(--glass-border); }
+
+        .modal-overlay {
+            position: fixed; inset: 0; z-index: 1000; display: flex; justify-content: center; align-items: center; padding: 24px;
+            background: rgba(15, 23, 42, 0.3); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+        }
+        .modal-card {
+            width: 100%; max-width: 640px; max-height: 90vh; overflow-y: auto; padding: 36px; border-radius: var(--radius-main);
+            background: var(--glass-bg-strong); border: 1px solid var(--glass-border); backdrop-filter: blur(30px);
+            box-shadow: 0 30px 80px rgba(15, 23, 42, 0.25);
+        }
+        .modal-title { font-size: 24px; font-weight: 800; text-align: center; margin-bottom: 24px; }
+        .modal-content { max-height: 360px; overflow-y: auto; margin-bottom: 24px; display: flex; flex-direction: column; gap: 14px; }
+
+        .glass-panel { padding: 20px; margin-bottom: 24px; border-radius: var(--radius-element); background: var(--glass-bg-soft); border: 1px solid var(--glass-border); }
+        .summary-row, .contract-item { display: flex; flex-direction: column; gap: 10px; padding: 18px; border-radius: var(--radius-element); background: var(--glass-bg-soft); border: 1px solid var(--glass-border); }
+        .summary-name { font-weight: 800; font-size: 17px; color: var(--primary); }
+        .summary-task-item { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 12px; font-size: 14px; background: rgba(255, 255, 255, 0.65); border: 1px solid var(--glass-border); }
+        .summary-task-details { display: flex; flex-direction: column; gap: 3px; }
+        .summary-task-title { font-weight: 700; color: var(--text-main); }
+        .summary-task-meta { color: var(--text-muted); font-size: 12px; line-height: 1.5; }
+
+        .badge-done {
+            flex-shrink: 0; padding: 8px 14px; border-radius: 10px; font-size: 12px; font-weight: 700; font-family: inherit; cursor: pointer;
+            color: var(--danger); background: rgba(254, 226, 226, 0.7); border: 1px solid rgba(254, 202, 202, 0.9); transition: all 0.2s ease;
+        }
+        .badge-done:hover { background: var(--danger); color: white; }
+
+        .contract-title { font-weight: 800; font-size: 17px; color: var(--text-main); }
+        .contract-desc { font-size: 14px; color: var(--text-muted); line-height: 1.6; white-space: pre-line; }
+        .contract-media { margin-top: 8px; max-width: 100%; max-height: 240px; border-radius: 12px; object-fit: cover; }
+        .empty-state { text-align: center; color: var(--text-muted); padding: 20px; font-weight: 500; }
+        
+        .loading-overlay {
+            position: fixed; inset: 0; background: rgba(255,255,255,0.8); z-index: 9999;
+            display: flex; justify-content: center; align-items: center; font-weight: 700; color: var(--primary); font-size: 18px;
+        }
+    </style>
 </head>
 <body>
 
-<div id="splash" aria-hidden="true">
-  <div class="pts" id="pts"></div>
-  <div class="sp-in">
-    <div class="sp-ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54"/></svg><div class="sp-icon" id="spIcon">◈</div></div>
-    <div class="sp-title" id="spTitle"></div>
-    <div class="sp-sub">ข่าวยุโรป แปลไทย อัปเดตทุกวัน</div>
-    <div class="sp-fest" id="spFest"></div>
-    <div class="sp-bar"><i></i></div>
-  </div>
+<div id="loadingOverlay" class="loading-overlay" style="display: none;">กำลังเชื่อมต่อ Cloud...</div>
+
+<div class="blob blob-1"></div>
+<div class="blob blob-2"></div>
+<div class="blob blob-3"></div>
+<div class="blob blob-4"></div>
+
+<div class="container">
+    <div class="header">
+        <h1 id="mainTitle">🏡 Hub Manager</h1>
+        <p id="subTitle">ระบบจัดการภารกิจและสัญญาอัจฉริยะ (Cloud Sync)</p>
+    </div>
+
+    <!-- 1: หน้าเลือกบ้าน / บริษัท -->
+    <div id="selectOrgSection">
+        <div class="form-group">
+            <label for="orgInput">ชื่อบ้าน หรือ บริษัทของคุณ</label>
+            <input type="text" id="orgInput" placeholder="เช่น บ้านสุขสันต์, บริษัท ABC...">
+        </div>
+        <button class="btn-action" onclick="proceedToVerify()">ดำเนินการต่อ ➔</button>
+    </div>
+
+    <!-- 2: หน้า Verify Mate Code -->
+    <div id="verifySection" style="display: none;">
+        <div class="form-group">
+            <label id="verifyLabel">กรอก Mate Code สำหรับเข้าใช้งาน</label>
+            <input type="password" id="verifyCodeInput" placeholder="รหัสผ่านบ้าน / บริษัท">
+        </div>
+        <button class="btn-action" onclick="verifyMateCode()">🔓 เข้าสู่ระบบ</button>
+        <button class="btn-action btn-secondary" onclick="backToSelectOrg()">⬅️ เปลี่ยนบ้าน / บริษัท</button>
+    </div>
+
+    <!-- 3: หน้าตั้งค่าครั้งแรก -->
+    <div id="setupSection" style="display: none;">
+        <div class="form-group">
+            <label for="setupMembers">ตั้งค่ารายชื่อสมาชิก / บทบาท</label>
+            <input type="text" id="setupMembers" placeholder="พิมพ์ชื่อคั่นด้วยจุลภาค เช่น คุณพ่อ,คุณแม่,น้องพรีม">
+            <div class="hint">💡 กำหนดรายชื่อเพื่อให้สมาชิกเลือกตอนเพิ่มงาน</div>
+        </div>
+        <button class="btn-action btn-admin" onclick="saveNewOrgSetup()">✨ สร้างระบบและเข้าใช้งาน</button>
+        <button class="btn-action btn-secondary" onclick="backToSelectOrg()">⬅️ ยกเลิก</button>
+    </div>
+
+    <!-- 4: หน้าจัดการภารกิจหลัก -->
+    <div id="taskSection" style="display: none;">
+        <div class="form-group">
+            <label for="taskInput">ชื่องาน / ภารกิจ</label>
+            <input type="text" id="taskInput" placeholder="เช่น ซื้อของเข้าบ้าน, ประชุมทีม...">
+        </div>
+
+        <div class="form-group">
+            <label for="locationInput">สถานที่ (Location)</label>
+            <input type="text" id="locationInput" placeholder="เช่น ซูเปอร์มาร์เก็ต, ห้องประชุมชั้น 2">
+        </div>
+
+        <div class="form-group">
+            <label for="dueDateInput">วันที่กำหนดส่ง / วันที่ทำ (ไม่บังคับใส่)</label>
+            <input type="date" id="dueDateInput">
+        </div>
+
+        <div class="form-group">
+            <label>ผู้มอบหมายงาน (ใครเป็นคนสั่ง)</label>
+            <div id="assignerRadioContainer" class="radio-grid" style="margin-bottom: 10px;"></div>
+            <input type="text" id="customAssignerInput" placeholder="หรือพิมพ์ชื่อผู้มอบหมายอื่นๆ...">
+        </div>
+
+        <div class="form-group">
+            <label>ผู้รับผิดชอบ (เลือกได้หลายคน)</label>
+            <div id="memberCheckboxContainer" class="checkbox-grid"></div>
+        </div>
+
+        <div class="form-group">
+            <label>ระดับความสำคัญ</label>
+            <div class="radio-grid">
+                <label class="radio-card">
+                    <input type="radio" name="priority" value="ปกติ" checked> ปกติ
+                </label>
+                <label class="radio-card">
+                    <input type="radio" name="priority" value="ด่วน!"> ด่วน 🔥
+                </label>
+            </div>
+        </div>
+
+        <button class="btn-action" onclick="addTask()">➕ เพิ่มภารกิจใหม่</button>
+        <button class="btn-action btn-info" onclick="openSummaryModal()">📊 ดูคนที่ได้รับหน้าที่</button>
+        <button class="btn-action btn-warning" onclick="openContractModal()">📜 ระบบสัญญา / ข้อตกลง</button>
+        <button class="btn-action btn-admin" onclick="showAdminPanel()">⚡ ตั้งค่าระบบ (Admin)</button>
+        <button class="btn-action btn-signout" onclick="logoutOrg()">🚪 Sign Out (ออกจากระบบ)</button>
+    </div>
+
+    <!-- 5: หน้า Admin Panel -->
+    <div id="adminSection" style="display: none;">
+        <div style="text-align: center;">
+            <span class="admin-badge">⚡ ADMIN CONTROL PANEL</span>
+        </div>
+        <div class="form-group">
+            <label for="adminEditCode">เปลี่ยน Mate Code ใหม่</label>
+            <input type="password" id="adminEditCode" placeholder="รหัสผ่านใหม่ (ปล่อยว่างถ้าไม่เปลี่ยน)">
+        </div>
+        <div class="form-group">
+            <label for="adminEditMembers">แก้ไขรายชื่อสมาชิก / บทบาท</label>
+            <input type="text" id="adminEditMembers" placeholder="เช่น คุณพ่อ,คุณแม่,น้องพรีม">
+            <div class="hint">⚠️ คั่นด้วยจุลภาค (,)</div>
+        </div>
+        <button class="btn-action btn-admin" onclick="saveAdminChanges()">💾 บันทึกการเปลี่ยนแปลง</button>
+        <button class="btn-action btn-secondary" onclick="backToTaskSection()">⬅️ กลับหน้าหลัก</button>
+        <button class="btn-action btn-signout" onclick="logoutOrg()">🚪 Sign Out (ออกจากระบบ)</button>
+    </div>
 </div>
 
-<div id="s1" style="position:absolute;top:0;left:0;width:1px;height:1px"></div>
-<div id="s2" style="position:absolute;top:700px;left:0;width:1px;height:1px"></div>
+<!-- Modal สรุปหน้าที่ -->
+<div id="summaryModal" class="modal-overlay" style="display: none;">
+    <div class="modal-card">
+        <div class="modal-title">📊 หน้าที่ของสมาชิกทั้งหมด</div>
+        <div id="modalContentList" class="modal-content"></div>
+        <button class="btn-action" onclick="closeSummaryModal()">ปิดหน้าต่าง</button>
+    </div>
+</div>
 
-<header class="hdr" id="hdr">
-  <div class="wrap hdr-in">
-    <a class="brand" href="./"><span class="mark" id="bIcon">◈</span><span style="min-width:0"><span class="bt" id="bTitle">WWN NEWS</span><span class="bs" id="bTag">W.W.N by Just studio</span></span></a>
-    <button class="ibtn" id="sBtn" aria-label="ค้นหา" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
-    <a class="pill-line" id="lineBtn" target="_blank" rel="noopener" hidden>＋ เพิ่มเพื่อน LINE</a>
-  </div>
-  <div class="sbar" id="sbar"><div><div class="wrap"><input id="q" type="search" placeholder="ค้นหาข่าว เช่น เยอรมนี, รถไฟ, วีซ่า…" autocomplete="off"></div></div></div>
-</header>
+<!-- Modal ระบบสัญญา / ข้อตกลง -->
+<div id="contractModal" class="modal-overlay" style="display: none;">
+    <div class="modal-card">
+        <div class="modal-title">📜 สัญญาและข้อตกลง</div>
 
-<main class="wrap">
-  <div class="tick" id="tick" hidden><span class="tick-l" id="tickL">ล่าสุด</span><div class="tick-v"><div class="tick-t" id="tickT"></div></div></div>
-  <div class="ann" id="ann" hidden><span aria-hidden="true">📢</span><p id="annT"></p><button class="ibtn" id="annX" aria-label="ปิดประกาศ">✕</button></div>
+        <div class="glass-panel">
+            <div class="form-group" style="margin-bottom: 14px;">
+                <label for="contractTitle">หัวข้อสัญญา / ข้อตกลง</label>
+                <input type="text" id="contractTitle" placeholder="เช่น กฎระเบียบในบ้าน, สัญญาจ้างงาน...">
+            </div>
+            <div class="form-group" style="margin-bottom: 14px;">
+                <label for="contractDesc">รายละเอียด</label>
+                <textarea id="contractDesc" placeholder="รายละเอียดข้อตกลง..."></textarea>
+            </div>
+            <div class="form-group" style="margin-bottom: 14px;">
+                <label for="contractFile">แนบรูปภาพ หรือ วิดีโอ</label>
+                <input type="file" id="contractFile" accept="image/*,video/*">
+            </div>
+            <button class="btn-action" onclick="addContract()" style="margin-top: 6px;">✍️ บันทึกสัญญาใหม่</button>
+        </div>
 
-  <section class="hero" id="hero"><div class="sk big"></div><div class="side"><div class="sk sm"></div><div class="sk sm"></div><div class="sk sm"></div></div></section>
+        <div id="contractListContainer" class="modal-content" style="max-height: 280px;"></div>
 
-  <div class="sec-h" id="latest"><div><div class="kick">Latest Stories</div><h2>ข่าวล่าสุด</h2></div><span class="meta" id="count"></span></div>
-  <div class="chips-w"><div class="chips" id="chips"></div></div>
-  <div class="grid" id="grid"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
-  <div class="more" id="more" hidden><span class="spin"></span></div>
-  <div class="empty" id="empty" hidden>ไม่พบข่าว ลองค้นหาด้วยคำอื่นหรือเลือกหมวดอื่นดูนะ</div>
-</main>
-
-<footer class="ft"><div class="wrap ft-in"><div><span class="bt" id="fTitle">WWN NEWS</span><p>ข่าวจาก The Local ใน 9 ประเทศยุโรป แปลเป็นภาษาไทยอัตโนมัติ อาจมีความคลาดเคลื่อน โปรดอ่านต้นฉบับประกอบ</p></div><p class="meta">© <span id="yr"></span> W.W.N Worldwide News</p></div></footer>
-
-<div class="fabs"><button class="fab top" id="toTop" aria-label="กลับขึ้นบน">↑</button><a class="fab line" id="lineFab" target="_blank" rel="noopener" aria-label="เพิ่มเพื่อน LINE" hidden>LINE</a></div>
-<button class="newpill" id="newPill">↑ มีข่าวใหม่ แตะเพื่อโหลด</button>
-<div class="toast" id="toast" role="status"></div>
-<dialog id="dlg" aria-label="รายละเอียดข่าว"><div class="sheet" id="sheet"></div></dialog>
+        <button class="btn-action btn-secondary" onclick="closeContractModal()">ปิดหน้าต่าง</button>
+    </div>
+</div>
 
 <script>
-(() => {
-  const $ = s => document.querySelector(s);
-  const H = document.documentElement;
-  const TH = /[\u0E00-\u0E7F]/;
-  const isTh = s => !!s && TH.test(s);
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const PAGE = 12;
+    // 🔥 นำ Firebase Config ของคุณมาใส่ตรงนี้
+    const firebaseConfig = {
+        apiKey: "YOUR_API_KEY",
+        authDomain: "YOUR_AUTH_DOMAIN",
+        projectId: "YOUR_PROJECT_ID",
+        storageBucket: "YOUR_STORAGE_BUCKET",
+        messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+        appId: "YOUR_APP_ID"
+    };
 
-  const CATS = {
-    Sweden: ['สวีเดน', '🇸🇪'], Norway: ['นอร์เวย์', '🇳🇴'], Denmark: ['เดนมาร์ก', '🇩🇰'],
-    Germany: ['เยอรมนี', '🇩🇪'], France: ['ฝรั่งเศส', '🇫🇷'], Italy: ['อิตาลี', '🇮🇹'],
-    Spain: ['สเปน', '🇪🇸'], Switzerland: ['สวิตเซอร์แลนด์', '🇨🇭'], Austria: ['ออสเตรีย', '🇦🇹']
-  };
-  const FEST = {
-    newyear:   { name: 'สวัสดีปีใหม่', icon: '🎆', p: '✨' },
-    christmas: { name: 'Merry Christmas', icon: '🎄', p: '❄️' },
-    valentine: { name: 'Happy Valentine’s Day', icon: '💝', p: '❤️' },
-    songkran:  { name: 'สุขสันต์วันสงกรานต์', icon: '💦', p: '💧' },
-    halloween: { name: 'Happy Halloween', icon: '🎃', p: '🦇' },
-    cny:       { name: 'ซินเจียยู่อี่ ซินนี้ฮวดไช้', icon: '🧧', p: '🏮' }
-  };
-  const DEF = { siteTitle: 'WWN NEWS', siteTagline: 'W.W.N by Just studio', brandIcon: '◈', oaId: '@985diaue', lineUrl: '', festival: 'none' };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
 
-  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const hash = s => { let h = 5381; s = String(s); for (let i = 0; i < s.length; i++) h = (h * 33) ^ s.charCodeAt(i); return (h >>> 0).toString(36); };
-  const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } };
-  const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
-  const catLabel = c => CATS[c] ? CATS[c][1] + ' ' + CATS[c][0] : (c || 'ข่าว');
-  const tt = n => isTh(n.titleTh) ? n.titleTh : n.title;
-  const pend = n => isTh(n.titleTh) ? '' : 'pending';
-  const snip = (t, l) => { t = String(t || '').replace(/\s+/g, ' ').trim(); if (t.length <= l) return t; const c = t.slice(0, l); const i = Math.max(c.lastIndexOf(' '), c.lastIndexOf('.')); return (i > l * .6 ? c.slice(0, i) : c).trim() + '…'; };
-  const ago = ts => {
-    if (!ts) return '';
-    const s = Math.max(0, (Date.now() - ts) / 1000);
-    if (s < 3600) return Math.max(1, Math.round(s / 60)) + ' นาทีที่แล้ว';
-    if (s < 86400) return Math.round(s / 3600) + ' ชม.ที่แล้ว';
-    if (s < 604800) return Math.round(s / 86400) + ' วันที่แล้ว';
-    return new Date(ts).toLocaleDateString('th-TH', { day: 'numeric', month: 'short' });
-  };
-  const toast = msg => { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2200); };
+    let currentOrg = "";
+    let orgData = { code: "", members: "", tasks: [], contracts: [] };
 
-  const px = (u, w) => `https://wsrv.nl/?url=${encodeURIComponent(u)}&w=${w}&q=72&output=webp&we`;
-  function img(n, w, sizes, eager) {
-    const seed = hash(n.url || n.title || 'x');
-    const src = /^https?:\/\//.test(n.img || '') ? n.img : `https://picsum.photos/seed/${seed}/800/500`;
-    const pic = src.includes('picsum.photos');
-    const a = pic ? src : px(src, w), b = pic ? '' : px(src, w * 2);
-    return `<img class="fade" src="${esc(a)}"${b ? ` srcset="${esc(a)} ${w}w, ${esc(b)} ${w * 2}w" sizes="${sizes}"` : ''} data-orig="${esc(src)}" data-seed="${seed}" alt="" decoding="async" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'}>`;
-  }
-  document.addEventListener('load', e => { if (e.target.tagName === 'IMG') e.target.classList.add('ld'); }, true);
-  document.addEventListener('error', e => {
-    const el = e.target; if (el.tagName !== 'IMG') return;
-    const st = +(el.dataset.st || 0); el.dataset.st = st + 1; el.removeAttribute('srcset');
-    if (st === 0 && el.dataset.orig && el.src !== el.dataset.orig) el.src = el.dataset.orig;
-    else if (st < 2) el.src = `https://picsum.photos/seed/${el.dataset.seed || 'wwn'}/800/500`;
-    else el.classList.add('ld');
-  }, true);
-
-  async function rawTranslate(q) {
-    try {
-      const r = await fetch('/api/translate?q=' + encodeURIComponent(q));
-      if (r.ok) {
-        const t = await r.text();
-        try { const j = JSON.parse(t); const s = typeof j === 'string' ? j : (j.text || j.translated || j.translation || j.result || ''); if (isTh(s)) return s; } catch {}
-      }
-    } catch {}
-    try {
-      const r = await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=th&dt=t&q=' + encodeURIComponent(q));
-      if (r.ok) { const j = await r.json(); const s = (j[0] || []).map(x => (x && x[0]) || '').join(''); if (isTh(s)) return s; }
-    } catch {}
-    return '';
-  }
-  const Q = [], mem = new Map(); let running = 0;
-  function pump() {
-    while (running < 2 && Q.length) {
-      const job = Q.shift(); running++;
-      rawTranslate(job.q).then(job.res, () => job.res('')).finally(() => { running--; setTimeout(pump, 120); });
-    }
-  }
-  function tr(text) {
-    const q = String(text || '').trim().slice(0, 1500);
-    if (!q) return Promise.resolve('');
-    const k = 'tr:' + hash(q) + q.length;
-    if (mem.has(k)) return mem.get(k);
-    let c = null; try { c = localStorage.getItem(k); } catch {}
-    const p = c ? Promise.resolve(c) : new Promise(res => { Q.push({ q, res }); pump(); })
-      .then(s => { if (s) { try { localStorage.setItem(k, s); } catch {} } else mem.delete(k); return s; });
-    mem.set(k, p); return p;
-  }
-  function ensureTitle(n) {
-    if (!n || isTh(n.titleTh) || n._q) return;
-    n._q = 1;
-    tr(n.title).then(th => {
-      n._q = 0;
-      if (th) n.titleTh = th;
-      document.querySelectorAll(`[data-tid="${n._k}"]`).forEach(el => {
-        el.classList.remove('pending');
-        if (th) { el.textContent = th; if (!reduce) el.classList.add('swap'); }
-      });
-    });
-  }
-
-  function loadFestFont() {
-    if ($('#ffont')) return;
-    const l = document.createElement('link');
-    l.id = 'ffont'; l.rel = 'stylesheet';
-    l.href = 'https://fonts.googleapis.com/css2?family=Playpen+Sans+Thai:wght@400;500;600&display=swap';
-    document.head.append(l);
-  }
-  function applySettings(raw) {
-    const s = { ...DEF, ...(raw || {}) };
-    const f = FEST[s.festival] ? s.festival : 'none';
-    s.festival = f;
-    H.dataset.fest = f; H.classList.toggle('fest', f !== 'none');
-    if (f !== 'none') loadFestFont();
-    $('#bTitle').textContent = s.siteTitle; $('#fTitle').textContent = s.siteTitle;
-    
-    const tagText = s.siteTagline || 'W.W.N by Just studio';
-    $('#bTag').textContent = f !== 'none' ? FEST[f].icon + ' ' + FEST[f].name + ' · ' + tagText : tagText;
-    
-    const mark = $('#bIcon');
-    if (f === 'christmas') {
-      mark.innerHTML = '<img src="christmas-logo.webp" alt="Christmas Logo">';
-    } else {
-      mark.textContent = s.brandIcon || '◈';
-    }
-
-    document.title = s.siteTitle + ' — ' + tagText;
-    const line = s.lineUrl || (s.oaId ? 'https://line.me/R/ti/p/' + encodeURIComponent(s.oaId) : '');
-    [$('#lineBtn'), $('#lineFab')].forEach(el => { if (line) { el.href = line; el.hidden = false; } else el.hidden = true; });
-    return s;
-  }
-  function fillSplash(s) {
-    const f = FEST[s.festival];
-    $('#spIcon').innerHTML = s.festival === 'christmas' ? '<img src="christmas-logo.webp" alt="Logo" style="width:100%;height:100%;object-fit:cover;border-radius:50%">' : (f ? f.icon : (s.brandIcon || '◈'));
-    $('#spTitle').innerHTML = [...s.siteTitle].map((c, i) => `<span style="--i:${i}">${c === ' ' ? '&nbsp;' : esc(c)}</span>`).join('');
-    $('#spFest').textContent = f ? f.name : '';
-    const ch = f ? f.p : '✦', n = f ? 18 : 10; let h = '';
-    for (let i = 0; i < n; i++) {
-      h += `<span class="pt" style="--x:${(Math.random() * 100).toFixed(1)}%;--s:${(12 + Math.random() * 16) | 0}px;--d:${(4 + Math.random() * 4).toFixed(1)}s;--dl:${(-Math.random() * 6).toFixed(1)}s;--r:${(Math.random() * 360) | 0}deg">${ch}</span>`;
-    }
-    $('#pts').innerHTML = h;
-  }
-
-  const splash = $('#splash');
-  const showSplash = !H.classList.contains('nosplash');
-  const cached = applySettings(lsGet('wwn-set', {}));
-  if (showSplash) fillSplash(cached); else splash.remove();
-  const t0 = performance.now();
-  function hideSplash() {
-    if (!showSplash || splash.classList.contains('out')) return;
-    try { sessionStorage.setItem('wwn-splash', '1'); } catch {}
-    const wait = Math.max(0, 1500 - (performance.now() - t0));
-    setTimeout(() => { splash.classList.add('out'); setTimeout(() => splash.remove(), 900); }, wait);
-  }
-  setTimeout(hideSplash, 4000);
-
-  let ALL = [], VIEW = [], shown = 0, UPDATED = 0;
-  const MAP = new Map();
-  const state = { cat: 'all', date: 'all', q: '' };
-  const grid = $('#grid'), more = $('#more');
-
-  const tagHTML = n => n.breaking ? '<span class="tag hot">⚡ ด่วน</span>' : `<span class="tag">${esc(catLabel(n.cat))}</span>`;
-
-  function cardHTML(n, k) {
-    const d = isTh(n.descTh) ? `<p class="clamp2">${esc(snip(n.descTh, 170))}</p>` : '';
-    return `<article class="card rv" style="--i:${k % 4}" data-open="${n._k}" tabindex="0" role="button">
-      <div class="th">${img(n, 480, '(max-width:700px) 100vw, 400px')}${tagHTML(n)}</div>
-      <div class="cb"><h3 class="clamp3 ${pend(n)}" data-tid="${n._k}">${esc(tt(n))}</h3>${d}<div class="meta">${esc(ago(n.ts))}</div></div>
-    </article>`;
-  }
-
-  function renderHero(list) {
-    const [a, ...rest] = list;
-    $('#hero').innerHTML = `
-      <article class="lead rv" data-open="${a._k}" tabindex="0" role="button">
-        ${img(a, 900, '(max-width:900px) 100vw, 760px', true)}
-        <div class="lead-b">${tagHTML(a)}
-          <h2 class="clamp3 ${pend(a)}" data-tid="${a._k}">${esc(tt(a))}</h2>
-          ${isTh(a.descTh) ? `<p class="clamp2">${esc(snip(a.descTh, 180))}</p>` : ''}
-          <div class="meta">${esc(ago(a.ts))}</div>
-        </div>
-      </article>
-      <div class="side">${rest.map((n, i) => `
-        <article class="side-i rv" style="--i:${i + 1}" data-open="${n._k}" tabindex="0" role="button">
-          <div class="th">${img(n, 240, '120px')}</div>
-          <div><div class="meta">${esc(catLabel(n.cat))} · ${esc(ago(n.ts))}</div><h3 class="clamp3 ${pend(n)}" data-tid="${n._k}">${esc(tt(n))}</h3></div>
-        </article>`).join('')}
-      </div>`;
-    $('#hero').querySelectorAll('.rv').forEach(observe);
-    list.forEach(ensureTitle);
-  }
-
-  const revIO = new IntersectionObserver(es => es.forEach(e => {
-    if (!e.isIntersecting) return;
-    const el = e.target; revIO.unobserve(el); el.classList.add('in');
-    el.addEventListener('animationend', function done(ev) {
-      if (ev.target === el) { el.classList.remove('rv', 'in'); el.removeEventListener('animationend', done); }
-    });
-  }), { rootMargin: '0px 0px -8% 0px' });
-  const trIO = new IntersectionObserver(es => es.forEach(e => {
-    if (e.isIntersecting) { trIO.unobserve(e.target); ensureTitle(MAP.get(e.target.dataset.open)); }
-  }), { rootMargin: '200px' });
-  function observe(el) {
-    if (reduce) el.classList.remove('rv'); else revIO.observe(el);
-    const n = MAP.get(el.dataset.open);
-    if (n && !isTh(n.titleTh)) trIO.observe(el);
-  }
-
-  function renderMore() {
-    const batch = VIEW.slice(shown, shown + PAGE);
-    if (batch.length) {
-      const t = document.createElement('template');
-      t.innerHTML = batch.map(cardHTML).join('');
-      const nodes = [...t.content.children];
-      grid.append(...nodes);
-      nodes.forEach(observe);
-      shown += batch.length;
-    }
-    more.hidden = shown >= VIEW.length;
-    if (!more.hidden) requestAnimationFrame(() => {
-      if (!more.hidden && more.getBoundingClientRect().top < innerHeight + 800) renderMore();
-    });
-  }
-  new IntersectionObserver(es => { if (es[0].isIntersecting) renderMore(); }, { rootMargin: '800px' }).observe(more);
-
-  function getDateKey(ts) {
-    if (!ts) return 'อื่นๆ';
-    const d = new Date(ts);
-    return d.toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' });
-  }
-
-  function applyFilter() {
-    const q = state.q.trim().toLowerCase();
-    let list = ALL;
-    if (state.cat !== 'all') list = list.filter(n => n.cat === state.cat);
-    if (state.date !== 'all') list = list.filter(n => getDateKey(n.ts) === state.date);
-    if (q) list = list.filter(n => [n.titleTh, n.title, n.descTh, n.desc, catLabel(n.cat)].join(' ').toLowerCase().includes(q));
-    
-    const useHero = state.cat === 'all' && state.date === 'all' && !q && list.length >= 4;
-    $('#hero').hidden = !useHero;
-    if (useHero) { renderHero(list.slice(0, 4)); VIEW = list.slice(4); } else VIEW = list;
-    $('#count').textContent = list.length + ' ข่าว' + (UPDATED ? ' · อัปเดต ' + ago(UPDATED) : '');
-    grid.innerHTML = ''; shown = 0;
-    $('#empty').hidden = list.length > 0;
-    renderMore();
-  }
-
-  function renderChips() {
-    const catCnt = {}, dateCnt = {};
-    ALL.forEach(n => {
-      catCnt[n.cat] = (catCnt[n.cat] || 0) + 1;
-      const dk = getDateKey(n.ts);
-      dateCnt[dk] = (dateCnt[dk] || 0) + 1;
-    });
-    const cats = Object.keys(catCnt).sort((a, b) => catCnt[b] - catCnt[a]);
-    const dates = Object.keys(dateCnt).sort((a, b) => {
-      if (a === 'อื่นๆ') return 1; if (b === 'อื่นๆ') return -1;
-      return 0;
+    document.addEventListener('DOMContentLoaded', () => {
+        checkSession();
     });
 
-    const chip = (v, l, c, type) => `<button class="chip" data-${type}="${esc(v)}" aria-pressed="${(type === 'cat' ? state.cat : state.date) === v}">${esc(l)} <b>${c}</b></button>`;
-    
-    const html = `<div class="crow"><span>หมวดหมู่</span><div>` + chip('all', '✦ ทุกหมวด', ALL.length, 'cat') + cats.map(c => chip(c, catLabel(c), catCnt[c], 'cat')).join('') + `</div></div>`
-      + `<div class="crow"><span>วันที่</span><div>` + chip('all', '📅 ทุกวัน', ALL.length, 'date') + dates.map(d => chip(d, '📅 ' + d, dateCnt[d], 'date')).join('') + `</div></div>`;
-
-    $('#chips').innerHTML = html;
-  }
-
-  function renderTicker() {
-    const now = Date.now();
-    const hot = ALL.filter(n => n.breaking && now - n.ts < 2 * 864e5);
-    const items = (hot.length ? hot : ALL).slice(0, 8);
-    if (!items.length) return;
-    $('#tickL').textContent = hot.length ? 'ด่วน' : 'ล่าสุด';
-    $('#tickL').classList.toggle('hot', !!hot.length);
-    const h = items.map(n => `<button data-open="${n._k}"><span data-tid="${n._k}">${esc(tt(n))}</span></button>`).join('');
-    const t = $('#tickT');
-    t.innerHTML = h + h.replace(/<button /g, '<button tabindex="-1" aria-hidden="true" ');
-    t.style.setProperty('--dur', Math.max(30, items.length * 7) + 's');
-    $('#tick').hidden = false;
-    items.forEach(ensureTitle);
-  }
-
-  function renderAnn(a) {
-    if (!a || !a.show || !a.text || lsGet('wwn-ann-x', '') === a.text) return;
-    $('#annT').textContent = a.text; $('#ann').hidden = false;
-    $('#annX').onclick = () => { $('#ann').hidden = true; lsSet('wwn-ann-x', a.text); };
-  }
-
-  function init(news, ann) {
-    const now = Date.now();
-    ALL = (Array.isArray(news) ? news : [])
-      .filter(n => n && !n.hidden && n.title)
-      .map(n => ({ ...n, ts: n.ts || Date.parse(n.date) || 0 }));
-    const pin = n => (n.breaking && now - n.ts < 864e5) ? 1 : 0;
-    ALL.sort((a, b) => pin(b) - pin(a) || b.ts - a.ts);
-    ALL.forEach((n, i) => { n._k = 'n' + i; MAP.set(n._k, n); });
-    UPDATED = ALL.reduce((m, n) => Math.max(m, n.ts || 0), 0);
-    renderChips(); renderTicker(); renderAnn(ann); applyFilter();
-  }
-
-  const dlg = $('#dlg'), sheet = $('#sheet');
-  const paras = s => String(s).split(/\n+/).map(p => p.trim()).filter(Boolean).map(p => `<p>${esc(p)}</p>`).join('');
-  const cutSrc = (s, l) => { s = String(s || '').trim(); if (s.length <= l) return s; const c = s.slice(0, l); const i = c.lastIndexOf('. '); return i > l * .5 ? c.slice(0, i + 1) : c; };
-
-  function openArticle(n) {
-    if (!n) return;
-    dlg.dataset.id = n._k;
-    const ok = /^https?:\/\//.test(n.url || '') && !/#breaking-/.test(n.url);
-    const shareUrl = ok ? n.url : location.origin;
-    const has = isTh(n.descTh);
-    sheet.innerHTML = `
-      <div class="m-img">${img(n, 760, '(max-width:760px) 100vw, 760px', true)}<button class="x" data-close aria-label="ปิด">✕</button></div>
-      <div class="m-body">
-        <div class="meta">${tagHTML(n)}<span>${esc(ago(n.ts))}</span></div>
-        <h2 class="${pend(n)}" data-tid="${n._k}">${esc(tt(n))}</h2>
-        ${isTh(n.titleTh) ? `<p class="en">${esc(n.title)}</p>` : ''}
-        <div class="m-desc" id="mdesc">${has ? paras(n.descTh) : '<div class="skl"></div><div class="skl"></div><div class="skl" style="width:70%"></div>'}</div>
-        <div class="m-act">
-          ${ok ? `<a class="btn pri" href="${esc(n.url)}" target="_blank" rel="noopener">อ่านต้นฉบับ ↗</a>
-          <a class="btn ln" href="https://social-plugins.line.me/lineit/share?url=${encodeURIComponent(n.url)}" target="_blank" rel="noopener">แชร์ไป LINE</a>` : ''}
-          <button class="btn" data-share="${esc(shareUrl)}">${navigator.share ? 'แชร์' : 'คัดลอกลิงก์'}</button>
-        </div>
-        <p class="note">แปลอัตโนมัติจาก The Local อาจคลาดเคลื่อน โปรดอ่านต้นฉบับประกอบ</p>
-      </div>`;
-    sheet.scrollTop = 0;
-    if (!dlg.open) {
-      dlg.showModal(); H.classList.add('lock');
-      if (!(history.state && history.state.m)) history.pushState({ m: 1 }, '');
+    function showLoading(show) {
+        document.getElementById('loadingOverlay').style.display = show ? 'flex' : 'none';
     }
-    ensureTitle(n);
-    if (!has) {
-      const src = cutSrc(n.desc || n.summary, 1400);
-      if (!src) { $('#mdesc').innerHTML = ''; return; }
-      tr(src).then(s => {
-        const box = $('#mdesc');
-        if (!box || dlg.dataset.id !== n._k || !dlg.open) return;
-        if (s) { n.descTh = s; box.innerHTML = paras(s); }
-        else box.innerHTML = paras(src) + '<p class="note">แปลอัตโนมัติไม่สำเร็จ แสดงต้นฉบับภาษาอังกฤษ</p>';
-        if (!reduce) box.classList.add('swap');
-      });
+
+    function escapeHtml(str) {
+        return String(str ?? "")
+            .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
     }
-  }
-  function closeDlg(fromPop) {
-    if (!dlg.open || dlg.classList.contains('closing')) return;
-    if (!fromPop && history.state && history.state.m) history.back();
-    dlg.classList.add('closing');
-    setTimeout(() => { dlg.classList.remove('closing'); dlg.close(); }, reduce ? 0 : 240);
-  }
-  dlg.addEventListener('close', () => { H.classList.remove('lock'); dlg.dataset.id = ''; });
-  dlg.addEventListener('cancel', e => { e.preventDefault(); closeDlg(); });
-  dlg.addEventListener('click', async e => {
-    if (e.target === dlg || e.target.closest('[data-close]')) return closeDlg();
-    const sh = e.target.closest('[data-share]');
-    if (sh) {
-      const url = sh.dataset.share, title = $('#sheet h2') ? $('#sheet h2').textContent : document.title;
-      if (navigator.share) { try { await navigator.share({ title, url }); } catch {} }
-      else { try { await navigator.clipboard.writeText(url); toast('คัดลอกลิงก์แล้ว'); } catch { toast('คัดลอกไม่สำเร็จ'); } }
+
+    function formatThaiDate(isoDate) {
+        if (!isoDate) return "";
+        const d = new Date(isoDate + "T00:00:00");
+        if (isNaN(d)) return isoDate;
+        return d.toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' });
     }
-  });
-  addEventListener('popstate', () => { if (dlg.open) closeDlg(true); });
 
-  document.addEventListener('click', e => {
-    const o = e.target.closest('[data-open]');
-    if (o && !o.closest('dialog')) { e.preventDefault(); openArticle(MAP.get(o.dataset.open)); }
-  });
-  document.addEventListener('keydown', e => {
-    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[role=button][data-open]')) {
-      e.preventDefault(); openArticle(MAP.get(e.target.dataset.open));
+    function getMembers() {
+        return (orgData.members || "").split(',').map(m => m.trim()).filter(m => m !== "");
     }
-  });
 
-  $('#chips').addEventListener('click', e => {
-    const b = e.target.closest('.chip'); if (!b) return;
-    if (b.dataset.cat !== undefined) {
-      state.cat = b.dataset.cat;
-      $('#chips').querySelectorAll('[data-cat]').forEach(c => c.setAttribute('aria-pressed', c === b));
-    } else if (b.dataset.date !== undefined) {
-      state.date = b.dataset.date;
-      $('#chips').querySelectorAll('[data-date]').forEach(c => c.setAttribute('aria-pressed', c === b));
+    async function fetchOrgData(orgName) {
+        showLoading(true);
+        try {
+            const doc = await db.collection("organizations").doc(orgName).get();
+            if (doc.exists) {
+                orgData = doc.data();
+            } else {
+                orgData = null;
+            }
+        } catch (e) {
+            console.error(e);
+            alert("❌ เกิดข้อผิดพลาดในการเชื่อมต่อ Cloud");
+            orgData = null;
+        }
+        showLoading(false);
     }
-    b.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', inline: 'center', block: 'nearest' });
-    applyFilter();
-    const top = $('#latest').getBoundingClientRect().top + scrollY - 70;
-    if (scrollY > top) scrollTo({ top, behavior: reduce ? 'auto' : 'smooth' });
-  });
 
-  const sbar = $('#sbar'), qi = $('#q'); let qt;
-  $('#sBtn').addEventListener('click', () => {
-    const o = sbar.classList.toggle('open');
-    $('#sBtn').setAttribute('aria-expanded', o);
-    if (o) setTimeout(() => qi.focus(), 60);
-    else if (qi.value) { qi.value = ''; state.q = ''; applyFilter(); }
-  });
-  qi.addEventListener('input', () => { clearTimeout(qt); qt = setTimeout(() => { state.q = qi.value; applyFilter(); }, 220); });
-  qi.addEventListener('keydown', e => { if (e.key === 'Escape') $('#sBtn').click(); });
+    async function saveOrgDataToCloud() {
+        showLoading(true);
+        try {
+            await db.collection("organizations").doc(currentOrg).set(orgData);
+        } catch (e) {
+            console.error(e);
+            alert("❌ บันทึกข้อมูลลง Cloud ไม่สำเร็จ");
+        }
+        showLoading(false);
+    }
 
-  const hdr = $('#hdr'), toTop = $('#toTop');
-  const sio = new IntersectionObserver(es => es.forEach(e => {
-    if (e.target.id === 's1') hdr.classList.toggle('scrolled', !e.isIntersecting);
-    else toTop.classList.toggle('show', !e.isIntersecting && e.boundingClientRect.top < 0);
-  }));
-  sio.observe($('#s1')); sio.observe($('#s2'));
-  toTop.addEventListener('click', () => scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }));
+    function checkSession() {
+        const loggedInOrg = localStorage.getItem('activeOrg');
+        if (loggedInOrg) {
+            currentOrg = loggedInOrg;
+            fetchOrgData(currentOrg).then(() => {
+                if (orgData) showTaskSection();
+                else showSelectOrg();
+            });
+        } else {
+            showSelectOrg();
+        }
+    }
 
-  $('#newPill').addEventListener('click', () => location.reload());
-  $('#yr').textContent = new Date().getFullYear();
+    function hideAllSections() {
+        ['selectOrgSection', 'verifySection', 'setupSection', 'taskSection', 'adminSection']
+            .forEach(id => document.getElementById(id).style.display = 'none');
+    }
 
-  // ใช้ฉบับเบาจาก /api/news ก่อน ถ้าใช้ไม่ได้ค่อยโหลดไฟล์เต็ม
-  const getNews = d => getJSON('/api/news', null).then(n => Array.isArray(n) && n.length ? n : getJSON('news.json', d));
-  const getJSON = (u, d) => fetch(u, { cache: 'no-cache' }).then(r => r.ok ? r.json() : d).catch(() => d);
-  Promise.all([getNews([]), getJSON('settings.json', {}), getJSON('announcement.json', null)])
-    .then(([news, set, ann]) => {
-      const s = applySettings(set);
-      lsSet('wwn-set', s);
-      init(news, ann);
-      hideSplash();
-    });
+    function showSelectOrg() {
+        hideAllSections();
+        document.getElementById('selectOrgSection').style.display = 'block';
+        document.getElementById('mainTitle').textContent = '🏡 Hub Manager';
+        document.getElementById('subTitle').textContent = 'ระบบจัดการภารกิจและสัญญาอัจฉริยะ (Cloud Sync)';
+    }
 
-  setInterval(() => {
-    if (document.hidden || !ALL.length) return;
-    getNews(null).then(d => {
-      if (!Array.isArray(d)) return;
-      const urls = new Set(ALL.map(n => n.url));
-      if (d.some(n => n && !n.hidden && n.url && !urls.has(n.url))) $('#newPill').classList.add('show');
-    });
-  }, 5 * 60 * 1000);
-})();
+    async function proceedToVerify() {
+        const orgName = document.getElementById('orgInput').value.trim();
+        if (orgName === "") {
+            alert("กรุณากรอกชื่อบ้านหรือบริษัทครับ");
+            return;
+        }
+        currentOrg = orgName;
+
+        await fetchOrgData(currentOrg);
+        hideAllSections();
+
+        if (!orgData) {
+            document.getElementById('setupSection').style.display = 'block';
+            document.getElementById('subTitle').textContent = `สร้างระบบใหม่สำหรับ: ${currentOrg}`;
+        } else {
+            document.getElementById('verifySection').style.display = 'block';
+            document.getElementById('verifyLabel').textContent = `กรอก Mate Code ของ: ${currentOrg}`;
+            document.getElementById('subTitle').textContent = 'ยืนยันรหัสผ่านเพื่อเข้าใช้งาน';
+        }
+    }
+
+    function backToSelectOrg() {
+        document.getElementById('orgInput').value = "";
+        showSelectOrg();
+    }
+
+    async function saveNewOrgSetup() {
+        const members = document.getElementById('setupMembers').value.trim();
+        if (members === "") {
+            alert("กรุณากรอกรายชื่อสมาชิกก่อนครับ");
+            return;
+        }
+
+        const code = prompt("🔑 ตั้งค่า Mate Code (รหัสผ่าน) สำหรับบ้าน/บริษัทนี้:");
+        if (!code) return;
+
+        orgData = { code: code, members: members, tasks: [], contracts: [] };
+        await saveOrgDataToCloud();
+
+        localStorage.setItem('activeOrg', currentOrg);
+        alert("🎉 สร้างระบบสำเร็จ! เข้าสู่ระบบอัตโนมัติ");
+        showTaskSection();
+    }
+
+    function verifyMateCode() {
+        const inputCode = document.getElementById('verifyCodeInput').value.trim();
+        if (inputCode === orgData.code) {
+            document.getElementById('verifyCodeInput').value = "";
+            localStorage.setItem('activeOrg', currentOrg);
+            showTaskSection();
+        } else {
+            alert("❌ Mate Code ไม่ถูกต้อง!");
+        }
+    }
+
+    function showTaskSection() {
+        hideAllSections();
+        document.getElementById('taskSection').style.display = 'block';
+        document.getElementById('mainTitle').textContent = `🏡 ${currentOrg}`;
+        document.getElementById('subTitle').textContent = 'จัดการภารกิจและสัญญาอัจฉริยะ (Cloud Sync)';
+        renderMemberInputs();
+    }
+
+    function logoutOrg() {
+        if (confirm("ต้องการ Sign Out ออกจากระบบใช่หรือไม่?")) {
+            localStorage.removeItem('activeOrg');
+            currentOrg = "";
+            orgData = { code: "", members: "", tasks: [], contracts: [] };
+            document.getElementById('orgInput').value = "";
+            showSelectOrg();
+        }
+    }
+
+    function showAdminPanel() {
+        const enteredCode = prompt("🔐 กรุณากรอก Mate Code เพื่อเข้าหน้าตั้งค่า Admin:");
+        if (enteredCode === null) return;
+
+        if (enteredCode === orgData.code) {
+            hideAllSections();
+            document.getElementById('adminSection').style.display = 'block';
+            document.getElementById('subTitle').textContent = 'หน้าจอควบคุมสำหรับผู้สร้างระบบ';
+            document.getElementById('adminEditMembers').value = orgData.members || "";
+            document.getElementById('adminEditCode').value = "";
+        } else {
+            alert("❌ Mate Code ไม่ถูกต้อง!");
+        }
+    }
+
+    async function saveAdminChanges() {
+        const newMembers = document.getElementById('adminEditMembers').value.trim();
+        const newCode = document.getElementById('adminEditCode').value.trim();
+
+        if (newMembers === "") {
+            alert("รายชื่อสมาชิกห้ามว่างครับ");
+            return;
+        }
+
+        orgData.members = newMembers;
+        if (newCode !== "") orgData.code = newCode;
+
+        await saveOrgDataToCloud();
+        alert("🎉 อัปเดตข้อมูลเรียบร้อย!");
+        showTaskSection();
+    }
+
+    function backToTaskSection() { showTaskSection(); }
+
+    function renderMemberInputs() {
+        const checkboxContainer = document.getElementById('memberCheckboxContainer');
+        const radioContainer = document.getElementById('assignerRadioContainer');
+        checkboxContainer.innerHTML = "";
+        radioContainer.innerHTML = "";
+
+        const members = getMembers();
+        members.forEach(member => {
+            const label = document.createElement('label');
+            label.className = 'checkbox-card';
+            label.innerHTML = `<input type="checkbox" name="assignee" value="${escapeHtml(member)}"> ${escapeHtml(member)}`;
+            checkboxContainer.appendChild(label);
+        });
+
+        members.forEach((member, index) => {
+            const label = document.createElement('label');
+            label.className = 'radio-card';
+            label.innerHTML = `<input type="radio" name="assigner" value="${escapeHtml(member)}" ${index === 0 ? 'checked' : ''}> ${escapeHtml(member)}`;
+            radioContainer.appendChild(label);
+        });
+    }
+
+    async function addTask() {
+        const taskText = document.getElementById('taskInput').value.trim();
+        const locationText = document.getElementById('locationInput').value.trim() || 'ไม่ระบุสถานที่';
+        const dueDate = document.getElementById('dueDateInput').value;
+        const priority = document.querySelector('input[name="priority"]:checked').value;
+        
+        const customAssigner = document.getElementById('customAssignerInput').value.trim();
+        const selectedAssignerRadio = document.querySelector('input[name="assigner"]:checked');
+        const assigner = customAssigner !== "" ? customAssigner : (selectedAssignerRadio ? selectedAssignerRadio.value : 'ไม่ระบุ');
+
+        const selectedCheckboxes = document.querySelectorAll('input[name="assignee"]:checked');
+        const assignees = Array.from(selectedCheckboxes).map(cb => cb.value);
+
+        if (taskText === "" || assignees.length === 0) {
+            alert("กรุณากรอกชื่องานและเลือกผู้รับผิดชอบอย่างน้อย 1 คนครับ");
+            return;
+        }
+
+        const newTask = { text: taskText, location: locationText, dueDate, assigner, assignees, priority, id: Date.now() };
+        if (!orgData.tasks) orgData.tasks = [];
+        orgData.tasks.push(newTask);
+
+        await saveOrgDataToCloud();
+
+        document.getElementById('taskInput').value = "";
+        document.getElementById('locationInput').value = "";
+        document.getElementById('dueDateInput').value = "";
+        document.getElementById('customAssignerInput').value = "";
+        selectedCheckboxes.forEach(cb => cb.checked = false);
+        alert("🎉 เพิ่มภารกิจสำเร็จ (ซิงค์ทุกคนแล้ว)!");
+    }
+
+    async function deleteTask(id) {
+        orgData.tasks = orgData.tasks.filter(task => task.id !== id);
+        await saveOrgDataToCloud();
+        openSummaryModal();
+    }
+
+    async function openSummaryModal() {
+        await fetchOrgData(currentOrg); // ดึงข้อมูลล่าสุดจาก Cloud เสมอ
+        const contentList = document.getElementById('modalContentList');
+        const members = getMembers();
+
+        let html = "";
+        if (members.length === 0) {
+            html = `<div class="empty-state">ยังไม่มีรายชื่อสมาชิกในระบบ</div>`;
+        } else {
+            members.forEach(member => {
+                const memberTasks = (orgData.tasks || []).filter(t => t.assignees && t.assignees.includes(member));
+                html += `<div class="summary-row"><div class="summary-name">👤 ${escapeHtml(member)}</div>`;
+
+                if (memberTasks.length === 0) {
+                    html += `<div style="color:var(--text-muted); font-size:14px; font-weight:500;">ไม่มีภารกิจค้างอยู่</div>`;
+                } else {
+                    memberTasks.forEach(task => {
+                        const rawDate = (task.dueDate || "").replace('📅', '').trim();
+                        const metaInfo = [
+                            `✍️ สั่งโดย: ${escapeHtml(task.assigner || 'ไม่ระบุ')}`,
+                            rawDate ? `📅 ${formatThaiDate(rawDate)}` : '',
+                            `📍 ${escapeHtml(task.location)}`,
+                            `🔥 ${escapeHtml(task.priority)}`
+                        ].filter(Boolean).join(' | ');
+
+                        html += `
+                            <div class="summary-task-item">
+                                <div class="summary-task-details">
+                                    <span class="summary-task-title">${escapeHtml(task.text)}</span>
+                                    <span class="summary-task-meta">${metaInfo}</span>
+                                </div>
+                                <button class="badge-done" onclick="deleteTask(${task.id})">เสร็จ</button>
+                            </div>`;
+                    });
+                }
+                html += `</div>`;
+            });
+        }
+        contentList.innerHTML = html;
+        document.getElementById('summaryModal').style.display = 'flex';
+    }
+
+    function closeSummaryModal() { document.getElementById('summaryModal').style.display = 'none'; }
+
+    // --- สัญญา / ข้อตกลง ---
+    function openContractModal() {
+        document.getElementById('contractModal').style.display = 'flex';
+        loadContracts();
+    }
+
+    function closeContractModal() { document.getElementById('contractModal').style.display = 'none'; }
+
+    async function addContract() {
+        const title = document.getElementById('contractTitle').value.trim();
+        const desc = document.getElementById('contractDesc').value.trim();
+        const file = document.getElementById('contractFile').files[0];
+
+        if (title === "" || desc === "") {
+            alert("กรุณากรอกหัวข้อและรายละเอียดสัญญาครับ");
+            return;
+        }
+
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = async function(e) {
+                const fileType = file.type.startsWith('video') ? 'video' : 'image';
+                await saveContractData({ title, desc, fileData: e.target.result, fileType, id: Date.now() });
+            };
+            reader.readAsDataURL(file);
+        } else {
+            await saveContractData({ title, desc, fileData: null, fileType: null, id: Date.now() });
+        }
+    }
+
+    async function saveContractData(contract) {
+        if (!orgData.contracts) orgData.contracts = [];
+        orgData.contracts.push(contract);
+
+        try {
+            await saveOrgDataToCloud();
+        } catch (err) {
+            alert("⚠️ ไฟล์ใหญ่เกินขีดจำกัด Cloud ลองใช้รูปที่เล็กลงครับ");
+            return;
+        }
+
+        document.getElementById('contractTitle').value = "";
+        document.getElementById('contractDesc').value = "";
+        document.getElementById('contractFile').value = "";
+        alert("📜 บันทึกสัญญาสำเร็จ!");
+        loadContracts();
+    }
+
+    async function loadContracts() {
+        await fetchOrgData(currentOrg);
+        const container = document.getElementById('contractListContainer');
+        const contracts = orgData.contracts || [];
+
+        let html = "";
+        if (contracts.length === 0) {
+            html = `<div class="empty-state">ยังไม่มีสัญญาหรือข้อตกลง</div>`;
+        } else {
+            contracts.forEach(c => {
+                html += `
+                    <div class="contract-item">
+                        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px;">
+                            <span class="contract-title">📜 ${escapeHtml(c.title)}</span>
+                            <button class="badge-done" onclick="deleteContract(${c.id})">ลบ</button>
+                        </div>
+                        <div class="contract-desc">${escapeHtml(c.desc)}</div>`;
+                if (c.fileData) {
+                    html += c.fileType === 'video'
+                        ? `<video controls class="contract-media"><source src="${c.fileData}"></video>`
+                        : `<img src="${c.fileData}" class="contract-media" alt="ไฟล์แนบสัญญา">`;
+                }
+                html += `</div>`;
+            });
+        }
+        container.innerHTML = html;
+    }
+
+    async function deleteContract(id) {
+        if (!confirm("ต้องการลบสัญญานี้ใช่หรือไม่?")) return;
+        orgData.contracts = orgData.contracts.filter(c => c.id !== id);
+        await saveOrgDataToCloud();
+        loadContracts();
+    }
 </script>
+
 </body>
 </html>
