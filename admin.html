@@ -2,15 +2,20 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' https://*.gstatic.com https://*.googleapis.com; script-src 'self' 'unsafe-inline' https://accounts.google.com https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://accounts.google.com https://*.firebaseio.com https://*.cloudfunctions.net https://firestore.googleapis.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#f6f3ec">
-<title>WWN & Just Studio Admin</title>
+<title>WWN & Just Studio Admin + MateManage</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mitr:wght@500;600&family=Anuphan:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mitr:wght@500;600&family=Anuphan:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+
+<!-- Firebase SDKs -->
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
 <style>
 *{box-sizing:border-box;margin:0}
 [hidden]{display:none!important}
@@ -173,6 +178,16 @@ textarea.code{font:13px/1.5 ui-monospace,Menlo,monospace;min-height:300px;white-
 .toast.show{transform:translate(-50%,0);opacity:1}
 .toast.bad{background:var(--red)}
 
+/* MateManage Styles */
+.mm-container { padding: 10px 0; }
+.mm-card { background: rgba(255,255,255,0.8); border: 1px solid var(--line); border-radius: 20px; padding: 24px; margin-bottom: 20px; }
+.mm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; margin-bottom: 14px; }
+.mm-checkbox-card, .mm-radio-card { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 14px; font-size: 14px; font-weight: 500; cursor: pointer; background: #fff; border: 1px solid var(--line); transition: all 0.2s; }
+.mm-checkbox-card input, .mm-radio-card input { accent-color: var(--g); width: 18px; height: 18px; cursor: pointer; }
+.mm-checkbox-card:has(input:checked), .mm-radio-card:has(input:checked) { background: var(--gs); border-color: var(--g2); color: var(--g); }
+.mm-summary-row { display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 16px; background: #fff; border: 1px solid var(--line); margin-bottom: 12px; }
+.mm-summary-task { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 12px; font-size: 14px; background: var(--bg); border: 1px solid var(--line); }
+
 @media (max-width:980px){
  .app{grid-template-columns:minmax(0,1fr)}
  .side{position:fixed;left:0;top:0;bottom:0;width:290px;z-index:50;transform:translateX(-105%);visibility:hidden;transition:transform .35s var(--ease),visibility .35s}
@@ -226,7 +241,7 @@ textarea.code{font:13px/1.5 ui-monospace,Menlo,monospace;min-height:300px;white-
     </div>
     <nav id="nav"></nav>
     <div class="me" id="me"></div>
-    <p class="copy">© <span id="yr"></span> W.W.N & Just Studio · Admin v2.9</p>
+    <p class="copy">© <span id="yr"></span> W.W.N & Just Studio · Admin v3.0</p>
   </aside>
   <div class="scrim" id="scrim" data-act="menu"></div>
   <div>
@@ -267,7 +282,8 @@ const I = {
   save: '<path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7M8 21v-7h8v7"/>',
   lang: '<path d="M4 5h9M8.5 3v2M6 5c0 4 3 7 6 8M11 5c0 4-3 8-7 9"/><path d="m13 21 4-9 4 9M14.5 18h5"/>',
   sync: '<path d="M21 12a9 9 0 0 1-15 6.7L3 16M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5M3 21v-5h5"/>',
-  building: '<path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4M10 10h4M10 14h4M10 18h4"/>'
+  building: '<path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4M10 10h4M10 14h4M10 18h4"/>',
+  tasks: '<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>'
 };
 const ic = (n, s = 22) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n] || ''}</svg>`;
 
@@ -285,7 +301,7 @@ const DEF = { siteTitle: 'WWN NEWS', siteTagline: 'W.W.N by Just studio', brandI
 const PATHS = ['index.html', 'admin.html', 'feedback.html', 'push_line.py', 'fetch_news.py', 'functions/api/admin.js', 'functions/api/translate.js'];
 const NAV = [
   ['g', 'งานของฉัน'], ['home', 'ภาพรวม', 'home'], ['news', 'ข่าวทั้งหมด', 'news'], ['breaking', 'ข่าวด่วน', 'bolt'], ['ann', 'ประกาศหน้าเว็บ', 'mega'],
-  ['g', 'Just Studio'], ['just', 'จัดการ Just Studio', 'building'],
+  ['g', 'Just Studio & MateManage'], ['just', 'จัดการ Just Studio', 'building'], ['matemanage', 'จัดการภารกิจ & สัญญา', 'tasks'],
   ['g', 'หน้าเว็บ W.W.N'], ['versions', 'เวอร์ชันเว็บ', 'layers'], ['settings', 'ตั้งค่าเว็บ', 'gear'], ['deploy', 'วางโค้ด (Deploy)', 'code'],
   ['g', 'ระบบ'], ['tools', 'รันและทดสอบ', 'tool']
 ];
@@ -296,6 +312,21 @@ const S = {
   user: readJSON('wwn-guser'),
   st: null, ver: null, just: null, view: 'home', newsQ: '', newsF: 'all', newsN: 60, proxy: null
 };
+
+// Firebase Config สำหรับ MateManage Cloud Sync
+const firebaseConfig = {
+  apiKey: "AIzaSyBBBcmmsbpSNr9yxJFH4a5oq3D1c4AH4Cc",
+  authDomain: "matemanage.firebaseapp.com",
+  projectId: "matemanage",
+  storageBucket: "matemanage.appspot.com",
+  messagingSenderId: "20602826781",
+  appId: "1:20602826781:web:ffc92a129853d1631956f4"
+};
+if (firebase.apps.length === 0) firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+let mmOrg = localStorage.getItem('activeOrg') || "";
+let mmData = { code: "", members: "", tasks: [], contracts: [] };
+
 if (S.user && S.user.exp && S.user.exp * 1000 < Date.now()) { S.token = ''; S.user = null; sessionStorage.removeItem('wwn-gtoken'); sessionStorage.removeItem('wwn-guser'); }
 const main = $('#main');
 
@@ -313,7 +344,6 @@ const thDate = () => new Date().toLocaleDateString('th-TH', { weekday: 'long', d
 const setting = () => ({ ...DEF, ...((S.st && S.st.settings) || {}) });
 const dot = v => `<span class="dot ${v === true ? 'ok' : v === false ? 'bad' : ''}"></span>`;
 const field = (id, l, v, ph, type) => `<label class="f"><span>${l}</span><input class="in" id="${id}" type="${type || 'text'}" value="${esc(v || '')}" placeholder="${esc(ph || '')}"></label>`;
-// ยอมเฉพาะลิงก์ http/https กันลิงก์แฝงโค้ด (javascript:) จากแหล่งข่าวภายนอก
 const safeUrl = u => { try { const x = new URL(u); return /^https?:$/.test(x.protocol) ? x.href : ''; } catch { return ''; } };
 const isTh = s => /[\u0E00-\u0E7F]/.test(s || '');
 const decodeJwt = t => {
@@ -499,10 +529,10 @@ const VIEWS = {
       ${stat('news', 'ข่าวบนเว็บ', st.newsCount ?? '–', 'news:all')}
       ${stat('eyeoff', 'ข่าวที่ซ่อนอยู่', st.hiddenCount ?? '–', 'news:hidden')}
       ${stat('send', 'ส่งเข้า LINE แล้ว', st.sentCount ?? '–', 'tools')}
-      ${stat('building', 'จัดการ Just Studio', 'Studio', 'just')}
+      ${stat('tasks', 'จัดการภารกิจ', 'MateManage', 'matemanage')}
     </div>
     <div class="quick">
-      ${qa('building', 'Just Studio', '#2563eb', 'just')}${qa('bolt', 'ข่าวด่วน', '#e5484d', 'breaking')}${qa('play', 'รันตอนนี้', '#1ea7f0', 'tools')}${qa('layers', 'เปลี่ยนเวอร์ชัน', '#8b5cf6', 'versions')}
+      ${qa('tasks', 'ภารกิจ & สัญญา', '#4f46e5', 'matemanage')}${qa('building', 'Just Studio', '#2563eb', 'just')}${qa('bolt', 'ข่าวด่วน', '#e5484d', 'breaking')}${qa('play', 'รันตอนนี้', '#1ea7f0', 'tools')}
     </div>
     <div class="cols">
       <div class="panel"><div class="ph"><span class="ic sm">${ic('news')}</span><h2>ข่าวล่าสุด</h2><a class="lk" data-go="news:all">ดูทั้งหมด</a></div>
@@ -516,8 +546,7 @@ const VIEWS = {
           <li>${dot(true)}<span>โหมดเทศกาล: ${f.icon} ${f.name}</span></li>
         </ul>
         <div class="acts"><a class="btn sm line" href="${esc(actionsUrl)}" target="_blank" rel="noopener">GitHub Actions</a><a class="btn sm line" href="/" target="_blank" rel="noopener">เปิดหน้าเว็บ</a></div>
-      </div>
-    `;
+      </div>`;
   },
 
   news() {
@@ -583,6 +612,11 @@ const VIEWS = {
         <button class="btn" data-act="savejust">${ic('save', 18)} บันทึกข้อมูล Just Studio</button>
       </div>
     </div>`;
+  },
+
+  matemanage() {
+    return `<h1 class="pt">จัดการภารกิจ & สัญญา (MateManage)</h1><p class="sub">ระบบบริหารจัดการงาน สมาชิก และสัญญาข้อตกลง (Cloud Sync)</p>
+    <div class="mm-container" id="mmContainer"></div>`;
   },
 
   versions() {
@@ -739,6 +773,7 @@ const AFTER = {
     api('just-get').then(r => { S.just = { tagline: '', partners: [], ...r.just }; if (S.view === 'just') render(); })
       .catch(e => { if (S.view === 'just') main.innerHTML = `<h1 class="pt">จัดการ Just Studio</h1><div class="note bad">${ic('bolt', 24)}<div><b>โหลดข้อมูลไม่สำเร็จ</b><small>${esc(e.message)}</small></div></div><button class="btn" data-go="just" style="margin-top:16px">ลองใหม่</button>`; });
   },
+  matemanage() { initMateManageUI(); },
   versions() { if (!S.ver) loadVers(); },
   deploy() {
     const chk = () => {
@@ -752,6 +787,125 @@ const AFTER = {
     let t; $('#dCode').addEventListener('input', () => { clearTimeout(t); t = setTimeout(chk, 250); });
   }
 };
+
+// --- MateManage Logic Integration ---
+async function fetchMmOrg(orgName) {
+  try {
+    const doc = await db.collection("organizations").doc(orgName).get();
+    mmData = doc.exists ? doc.data() : null;
+  } catch (e) { mmData = null; }
+}
+async function saveMmOrg() {
+  try { await db.collection("organizations").doc(mmOrg).set(mmData); } catch (e) { toast('บันทึก Cloud ไม่สำเร็จ', true); }
+}
+function getMmMembers() { return (mmData.members || "").split(',').map(m => m.trim()).filter(m => m !== ""); }
+
+function initMateManageUI() {
+  const container = $('#mmContainer');
+  if (!container) return;
+  if (!mmOrg) {
+    container.innerHTML = `
+      <div class="mm-card">
+        <h3>🏡 เข้าสู่ระบบ MateManage</h3>
+        <p class="mute" style="margin-bottom:14px">กรอกชื่อบ้านหรือบริษัทเพื่อซิงค์ข้อมูลร่วมกัน</p>
+        <label class="f"><span>ชื่อบ้าน / บริษัท</span><input class="in" id="mmOrgInput" placeholder="เช่น บ้านสุขสันต์"></label>
+        <button class="btn" id="mmBtnProceed">ดำเนินการต่อ ➔</button>
+      </div>`;
+    $('#mmBtnProceed').onclick = async () => {
+      const name = $('#mmOrgInput').value.trim();
+      if (!name) return toast('กรุณากรอกชื่อ', true);
+      mmOrg = name;
+      await fetchMmOrg(mmOrg);
+      initMateManageUI();
+    };
+    return;
+  }
+
+  if (!mmData) {
+    container.innerHTML = `
+      <div class="mm-card">
+        <h3>✨ สร้างระบบใหม่: ${esc(mmOrg)}</h3>
+        <label class="f"><span>รายชื่อสมาชิก (คั่นด้วยจุลภาค)</span><input class="in" id="mmSetupMembers" placeholder="คุณพ่อ, คุณแม่, น้องพรีม"></label>
+        <label class="f"><span>Mate Code (รหัสผ่าน)</span><input class="password in" id="mmSetupCode" type="password" placeholder="รหัสผ่านเข้าใช้งาน"></label>
+        <div class="acts"><button class="btn" id="mmBtnCreate">สร้างระบบ</button><button class="btn line" id="mmBtnBack">เปลี่ยนชื่อ</button></div>
+      </div>`;
+    $('#mmBtnBack').onclick = () => { mmOrg = ""; initMateManageUI(); };
+    $('#mmBtnCreate').onclick = async () => {
+      const members = $('#mmSetupMembers').value.trim();
+      const code = $('#mmSetupCode').value.trim();
+      if (!members || !code) return toast('กรุณากรอกข้อมูลให้ครบ', true);
+      mmData = { code, members, tasks: [], contracts: [] };
+      await saveMmOrg();
+      toast('สร้างระบบสำเร็จ!');
+      initMateManageUI();
+    };
+    return;
+  }
+
+  // หน้าจอจัดการภารกิจ
+  const members = getMmMembers();
+  container.innerHTML = `
+    <div class="mm-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px">
+        <h3 style="font-size:20px">🏡 ${esc(mmOrg)}</h3>
+        <button class="btn sm line" id="mmBtnLogout">ออกจากระบบ</button>
+      </div>
+      <label class="f"><span>ชื่องาน / ภารกิจ</span><input class="in" id="mmTaskText" placeholder="เช่น ซื้อของเข้าบ้าน..."></label>
+      <label class="f"><span>สถานที่</span><input class="in" id="mmTaskLoc" placeholder="ซูเปอร์มาร์เก็ต"></label>
+      <label class="f"><span>วันที่กำหนดส่ง</span><input class="in" id="mmTaskDate" type="date"></label>
+      <label class="f"><span>ผู้รับผิดชอบ</span><div class="mm-grid" id="mmAssignees"></div></label>
+      <button class="btn" id="mmBtnAddTask" style="margin-top:10px">➕ เพิ่มภารกิจใหม่</button>
+    </div>
+    <div class="mm-card">
+      <h3>📊 รายการภารกิจทั้งหมด</h3>
+      <div id="mmTaskList" style="margin-top:14px"></div>
+    </div>`;
+
+  $('#mmBtnLogout').onclick = () => { mmOrg = ""; mmData = { code: "", members: "", tasks: [], contracts: [] }; initMateManageUI(); };
+  
+  const assigneeBox = $('#mmAssignees');
+  assigneeBox.innerHTML = members.map(m => `<label class="mm-checkbox-card"><input type="checkbox" name="mmAsg" value="${esc(m)}"> ${esc(m)}</label>`).join('');
+
+  renderMmTasks();
+
+  $('#mmBtnAddTask').onclick = async () => {
+    const text = $('#mmTaskText').value.trim();
+    const location = $('#mmTaskLoc').value.trim() || 'ไม่ระบุ';
+    const dueDate = $('#mmTaskDate').value;
+    const assignees = Array.from(document.querySelectorAll('input[name="mmAsg"]:checked')).map(cb => cb.value);
+    if (!text || assignees.length === 0) return toast('กรุณากรอกชื่องานและเลือกผู้รับผิดชอบ', true);
+
+    if (!mmData.tasks) mmData.tasks = [];
+    mmData.tasks.push({ id: Date.now(), text, location, dueDate, assignees });
+    await saveMmOrg();
+    $('#mmTaskText').value = ''; $('#mmTaskLoc').value = ''; $('#mmTaskDate').value = '';
+    document.querySelectorAll('input[name="mmAsg"]').forEach(cb => cb.checked = false);
+    toast('เพิ่มภารกิจสำเร็จ!');
+    renderMmTasks();
+  };
+}
+
+function renderMmTasks() {
+  const list = $('#mmTaskList');
+  if (!list) return;
+  const tasks = mmData.tasks || [];
+  if (!tasks.length) { list.innerHTML = '<p class="empty">ไม่มีภารกิจค้างอยู่</p>'; return; }
+  list.innerHTML = tasks.map(t => `
+    <div class="mm-summary-task">
+      <div><b>${esc(t.text)}</b><br><small class="mute">ผู้รับผิดชอบ: ${esc(t.assignees.join(', '))} · 📍 ${esc(t.location)}${t.dueDate ? ' · 📅 ' + t.dueDate : ''}</small></div>
+      <button class="btn sm red" data-mm-done="${t.id}">เสร็จ</button>
+    </div>`).join('');
+
+  list.querySelectorAll('[data-mm-done]').forEach(btn => {
+    btn.onclick = async () => {
+      const id = +btn.dataset.mmDone;
+      mmData.tasks = mmData.tasks.filter(t => t.id !== id);
+      await saveMmOrg();
+      toast('ลบภารกิจแล้ว');
+      renderMmTasks();
+    };
+  });
+}
 
 const ACT = {
   menu() { const o = $('#side').classList.toggle('open'); $('#scrim').classList.toggle('show', o); },
@@ -900,7 +1054,6 @@ document.addEventListener('click', e => {
   if (a && ACT[a.dataset.act]) { e.preventDefault(); ACT[a.dataset.act](a); }
 });
 
-// ออกจากระบบอัตโนมัติเมื่อไม่มีการใช้งาน 30 นาที
 const IDLE_MS = 30 * 60 * 1000;
 let lastUse = Date.now();
 const checkIdle = () => {
