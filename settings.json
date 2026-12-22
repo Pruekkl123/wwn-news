@@ -1,11 +1,12 @@
 {
   "oaId": "",
   "lineUrl": "https://line.me/r/ti/p/@985diaue",
-  "siteTitle": "WWN NEWS",
+  "siteTitle": "W.W.N Worldwide News",
   "siteTagline": "ข่าวต่างประเทศในมือของคุณ",
   "brandIcon": "W.W.N",
   "festival": "christmas",
   "activeVersion": "v2.5.10",
   "previousVersion": "v2.5.9",
-  "activeAt": 1797173241367
+  "activeAt": 1797173241367,
+  "disableLine": true
 }
