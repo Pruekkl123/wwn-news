@@ -392,7 +392,7 @@ function renderGrid() {
 }
 function renderQuick() {
   const items = [
-    ['💌', 'ติชม', 'ส่งความคิดเห็นถึงทีมงาน', CONFIG.justUrl + '/feedback.html'],
+    ['💌', 'ติชม', 'ส่งความคิดเห็นถึงทีมงาน', 'https://forms.gle/P63pgZtdRZL91mD46'],
     ['📢', 'Announcement', 'ประกาศและข่าวด่วนล่าสุด', '#top'],
     ['🌐', 'Website', 'เว็บไซต์ Just Studio', CONFIG.justUrl],
     ['📅', 'Update Calendar', 'ตารางรอบอัปเดตข่าว', '#schedule'],
@@ -493,7 +493,7 @@ async function init() {
   renderQuick();
   const hidden = new Set([].concat(Array.isArray(hiddenData) ? hiddenData : (hiddenData && (hiddenData.hidden || hiddenData.urls)) || []).map(x => typeof x === 'string' ? x : x && x.url));
   S.all = toList(newsData).map(norm).filter(n => n.title && !n.hidden && !hidden.has(n.url));
-  S.all.sort((a, b) => (b.breaking - a.breaking) || ((Date.parse(b.date) || 0) - (Date.parse(a.date) || 0)));
+  S.all.sort((a, b) => (b.breaking - a.breaking) || ((Date.parse(b.date) || 0) - (Date.parse(b.date) || 0)));
   S.all.forEach((n, k) => n.i = k);
   renderTop(); renderTicker(); renderChips(); renderGrid();
   if (/breaking/.test(location.hash)) {
