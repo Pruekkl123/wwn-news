@@ -190,7 +190,7 @@ footer a{color:var(--ac);font-weight:500}
 
 <header class="hdr glass">
   <a class="brand" href="#top">
-    <span class="bi" id="bIcon"><img src="https://i.ibb.co/VWVw4x24/IMG-3156.jpg" alt="W.W.N"></span>
+    <span class="bi" id="bIcon"><img src="images/cat.jpg" alt="W.W.N" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=100&auto=format&fit=crop&q=60';"></span>
     <span><b id="bTitle">W.W.N NEWS</b><small id="bTag">Worldwide News by Just Studio</small></span>
   </a>
   <nav class="nav">
@@ -483,6 +483,7 @@ async function annLoad() {
   $('#annX').onclick = () => { $('#ann').hidden = true; localStorage.setItem('wwn_ann_x', a.text); };
 }
 
+async::init:
 async function init() {
   $('#yr').textContent = new Date().getFullYear();
   $('#justLink').href = CONFIG.justUrl;
