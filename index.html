@@ -52,7 +52,8 @@ button{cursor:pointer}
 
 .hdr{position:sticky;top:12px;z-index:50;margin:12px auto 0;max-width:1180px;width:calc(100% - 24px);border-radius:999px;display:flex;align-items:center;gap:16px;padding:8px 10px 8px 14px}
 .brand{display:flex;align-items:center;gap:10px;min-width:0}
-.bi{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;font:600 18px var(--head);flex:none;box-shadow:0 6px 16px -6px var(--ac)}
+.bi{width:42px;height:42px;border-radius:50%;overflow:hidden;flex:none;box-shadow:0 6px 16px -6px var(--ac);display:grid;place-items:center;background:#fff}
+.bi img{width:100%;height:100%;object-fit:cover}
 .brand b{display:block;font:600 18px/1.1 var(--head);letter-spacing:.02em;white-space:nowrap}
 .brand small{display:block;font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nav{display:flex;gap:4px;margin-left:auto}
@@ -189,7 +190,7 @@ footer a{color:var(--ac);font-weight:500}
 
 <header class="hdr glass">
   <a class="brand" href="#top">
-    <span class="bi" id="bIcon">◈</span>
+    <span class="bi" id="bIcon"><img src="https://i.ibb.co/VWVw4x24/IMG-3156.jpg" alt="W.W.N"></span>
     <span><b id="bTitle">W.W.N NEWS</b><small id="bTag">Worldwide News by Just Studio</small></span>
   </a>
   <nav class="nav">
@@ -323,7 +324,6 @@ const toList = d => {
   if (!d) return [];
   const k = ['news', 'items', 'articles', 'latestNews', 'data', 'results'].find(x => Array.isArray(d[x]));
   if (k) return d[k];
-  // รูปแบบ { "Sweden": [...], "Germany": [...] }
   const out = [];
   Object.keys(d).forEach(c => { if (Array.isArray(d[c])) d[c].forEach(n => out.push({ cat: c, ...n })); });
   return out;
@@ -454,7 +454,6 @@ function applySettings(s) {
   if (!s) return;
   if (s.siteTitle) { $('#bTitle').textContent = s.siteTitle; document.title = s.siteTitle + ' — Worldwide News'; }
   if (s.siteTagline) $('#bTag').textContent = s.siteTagline;
-  if (s.brandIcon) $('#bIcon').textContent = s.brandIcon;
   const line = safeUrl(s.lineUrl) || (s.oaId ? 'https://line.me/R/ti/p/' + encodeURIComponent(s.oaId) : '');
   if (line) { CONFIG.lineUrl = line; $('#lineBtn').href = line; $('#lineBtn2').href = line; }
   const f = FEST[s.festival] || FEST.none;
