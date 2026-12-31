@@ -483,7 +483,6 @@ async function annLoad() {
   $('#annX').onclick = () => { $('#ann').hidden = true; localStorage.setItem('wwn_ann_x', a.text); };
 }
 
-async::init:
 async function init() {
   $('#yr').textContent = new Date().getFullYear();
   $('#justLink').href = CONFIG.justUrl;
