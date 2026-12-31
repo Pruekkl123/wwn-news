@@ -969,7 +969,7 @@ document.addEventListener('click', e => {
   if (a && ACT[a.dataset.act]) { e.preventDefault(); ACT[a.dataset.act](a); }
 });
 
-if (S.pw || S.token) loadStatus().state().then(showApp).catch(e => showLogin(e.message));
+if (S.pw || S.token) loadStatus().then(showApp).catch(e => showLogin(e.message));
 else showLogin();
 })();
 </script>
