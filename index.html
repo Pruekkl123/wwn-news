@@ -127,6 +127,16 @@ footer a{color:var(--ac);font-weight:500}
 .mb small{display:block;color:var(--mute);font-size:13px;margin-bottom:18px}
 .macts{display:flex;gap:10px;flex-wrap:wrap}
 
+/* Cookie Banner */
+.cookie-overlay{position:fixed;inset:0;z-index:999;background:rgba(5,10,25,.6);backdrop-filter:blur(8px);display:grid;place-items:center;padding:20px}
+.cookie-card{width:min(420px,100%);background:var(--bg);border:1px solid var(--gb);border-radius:28px;padding:30px;text-align:center;box-shadow:var(--sh)}
+.cookie-card h3{font:600 20px var(--head);margin-bottom:10px}
+.cookie-card p{color:var(--mute);font-size:14px;margin-bottom:24px;line-height:1.6}
+.cookie-acts{display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap;overflow:hidden}
+.c-btn{padding:10px 22px;border-radius:999px;font-weight:600;font-size:14px;transition:transform .2s ease, background .2s}
+.c-accept{background:var(--ac);color:#fff;box-shadow:0 6px 16px -6px var(--ac)}
+.c-reject{background:rgba(0,0,0,0.08);color:var(--ink);border:1px solid var(--gb)}
+
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);opacity:0;z-index:90;padding:12px 22px;border-radius:999px;background:rgba(15,23,42,.9);color:#fff;font-size:14.5px;transition:.35s var(--ease);pointer-events:none}
 .toast.show{transform:translate(-50%,0);opacity:1}
 
@@ -138,6 +148,17 @@ footer a{color:var(--ac);font-weight:500}
 </style>
 </head>
 <body>
+
+<div class="cookie-overlay" id="cookieModal">
+  <div class="cookie-card glass">
+    <h3>🍪 ยอมรับคุกกี้เพื่อประสบการณ์ที่ดี</h3>
+    <p>เราใช้งานคุกกี้เพื่อพัฒนาประสิทธิภาพและประสบการณ์การใช้งานเว็บไซต์ของคุณ</p>
+    <div class="cookie-acts">
+      <button class="c-btn c-accept" id="cookieAccept">ยอมรับทั้งหมด</button>
+      <button class="c-btn c-reject" id="cookieReject">ไม่เอาคุกกี้</button>
+    </div>
+  </div>
+</div>
 
 <div class="bg"><i></i><i></i><i></i></div>
 
@@ -239,6 +260,30 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const safeUrl = u => /^https?:\/\//i.test(u || '') ? u : '';
 const S = { all: [], currentRound: 'morning', selectedCountry: 'all', selectedDate: '' };
+
+// Cookie Logic
+let rejectScale = 1;
+if (localStorage.getItem('cookie_consent') === 'accepted') {
+  $('#cookieModal').remove();
+}
+
+$('#cookieAccept').addEventListener('click', () => {
+  localStorage.setItem('cookie_consent', 'accepted');
+  $('#cookieModal').style.opacity = '0';
+  setTimeout(() => $('#cookieModal').remove(), 300);
+});
+
+$('#cookieReject').addEventListener('click', () => {
+  rejectScale += 0.3;
+  const btn = $('#cookieReject');
+  btn.style.transform = `scale(${rejectScale})`;
+  if (rejectScale > 2) {
+    btn.textContent = 'กดรับเถอะน่า! 🍪';
+  }
+  if (rejectScale > 3.5) {
+    btn.textContent = 'ยอมรับเถอะนะ 🥺';
+  }
+});
 
 async function getJSON(urls) {
   for (const u of [].concat(urls)) {
