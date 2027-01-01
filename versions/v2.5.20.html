@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>W.W.N News — Worldwide News</title>
+<meta name="description" content="W.W.N สำนักข่าวออนไลน์ ข่าวรอบโลกภาษาไทย อัปเดตวันละ 3 รอบ">
+<meta property="og:title" content="W.W.N News">
+<meta property="og:description" content="ข่าวรอบโลกภาษาไทย เลือกดูตามประเทศและวันที่ได้">
+<meta name="theme-color" content="#eef2f9">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mitr:wght@500;600&family=Anuphan:wght@400;500;600&display=swap">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+:root{
+  --ac:#2563eb;--ac2:#7c3aed;--ink:#0f172a;--mute:#64748b;
+  --glass:rgba(255,255,255,.62);--gb:rgba(255,255,255,.8);--line:rgba(15,23,42,.08);
+  --bg:#eef2f9;--sh:0 12px 40px -14px rgba(30,41,80,.22);
+  --font:'Anuphan',system-ui,-apple-system,sans-serif;--head:'Mitr','Anuphan',sans-serif;
+  --ease:cubic-bezier(.2,.8,.2,1)
+}
+[data-theme=dark]{
+  --ink:#e8edf7;--mute:#94a3b8;--glass:rgba(22,28,45,.55);--gb:rgba(255,255,255,.12);
+  --line:rgba(255,255,255,.08);--bg:#0b1020;--sh:0 12px 40px -14px rgba(0,0,0,.7)
+}
+html{scroll-behavior:smooth;scroll-padding-top:100px}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.65 var(--font);-webkit-font-smoothing:antialiased;min-height:100vh;overflow-x:hidden;transition:background .3s}
+a{color:inherit;text-decoration:none}
+button,input{font:inherit;color:inherit;border:0;background:none}
+button{cursor:pointer}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+
+.bg{position:fixed;inset:0;z-index:-2;overflow:hidden;pointer-events:none}
+.bg i{position:absolute;border-radius:50%;filter:blur(90px);opacity:.5;animation:float 20s ease-in-out infinite}
+.bg i:nth-child(1){width:540px;height:540px;background:var(--ac);top:-160px;left:-140px}
+.bg i:nth-child(2){width:480px;height:480px;background:var(--ac2);top:28%;right:-180px;animation-delay:-7s}
+.bg i:nth-child(3){width:420px;height:420px;background:#06b6d4;bottom:-180px;left:28%;animation-delay:-13s}
+[data-theme=dark] .bg i{opacity:.3}
+@keyframes float{50%{transform:translate(50px,40px) scale(1.1)}}
+
+.glass{background:var(--glass);backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%);border:1px solid var(--gb);box-shadow:var(--sh),inset 0 1px 0 rgba(255,255,255,.6)}
+[data-theme=dark] .glass{box-shadow:var(--sh),inset 0 1px 0 rgba(255,255,255,.07)}
+
+.hdr{position:sticky;top:12px;z-index:50;margin:12px auto 0;max-width:1180px;width:calc(100% - 24px);border-radius:999px;display:flex;align-items:center;gap:16px;padding:8px 10px 8px 14px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.bi{width:42px;height:42px;border-radius:50%;overflow:hidden;flex:none;box-shadow:0 6px 16px -6px var(--ac);display:grid;place-items:center;background:#fff}
+.bi img{width:100%;height:100%;object-fit:cover}
+.brand b{display:block;font:600 18px/1.1 var(--head);letter-spacing:.02em;white-space:nowrap}
+.brand small{display:block;font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav{display:flex;gap:4px;margin-left:auto}
+.nav a{padding:8px 16px;border-radius:999px;font-weight:500;font-size:15px;color:var(--mute);transition:.2s}
+.nav a:hover{background:var(--glass);color:var(--ink)}
+.tools{display:flex;align-items:center;gap:6px;margin-left:8px}
+.ib{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;transition:.2s;color:var(--ink)}
+.ib:hover{background:var(--glass)}
+.lbtn{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 18px;border-radius:999px;background:#06c755;color:#fff;font-weight:600;font-size:14px;box-shadow:0 8px 18px -8px #06c755;white-space:nowrap}
+
+main{padding-bottom:40px}
+section{margin-top:28px}
+.sh{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.sh h2{font:600 clamp(24px,3.4vw,34px)/1.2 var(--head)}
+.eyebrow{display:block;font-size:12px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--ac);margin-bottom:4px}
+
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:20px;padding:16px 20px;border-radius:24px}
+.round-tabs{display:flex;gap:8px;overflow-x:auto}
+.rtab{padding:8px 18px;border-radius:999px;font-weight:600;font-size:14px;background:rgba(255,255,255,0.5);border:1px solid var(--gb);cursor:pointer;transition:.2s;white-space:nowrap}
+.rtab.on{background:var(--ac);color:#fff;border-color:transparent;box-shadow:0 6px 16px -6px var(--ac)}
+
+.country-chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:16px;scrollbar-width:none}
+.country-chips::-webkit-scrollbar{display:none}
+.cchip{flex:none;padding:6px 16px;border-radius:999px;font-size:13.5px;font-weight:500;background:rgba(255,255,255,0.5);border:1px solid var(--gb);cursor:pointer;transition:.2s}
+.cchip.on{background:var(--ac);color:#fff;border-color:transparent}
+
+.date-pick{display:flex;align-items:center;gap:8px;margin-left:auto;background:rgba(255,255,255,0.5);padding:6px 14px;border-radius:999px;border:1px solid var(--gb)}
+.date-pick input{outline:none;font-size:13.5px;background:none}
+
+.country-group{margin-bottom:24px;border-radius:24px;padding:22px}
+.country-title{font:600 20px var(--head);margin-bottom:14px;display:flex;align-items:center;gap:10px}
+.country-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+
+.card{border-radius:20px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;transition:transform .3s var(--ease),box-shadow .3s;background:rgba(255,255,255,0.4)}
+.card:hover{transform:translateY(-4px);box-shadow:0 18px 40px -16px rgba(30,41,80,.25)}
+.thumb{aspect-ratio:16/9;position:relative;overflow:hidden;background:linear-gradient(135deg,color-mix(in srgb,var(--ac) 35%,transparent),color-mix(in srgb,var(--ac2) 35%,transparent))}
+.thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s var(--ease)}
+.card:hover .thumb img{transform:scale(1.05)}
+.thumb .ph{position:absolute;inset:0;display:grid;place-items:center;font-size:42px;opacity:.6}
+.cb{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.cb h3{font-weight:600;font-size:15.5px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cb p{color:var(--mute);font-size:13.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cb small{color:var(--mute);font-size:12px;margin-top:auto}
+
+.tag{display:inline-block;font-size:11px;font-weight:500;padding:2px 10px;border-radius:999px;background:color-mix(in srgb,var(--ac) 12%,transparent);color:var(--ac)}
+.brk{background:#e5484d!important;color:#fff!important}
+
+.qgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.q{border-radius:24px;padding:22px 18px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;transition:transform .3s var(--ease)}
+.q:hover{transform:translateY(-5px)}
+.q i{font-style:normal;font-size:32px;width:60px;height:60px;border-radius:20px;display:grid;place-items:center;background:color-mix(in srgb,var(--ac) 12%,transparent)}
+.q b{font-weight:600;font-size:15px}
+.q small{color:var(--mute);font-size:12.5px;line-height:1.4}
+
+.sched{border-radius:32px;padding:30px;display:grid;grid-template-columns:1.1fr 1fr;gap:28px;align-items:center}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.slot{border-radius:20px;padding:18px 10px;text-align:center;background:var(--glass);border:1px solid var(--gb)}
+.slot b{display:block;font:600 26px var(--head)}
+.slot small{color:var(--mute);font-size:13px}
+.slot.next{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;border-color:transparent;box-shadow:0 12px 26px -12px var(--ac)}
+.slot.next small{color:rgba(255,255,255,.85)}
+.cd{font:600 clamp(30px,4vw,44px)/1.1 var(--head);margin:6px 0 4px;background:linear-gradient(90deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent}
+
+footer{margin-top:40px;padding:30px 0 40px;color:var(--mute);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:24px}
+footer a{color:var(--ac);font-weight:500}
+
+.modal{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:16px;background:rgba(5,10,25,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:fade .25s}
+@keyframes fade{from{opacity:0}}
+.mbox{width:min(720px,100%);max-height:90vh;overflow:auto;border-radius:30px}
+.mimg{aspect-ratio:16/8;position:relative;overflow:hidden;background:linear-gradient(135deg,var(--ac),var(--ac2))}
+.mimg img{width:100%;height:100%;object-fit:cover}
+.mimg .ph{position:absolute;inset:0;display:grid;place-items:center;font-size:90px;opacity:.4}
+.mx{position:absolute;top:14px;right:14px;width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;font-size:22px;z-index:2}
+.mb{padding:24px 28px 28px}
+.mb h2{font:600 clamp(21px,3vw,28px)/1.35 var(--head);margin:10px 0}
+.mb p{color:var(--mute);white-space:pre-line;margin-bottom:20px}
+.mb small{display:block;color:var(--mute);font-size:13px;margin-bottom:18px}
+.macts{display:flex;gap:10px;flex-wrap:wrap}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);opacity:0;z-index:90;padding:12px 22px;border-radius:999px;background:rgba(15,23,42,.9);color:#fff;font-size:14.5px;transition:.35s var(--ease);pointer-events:none}
+.toast.show{transform:translate(-50%,0);opacity:1}
+
+@media(max-width:900px){.sched{grid-template-columns:1fr}.date-pick{margin-left:0;width:100%}}
+@media(max-width:760px){
+  .nav{display:none}.tools{margin-left:auto}
+  .lbtn span{display:none}.lbtn{padding:0 14px}
+}
+</style>
+</head>
+<body>
+
+<div class="bg"><i></i><i></i><i></i></div>
+
+<header class="hdr glass">
+  <a class="brand" href="#top">
+    <span class="bi" id="bIcon"><img src="images/cat.jpg" alt="W.W.N" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=100&auto=format&fit=crop&q=60';"></span>
+    <span><b id="bTitle">W.W.N NEWS</b><small id="bTag">Worldwide News by Just Studio</small></span>
+  </a>
+  <nav class="nav">
+    <a href="#summary">สรุปรายประเทศ</a>
+    <a href="#quick">เมนูด่วน</a>
+    <a href="#schedule">เวลาอัปเดต</a>
+  </nav>
+  <div class="tools">
+    <button class="ib" id="historyBtn" title="ประวัติการอัปเดต" style="font-size:14px;font-weight:600;width:auto;padding:0 12px;border-radius:999px;gap:6px;display:inline-flex;align-items:center">✨ มีอะไรใหม่</button>
+    <button class="ib" id="themeBtn" aria-label="สลับโหมดมืด"></button>
+    <a class="lbtn" id="lineBtn" href="https://line.me/R/ti/p/@985diaue" target="_blank" rel="noopener">💬 <span>เพิ่มเพื่อน LINE</span></a>
+  </div>
+</header>
+
+<main class="wrap" id="top">
+  <section id="summary">
+    <div class="sh">
+      <div><span class="eyebrow">Round-Based Summary</span><h2>สรุปข่าวรายประเทศตามรอบข่าว</h2></div>
+    </div>
+    
+    <div class="controls glass">
+      <div class="round-tabs" id="roundTabs">
+        <button class="rtab on" data-round="morning">🌅 รอบเช้า (06:00)</button>
+        <button class="rtab" data-round="midday">☀️ รอบเที่ยง (12:00)</button>
+        <button class="rtab" data-round="evening">🌙 รอบเย็น (18:00)</button>
+      </div>
+      <div class="date-pick">
+        <span>📅 วันที่:</span>
+        <input type="date" id="dateFilter">
+      </div>
+    </div>
+
+    <div class="country-chips" id="countryChips"></div>
+    <div id="roundContent"></div>
+  </section>
+
+  <section id="quick">
+    <div class="sh"><div><span class="eyebrow">Quick Access</span><h2>เมนูด่วน</h2></div></div>
+    <div class="qgrid" id="qgrid"></div>
+  </section>
+
+  <section id="schedule" class="sched glass">
+    <div>
+      <span class="eyebrow">Update Calendar</span>
+      <h2 style="font:600 clamp(22px,3vw,30px)/1.25 var(--head)">ข่าวรอบถัดไปใน</h2>
+      <div class="cd" id="cd">--:--</div>
+      <p style="color:var(--mute);margin-bottom:18px">ระบบดึงข่าว แปล และส่งเข้า LINE OA อัตโนมัติวันละ 3 รอบ (เวลาประเทศไทย)</p>
+      <a class="lbtn" id="lineBtn2" href="https://line.me/R/ti/p/@985diaue" target="_blank" rel="noopener">💬 รับข่าวทาง LINE</a>
+    </div>
+    <div class="slots" id="slots"></div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© <span id="yr"></span> W.W.N Worldwide News</span>
+    <span>ในเครือ <a id="justLink" href="https://just-studio.pages.dev" target="_blank" rel="noopener">Just Studio</a> · พาร์ตเนอร์ <a href="https://kinastudio.dpdns.org/" target="_blank" rel="noopener">Kina Studio</a></span>
+  </div>
+</footer>
+
+<div class="modal" id="modal" hidden>
+  <div class="mbox glass" role="dialog" aria-modal="true">
+    <div class="mimg" id="mImg"></div>
+    <div class="mb" id="mBody"></div>
+  </div>
+</div>
+
+<div class="modal" id="historyModal" hidden>
+  <div class="mbox glass" role="dialog" aria-modal="true" style="background:var(--bg)">
+    <div style="padding:24px 28px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)">
+      <h2>✨ ประวัติการอัปเดต (What's New)</h2>
+      <button class="mx" id="closeHistory" style="position:static;width:36px;height:36px">×</button>
+    </div>
+    <div style="padding:24px 28px" id="historyList"><p style="color:var(--mute)">กำลังโหลดข้อมูล…</p></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+'use strict';
+const CONFIG = {
+  newsUrls: ['/news.json', '/data/news.json'],
+  historyUrl: '/history.json',
+  settingsUrls: ['/settings.json', '/data/settings.json'],
+  lineUrl: 'https://line.me/R/ti/p/@985diaue',
+  justUrl: 'https://just-studio.pages.dev'
+};
+const CAT = { Sweden: '🇸🇪 สวีเดน', Norway: '🇳🇴 นอร์เวย์', Denmark: '🇩🇰 เดนมาร์ก', Germany: '🇩🇪 เยอรมนี', France: '🇫🇷 ฝรั่งเศส', Italy: '🇮🇹 อิตาลี', Spain: '🇪🇸 สเปน', Switzerland: '🇨🇭 สวิตเซอร์แลนด์', Austria: '🇦🇹 ออสเตรีย' };
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const safeUrl = u => /^https?:\/\//i.test(u || '') ? u : '';
+const S = { all: [], currentRound: 'morning', selectedCountry: 'all', selectedDate: '' };
+
+async function getJSON(urls) {
+  for (const u of [].concat(urls)) {
+    try {
+      const r = await fetch(u + '?_=' + Date.now());
+      if (!r.ok) continue;
+      return await r.json();
+    } catch {}
+  }
+  return null;
+}
+const toList = d => {
+  if (Array.isArray(d)) return d;
+  if (!d) return [];
+  const k = ['news', 'items', 'articles', 'latestNews', 'data'].find(x => Array.isArray(d[x]));
+  if (k) return d[k];
+  const out = [];
+  Object.keys(d).forEach(c => { if (Array.isArray(d[c])) d[c].forEach(n => out.push({ cat: c, ...n })); });
+  return out;
+};
+const pick = (n, keys) => { for (const k of keys) if (n[k]) return n[k]; return ''; };
+const norm = n => {
+  const cat = pick(n, ['cat', 'category', 'country', 'section']) || 'ข่าว';
+  return {
+    i: 0, title: pick(n, ['titleTh', 'title_th', 'th_title', 'title']),
+    desc: pick(n, ['descTh', 'desc_th', 'summary', 'desc', 'description']),
+    img: pick(n, ['img', 'image', 'imageUrl', 'thumbnail']),
+    url: pick(n, ['url', 'link']), cat,
+    date: pick(n, ['date', 'published', 'publishedAt', 'pubDate', 'time']),
+    hidden: !!n.hidden, breaking: !!n.breaking || cat === 'ด่วน'
+  };
+};
+
+const getRound = dateStr => {
+  const t = Date.parse(dateStr);
+  const h = t ? new Date(t).getHours() : new Date().getHours();
+  if (h >= 5 && h < 12) return 'morning';
+  if (h >= 12 && h < 18) return 'midday';
+  return 'evening';
+};
+
+const catLabel = c => CAT[c] || c;
+const flag = c => (CAT[c] || '📰 ').split(' ')[0];
+const fmt = s => {
+  const t = Date.parse(s); if (!t) return s || '';
+  return new Date(t).toLocaleString('th-TH', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Bangkok' }) + ' น.';
+};
+const pic = n => `<span class="ph">${esc(flag(n.cat))}</span>${safeUrl(n.img) ? `<img src="${esc(n.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}`;
+
+function renderQuick() {
+  const items = [
+    ['💌', 'ติชม', 'ส่งความคิดเห็นถึงทีมงาน', 'https://forms.gle/9h7q3GSGXuRPd3J16'],
+    ['📢', 'ประกาศ', 'ประกาศและข้อมูลสำคัญ', 'https://new.express.adobe.com/id/urn:aaid:sc:AP:f1c2ef24-22d3-4420-9edb-f7dd40382520?invite=true&accept=true&promoid=Z2G1FQKR&mv=other'],
+    ['📅', 'กำหนดการอัปเดต', 'ตารางเวลาและรอบข่าว', 'https://new.express.adobe.com/id/urn:aaid:sc:AP:f5867120-ed72-4172-b7c5-1bff4d0bf0aa?invite=true&accept=true&promoid=Z2G1FQKR&mv=other'],
+    ['🌸', 'Partner with Kina Studio', 'แหล่งข้อมูลและเครือข่าย', 'https://kinastudio.dpdns.org/w.w.n-news']
+  ];
+  $('#qgrid').innerHTML = items.map(([i, t, d, u]) =>
+    `<a class="q glass" href="${esc(u)}" target="_blank" rel="noopener"><i>${i}</i><b>${t}</b><small>${d}</small></a>`
+  ).join('');
+}
+
+function tick() {
+  const now = new Date(Date.now() + 7 * 3600e3);
+  const mins = now.getUTCHours() * 60 + now.getUTCMinutes();
+  const slots = [6, 12, 18];
+  let next = slots.find(h => h * 60 > mins);
+  const diff = next !== undefined ? next * 60 - mins : (24 * 60 - mins + 6 * 60);
+  if (next === undefined) next = 6;
+  const h = Math.floor(diff / 60), m = diff % 60;
+  const cdEl = $('#cd');
+  if (cdEl) cdEl.textContent = (h ? h + ' ชม. ' : '') + m + ' นาที';
+  const slotsEl = $('#slots');
+  if (slotsEl) {
+    slotsEl.innerHTML = slots.map(s =>
+      `<div class="slot ${s === next ? 'next' : ''}"><b>${String(s).padStart(2, '0')}:00</b><small>${s === next ? 'รอบถัดไป' : s * 60 <= mins ? 'ส่งแล้ววันนี้' : 'รอส่ง'}</small></div>`).join('');
+  }
+}
+
+function renderCountryChips() {
+  const counts = {};
+  S.all.forEach(n => counts[n.cat] = (counts[n.cat] || 0) + 1);
+  const cats = Object.keys(CAT).filter(c => counts[c]);
+  $('#countryChips').innerHTML = `<button class="cchip ${S.selectedCountry === 'all' ? 'on' : ''}" data-country="all">🌍 ทุกประเทศ</button>` +
+    cats.map(c => `<button class="cchip ${S.selectedCountry === c ? 'on' : ''}" data-country="${c}">${esc(CAT[c])}</button>`).join('');
+}
+
+function renderSummary() {
+  let list = S.all.filter(n => getRound(n.date) === S.currentRound);
+  if (S.selectedCountry !== 'all') list = list.filter(n => n.cat === S.selectedCountry);
+  if (S.selectedDate) {
+    list = list.filter(n => {
+      const d = Date.parse(n.date);
+      if (!d) return false;
+      return new Date(d).toISOString().slice(0, 10) === S.selectedDate;
+    });
+  }
+
+  const groups = {};
+  list.forEach(n => {
+    const c = n.cat || 'อื่นๆ';
+    if (!groups[c]) groups[c] = [];
+    groups[c].push(n);
+  });
+
+  const keys = Object.keys(groups);
+  if (!keys.length) {
+    $('#roundContent').innerHTML = `<div class="glass" style="text-align:center;padding:40px;border-radius:24px;color:var(--mute)">ไม่พบข่าวตามเงื่อนไขที่เลือก</div>`;
+    return;
+  }
+
+  $('#roundContent').innerHTML = keys.map(cat => `
+    <div class="country-group glass">
+      <div class="country-title">${esc(CAT[cat] || cat)}</div>
+      <div class="country-grid">
+        ${groups[cat].map(n => `
+          <article class="card in" data-i="${n.i}">
+            <div class="thumb">${pic(n)}</div>
+            <div class="cb"><span><span class="tag ${n.breaking ? 'brk' : ''}">${esc(catLabel(n.cat))}</span></span>
+              <h3>${esc(n.title)}</h3>${n.desc ? `<p>${esc(n.desc)}</p>` : ''}<small>${esc(fmt(n.date))}</small></div>
+          </article>
+        `).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+document.addEventListener('click', async e => {
+  const t = e.target;
+  if (t.id === 'historyBtn') {
+    $('#historyModal').hidden = false;
+    const data = await getJSON(CONFIG.historyUrl);
+    if (!data || !Array.isArray(data) || !data.length) {
+      $('#historyList').innerHTML = '<p style="color:var(--mute);text-align:center;padding:20px">ยังไม่มีประวัติการอัปเดต</p>';
+      return;
+    }
+    $('#historyList').innerHTML = data.map(v => `
+      <div style="margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--line)">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+          <b style="font-size:18px;color:var(--ac)">${esc(v.version)}</b>
+          <small style="color:var(--mute)">${esc(v.date)}</small>
+        </div>
+        <p style="white-space:pre-wrap;color:var(--ink);font-size:14.5px">${esc(v.notes)}</p>
+      </div>
+    `).join('');
+  }
+  if (t.id === 'closeHistory' || t.id === 'historyModal') $('#historyModal').hidden = true;
+
+  const rtab = t.closest('[data-round]');
+  if (rtab) {
+    document.querySelectorAll('.rtab').forEach(b => b.classList.remove('on'));
+    rtab.classList.add('on');
+    S.currentRound = rtab.dataset.round;
+    renderSummary();
+    return;
+  }
+
+  const cchip = t.closest('[data-country]');
+  if (cchip) {
+    document.querySelectorAll('.cchip').forEach(b => b.classList.remove('on'));
+    cchip.classList.add('on');
+    S.selectedCountry = cchip.dataset.country;
+    renderSummary();
+    return;
+  }
+});
+
+$('#dateFilter').addEventListener('input', e => {
+  S.selectedDate = e.target.value;
+  renderSummary();
+});
+
+async function init() {
+  $('#yr').textContent = new Date().getFullYear();
+  renderQuick();
+  tick(); setInterval(tick, 30000);
+  const [newsData] = await Promise.all([getJSON(CONFIG.newsUrls)]);
+  S.all = toList(newsData).map(norm).filter(n => n.title && !n.hidden);
+  S.all.sort((a, b) => (b.breaking - a.breaking) || ((Date.parse(b.date) || 0) - (Date.parse(a.date) || 0)));
+  S.all.forEach((n, k) => n.i = k);
+  
+  const curH = new Date().getHours();
+  S.currentRound = (curH >= 5 && curH < 12) ? 'morning' : (curH >= 12 && curH < 18) ? 'midday' : 'evening';
+  document.querySelectorAll('.rtab').forEach(b => b.classList.toggle('on', b.dataset.round === S.currentRound));
+
+  renderCountryChips();
+  renderSummary();
+}
+init();
+})();
+</script>
+</body>
+</html>
