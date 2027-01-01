@@ -57,16 +57,6 @@ button{cursor:pointer}
 .ib:hover{background:var(--glass)}
 .lbtn{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 18px;border-radius:999px;background:#06c755;color:#fff;font-weight:600;font-size:14px;box-shadow:0 8px 18px -8px #06c755;white-space:nowrap}
 
-.ticker{max-width:1180px;width:calc(100% - 24px);margin:14px auto 0;border-radius:999px;display:flex;align-items:center;overflow:hidden;height:46px}
-.tk-l{flex:none;height:100%;display:flex;align-items:center;gap:6px;padding:0 18px;background:#e5484d;color:#fff;font-weight:600;font-size:14px}
-.tk-l::before{content:'';width:8px;height:8px;border-radius:50%;background:#fff;animation:pulse 1.2s infinite}
-@keyframes pulse{50%{opacity:.3}}
-.tk-w{flex:1;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
-.tk-t{display:inline-flex;gap:48px;white-space:nowrap;padding-left:100%;animation:mq 40s linear infinite;font-weight:500;font-size:14.5px}
-.tk-t:hover{animation-play-state:paused}
-.tk-t button:hover{color:var(--ac)}
-@keyframes mq{to{transform:translateX(-100%)}}
-
 main{padding-bottom:40px}
 section{margin-top:28px}
 .sh{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:18px}
@@ -104,11 +94,11 @@ section{margin-top:28px}
 .tag{display:inline-block;font-size:11px;font-weight:500;padding:2px 10px;border-radius:999px;background:color-mix(in srgb,var(--ac) 12%,transparent);color:var(--ac)}
 .brk{background:#e5484d!important;color:#fff!important}
 
-.qgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:16px}
-.q{border-radius:24px;padding:22px 16px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;transition:transform .3s var(--ease)}
+.qgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.q{border-radius:24px;padding:22px 18px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;transition:transform .3s var(--ease)}
 .q:hover{transform:translateY(-5px)}
-.q i{font-style:normal;font-size:34px;width:68px;height:68px;border-radius:22px;display:grid;place-items:center;background:color-mix(in srgb,var(--ac) 12%,transparent)}
-.q b{font-weight:600;font-size:15.5px}
+.q i{font-style:normal;font-size:32px;width:60px;height:60px;border-radius:20px;display:grid;place-items:center;background:color-mix(in srgb,var(--ac) 12%,transparent)}
+.q b{font-weight:600;font-size:15px}
 .q small{color:var(--mute);font-size:12.5px;line-height:1.4}
 
 .sched{border-radius:32px;padding:30px;display:grid;grid-template-columns:1.1fr 1fr;gap:28px;align-items:center}
@@ -298,6 +288,18 @@ const fmt = s => {
 };
 const pic = n => `<span class="ph">${esc(flag(n.cat))}</span>${safeUrl(n.img) ? `<img src="${esc(n.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}`;
 
+function renderQuick() {
+  const items = [
+    ['💌', 'ติชม', 'ส่งความคิดเห็นถึงทีมงาน', 'https://forms.gle/9h7q3GSGXuRPd3J16'],
+    ['📢', 'ประกาศ', 'ประกาศและข้อมูลสำคัญ', 'https://new.express.adobe.com/id/urn:aaid:sc:AP:f1c2ef24-22d3-4420-9edb-f7dd40382520?invite=true&accept=true&promoid=Z2G1FQKR&mv=other'],
+    ['📅', 'กำหนดการอัปเดต', 'ตารางเวลาและรอบข่าว', 'https://new.express.adobe.com/id/urn:aaid:sc:AP:f5867120-ed72-4172-b7c5-1bff4d0bf0aa?invite=true&accept=true&promoid=Z2G1FQKR&mv=other'],
+    ['🌐', 'ช่องทางข้อมูลต่างๆ', 'แหล่งข้อมูลและเครือข่าย', 'https://kinastudio.dpdns.org/w.w.n-news']
+  ];
+  $('#qgrid').innerHTML = items.map(([i, t, d, u]) =>
+    `<a class="q glass" href="${esc(u)}" target="_blank" rel="noopener"><i>${i}</i><b>${t}</b><small>${d}</small></a>`
+  ).join('');
+}
+
 function tick() {
   const now = new Date(Date.now() + 7 * 3600e3);
   const mins = now.getUTCHours() * 60 + now.getUTCMinutes();
@@ -410,6 +412,7 @@ $('#dateFilter').addEventListener('input', e => {
 
 async function init() {
   $('#yr').textContent = new Date().getFullYear();
+  renderQuick();
   tick(); setInterval(tick, 30000);
   const [newsData] = await Promise.all([getJSON(CONFIG.newsUrls)]);
   S.all = toList(newsData).map(norm).filter(n => n.title && !n.hidden);
