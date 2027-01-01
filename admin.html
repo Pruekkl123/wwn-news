@@ -346,9 +346,9 @@ const FEST = [
   { id: 'cny', name: 'ตรุษจีน', icon: '🧧', c1: '#ef3b42', c2: '#ffd166', m: '🧧' }
 ];
 const DEF = { siteTitle: 'WWN NEWS', siteTagline: 'W.W.N by Just studio', brandIcon: '◈', oaId: '', lineUrl: '', festival: 'none', disableLine: false, activeVersion: '' };
-const PATHS = ['index.html', 'admin.html', 'feedback.html', 'push_line.py', 'fetch_news.py', 'functions/api/admin.js', 'functions/api/translate.js'];
+const PATHS = ['index.html', 'admin.html', 'feedback.html', 'push_line.py', 'fetch_news.py', 'functions/api/admin.js', 'functions/api/translate.js', 'history.json'];
 const NAV = [
-  ['g', 'งานของฉัน'], ['home', 'ภาพรวม', 'home'], ['news', 'ข่าวทั้งหมด', 'news'], ['breaking', 'ข่าวด่วน', 'bolt'], ['ann', 'ประกาศหน้าเว็บ', 'mega'],
+  ['g', 'งานของฉัน'], ['home', 'ภาพรวม', 'home'], ['news', 'ข่าวทั้งหมด', 'news'], ['breaking', 'ข่าวด่วน', 'bolt'], ['ann', 'ประกาศหน้าเว็บ', 'mega'], ['updates', 'ประวัติการอัปเดต', 'check'],
   ['g', 'Just Studio & MateManage'], ['just', 'จัดการ Just Studio', 'building'], ['tasks', 'จัดการภารกิจ & สัญญา', 'task'],
   ['g', 'หน้าเว็บ W.W.N'], ['versions', 'เวอร์ชันเว็บ', 'layers'], ['settings', 'ตั้งค่าเว็บ', 'gear'], ['deploy', 'วางโค้ด (Deploy)', 'code'],
   ['g', 'ระบบ'], ['tools', 'รันและทดสอบ', 'tool']
@@ -621,6 +621,15 @@ const VIEWS = {
     </div>`;
   },
 
+  updates() {
+    return `<h1 class="pt">ประวัติการอัปเดต (What's New)</h1><p class="sub">เพิ่มข้อมูลเวอร์ชันและรายการอัปเดตใหม่ เพื่อแสดงให้ผู้ใช้งานกดดูได้ที่หน้าเว็บ</p>
+    <div class="panel">
+      ${field('uVer', 'เวอร์ชัน (เช่น v2.5.13)', 'v2.5.13')}
+      <label class="f"><span>รายละเอียดการอัปเดต (แต่ละบรรทัดคือ 1 รายการ)</span><textarea class="in" id="uNotes" style="min-height:160px" placeholder="- เพิ่มระบบสรุปข่าวรายประเทศตามรอบข่าว&#10;- ปรับดีไซน์ Liquid Glass รองรับทุกหน้าจอ"></textarea></label>
+      <button class="btn" data-act="savehistory">${ic('save', 18)} บันทึกและเผยแพร่ประวัติ</button>
+    </div>`;
+  },
+
   just() {
     const justCfg = JSON.parse(localStorage.getItem('just_settings')) || {
       tagline: 'บริษัทแม่ของ W.W.N (Worldwide News)',
@@ -851,6 +860,24 @@ const ACT = {
   },
   ann(b) {
     busy(b, async () => { await api('announcement', { text: $('#aT').value.trim(), show: $('#aS').checked }); toast('บันทึกประกาศแล้ว'); });
+  },
+  async savehistory(b) {
+    const version = $('#uVer').value.trim();
+    const notes = $('#uNotes').value.trim();
+    if (!version || !notes) return toast('กรุณากรอกข้อมูลให้ครบถ้วน', true);
+    busy(b, async () => {
+      let list = [];
+      try {
+        const r = await fetch('/history.json?_=' + Date.now());
+        if (r.ok) list = await r.json();
+      } catch {}
+      if (!Array.isArray(list)) list = [];
+      list.unshift({ version, date: new Date().toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' }), notes });
+      const content = JSON.stringify(list, null, 2);
+      await api('deploy', { path: 'history.json', content, message: 'admin: update history ' + version });
+      toast('บันทึกและเผยแพร่ประวัติการอัปเดตแล้ว!');
+      $('#uNotes').value = '';
+    });
   },
   addjpart() {
     const list = $('#jPartnersList');
