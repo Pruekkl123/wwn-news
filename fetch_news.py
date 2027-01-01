@@ -7,7 +7,10 @@ import calendar
 import hashlib
 import urllib.request
 from collections import Counter
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
+
+# Timezone ประเทศไทย (UTC+7)
+TH_TZ = timezone(timedelta(hours=7))
 
 # The Local ครบทั้ง 9 ประเทศ
 THE_LOCAL_FEEDS = {
@@ -23,11 +26,11 @@ THE_LOCAL_FEEDS = {
 }
 
 OUT = "news.json"
-PER_FEED = 25          # อ่านข่าวล่าสุดจากแต่ละประเทศสูงสุดกี่ข่าวต่อรอบ
-MAX_AGE_DAYS = 14       # เก็บข่าวย้อนหลังกี่วัน (ข่าวเก่ากว่านี้จะถูกลบ)
-MAX_NEW_PER_RUN = 250   # เปิดหน้าข่าวใหม่ได้สูงสุดกี่หน้าต่อรอบ
-MIN_PER_DAY = 10        # เป้าหมายข่าวต่อวัน
-BODY_CHARS = 1000       # ความยาวเนื้อข่าวที่ดึงมาแสดง
+PER_FEED = 25
+MAX_AGE_DAYS = 14
+MAX_NEW_PER_RUN = 250
+MIN_PER_DAY = 10
+BODY_CHARS = 1000
 UA = {"User-Agent": "Mozilla/5.0 (compatible; WWNNewsBot/1.0)"}
 SKIP = ("subscribe", "become a member", "sign up", "cookie", "newsletter", "log in",
         "read also", "read more", "advertisement", "already a member")
@@ -109,7 +112,7 @@ def main():
             old = json.load(f)
     except Exception:
         old = []
-    cutoff = datetime.now() - timedelta(days=MAX_AGE_DAYS)
+    cutoff = datetime.now(TH_TZ) - timedelta(days=MAX_AGE_DAYS)
     cutoff_ms = int(cutoff.timestamp() * 1000)
     items = {
         i["url"]: i for i in old
@@ -132,9 +135,9 @@ def main():
                 if is_filler(getattr(entry, "title", "")):
                     continue
                 if getattr(entry, "published_parsed", None):
-                    dt = datetime.fromtimestamp(calendar.timegm(entry.published_parsed))
+                    dt = datetime.fromtimestamp(calendar.timegm(entry.published_parsed), tz=timezone.utc).astimezone(TH_TZ)
                 else:
-                    dt = datetime.now()
+                    dt = datetime.now(TH_TZ)
                 if dt < cutoff:
                     continue
                 if new_count >= MAX_NEW_PER_RUN:
@@ -147,7 +150,7 @@ def main():
                     "id": 0,
                     "title": clean(entry.title, 300),
                     "cat": category,
-                    "date": dt.isoformat(),  # บันทึกเวลาแบบละเอียด (มีชั่วโมง นาที วินาที)
+                    "date": dt.isoformat(),
                     "ts": int(dt.timestamp() * 1000),
                     "img": rss_image(entry) or page_img or f"https://picsum.photos/seed/{seed}/800/600",
                     "desc": body if len(body) > len(summary) else summary,
