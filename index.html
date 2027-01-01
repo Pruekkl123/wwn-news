@@ -168,11 +168,6 @@ footer a{color:var(--ac);font-weight:500}
   </div>
 </header>
 
-<div class="ticker glass" id="ticker" hidden>
-  <span class="tk-l">ข่าวด่วน</span>
-  <div class="tk-w"><div class="tk-t" id="tkT"></div></div>
-</div>
-
 <main class="wrap" id="top">
   <section id="summary">
     <div class="sh">
@@ -303,6 +298,23 @@ const fmt = s => {
 };
 const pic = n => `<span class="ph">${esc(flag(n.cat))}</span>${safeUrl(n.img) ? `<img src="${esc(n.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}`;
 
+function tick() {
+  const now = new Date(Date.now() + 7 * 3600e3);
+  const mins = now.getUTCHours() * 60 + now.getUTCMinutes();
+  const slots = [6, 12, 18];
+  let next = slots.find(h => h * 60 > mins);
+  const diff = next !== undefined ? next * 60 - mins : (24 * 60 - mins + 6 * 60);
+  if (next === undefined) next = 6;
+  const h = Math.floor(diff / 60), m = diff % 60;
+  const cdEl = $('#cd');
+  if (cdEl) cdEl.textContent = (h ? h + ' ชม. ' : '') + m + ' นาที';
+  const slotsEl = $('#slots');
+  if (slotsEl) {
+    slotsEl.innerHTML = slots.map(s =>
+      `<div class="slot ${s === next ? 'next' : ''}"><b>${String(s).padStart(2, '0')}:00</b><small>${s === next ? 'รอบถัดไป' : s * 60 <= mins ? 'ส่งแล้ววันนี้' : 'รอส่ง'}</small></div>`).join('');
+  }
+}
+
 function renderCountryChips() {
   const counts = {};
   S.all.forEach(n => counts[n.cat] = (counts[n.cat] || 0) + 1);
@@ -398,6 +410,7 @@ $('#dateFilter').addEventListener('input', e => {
 
 async function init() {
   $('#yr').textContent = new Date().getFullYear();
+  tick(); setInterval(tick, 30000);
   const [newsData] = await Promise.all([getJSON(CONFIG.newsUrls)]);
   S.all = toList(newsData).map(norm).filter(n => n.title && !n.hidden);
   S.all.sort((a, b) => (b.breaking - a.breaking) || ((Date.parse(b.date) || 0) - (Date.parse(a.date) || 0)));
