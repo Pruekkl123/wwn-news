@@ -264,26 +264,32 @@ const S = { all: [], currentRound: 'morning', selectedCountry: 'all', selectedDa
 // Cookie Logic
 let rejectScale = 1;
 if (localStorage.getItem('cookie_consent') === 'accepted') {
-  $('#cookieModal').remove();
+  const m = $('#cookieModal');
+  if (m) m.remove();
 }
 
-$('#cookieAccept').addEventListener('click', () => {
-  localStorage.setItem('cookie_consent', 'accepted');
-  $('#cookieModal').style.opacity = '0';
-  setTimeout(() => $('#cookieModal').remove(), 300);
-});
+const acceptBtn = $('#cookieAccept');
+if (acceptBtn) {
+  acceptBtn.addEventListener('click', () => {
+    localStorage.setItem('cookie_consent', 'accepted');
+    const m = $('#cookieModal');
+    if (m) {
+      m.style.opacity = '0';
+      setTimeout(() => m.remove(), 300);
+    }
+  });
+}
 
-$('#cookieReject').addEventListener('click', () => {
-  rejectScale += 0.3;
-  const btn = $('#cookieReject');
-  btn.style.transform = `scale(${rejectScale})`;
-  if (rejectScale > 2) {
-    btn.textContent = 'กดรับเถอะน่า! 🍪';
-  }
-  if (rejectScale > 3.5) {
-    btn.textContent = 'ยอมรับเถอะนะ 🥺';
-  }
-});
+const rejectBtn = $('#cookieReject');
+if (rejectBtn) {
+  rejectBtn.addEventListener('click', () => {
+    rejectScale += 0.3;
+    const btn = $('#cookieReject');
+    btn.style.transform = `scale(${rejectScale})`;
+    if (rejectScale > 2) btn.textContent = 'กดรับเถอะน่า! 🍪';
+    if (rejectScale > 3.5) btn.textContent = 'ยอมรับเถอะนะ 🥺';
+  });
+}
 
 async function getJSON(urls) {
   for (const u of [].concat(urls)) {
@@ -346,8 +352,10 @@ function renderQuick() {
 }
 
 function tick() {
-  const now = new Date(Date.now() + 7 * 3600e3);
-  const mins = now.getUTCHours() * 60 + now.getUTCMinutes();
+  const d = new Date();
+  const utc = d.getTime() + (d.getTimezoneOffset() * 60000);
+  const thTime = new Date(utc + (3600000 * 7));
+  const mins = thTime.getHours() * 60 + thTime.getMinutes();
   const slots = [6, 12, 18];
   let next = slots.find(h => h * 60 > mins);
   const diff = next !== undefined ? next * 60 - mins : (24 * 60 - mins + 6 * 60);
@@ -390,7 +398,7 @@ function renderSummary() {
 
   const keys = Object.keys(groups);
   if (!keys.length) {
-    $('#roundContent').innerHTML = `<div class="glass" style="text-align:center;padding:40px;border-radius:24px;color:var(--mute)">ไม่พบข่าวตามเงื่อนไขที่เลือก</div>`;
+    $('#roundContent').innerHTML = `<div class="glass" style="text-align:center;padding:40px;border-radius:24px;color:var(--mute)">ยังไม่มีข่าวในรอบนี้ กรุณารอรอบถัดไปหรือกดรันระบบดึงข่าวที่หน้า GitHub ครับ</div>`;
     return;
   }
 
@@ -464,7 +472,10 @@ async function init() {
   S.all.sort((a, b) => (b.breaking - a.breaking) || ((Date.parse(b.date) || 0) - (Date.parse(a.date) || 0)));
   S.all.forEach((n, k) => n.i = k);
   
-  const curH = new Date().getHours();
+  const d = new Date();
+  const utc = d.getTime() + (d.getTimezoneOffset() * 60000);
+  const thTime = new Date(utc + (3600000 * 7));
+  const curH = thTime.getHours();
   S.currentRound = (curH >= 5 && curH < 12) ? 'morning' : (curH >= 12 && curH < 18) ? 'midday' : 'evening';
   document.querySelectorAll('.rtab').forEach(b => b.classList.toggle('on', b.dataset.round === S.currentRound));
 
