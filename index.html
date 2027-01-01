@@ -6,7 +6,7 @@
 <title>W.W.N News — Worldwide News</title>
 <meta name="description" content="W.W.N สำนักข่าวออนไลน์ ข่าวรอบโลกภาษาไทย อัปเดตวันละ 3 รอบ">
 <meta property="og:title" content="W.W.N News">
-<meta property="og:description" content="ข่าวรอบโลกภาษาไทย สรุปแยกตามประเทศและรอบข่าว">
+<meta property="og:description" content="ข่าวรอบโลกภาษาไทย เลือกดูตามประเทศและวันที่ได้">
 <meta name="theme-color" content="#eef2f9">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -43,9 +43,6 @@ button{cursor:pointer}
 .glass{background:var(--glass);backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%);border:1px solid var(--gb);box-shadow:var(--sh),inset 0 1px 0 rgba(255,255,255,.6)}
 [data-theme=dark] .glass{box-shadow:var(--sh),inset 0 1px 0 rgba(255,255,255,.07)}
 
-.ann{display:flex;align-items:center;justify-content:center;padding:10px 48px 10px 20px;background:linear-gradient(90deg,var(--ac),var(--ac2));color:#fff;font-size:14.5px;position:relative;text-align:center}
-.ann button{position:absolute;right:12px;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.2);color:#fff;font-size:18px;line-height:1}
-
 .hdr{position:sticky;top:12px;z-index:50;margin:12px auto 0;max-width:1180px;width:calc(100% - 24px);border-radius:999px;display:flex;align-items:center;gap:16px;padding:8px 10px 8px 14px}
 .brand{display:flex;align-items:center;gap:10px;min-width:0}
 .bi{width:42px;height:42px;border-radius:50%;overflow:hidden;flex:none;box-shadow:0 6px 16px -6px var(--ac);display:grid;place-items:center;background:#fff}
@@ -76,9 +73,18 @@ section{margin-top:28px}
 .sh h2{font:600 clamp(24px,3.4vw,34px)/1.2 var(--head)}
 .eyebrow{display:block;font-size:12px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--ac);margin-bottom:4px}
 
-.round-tabs{display:flex;gap:10px;margin-bottom:20px;overflow-x:auto;padding-bottom:4px}
-.rtab{padding:10px 22px;border-radius:999px;font-weight:600;font-size:15px;background:var(--glass);border:1px solid var(--gb);cursor:pointer;transition:.2s}
-.rtab.on{background:var(--ac);color:#fff;border-color:transparent;box-shadow:0 8px 20px -8px var(--ac)}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:20px;padding:16px 20px;border-radius:24px}
+.round-tabs{display:flex;gap:8px;overflow-x:auto}
+.rtab{padding:8px 18px;border-radius:999px;font-weight:600;font-size:14px;background:rgba(255,255,255,0.5);border:1px solid var(--gb);cursor:pointer;transition:.2s;white-space:nowrap}
+.rtab.on{background:var(--ac);color:#fff;border-color:transparent;box-shadow:0 6px 16px -6px var(--ac)}
+
+.country-chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:16px;scrollbar-width:none}
+.country-chips::-webkit-scrollbar{display:none}
+.cchip{flex:none;padding:6px 16px;border-radius:999px;font-size:13.5px;font-weight:500;background:rgba(255,255,255,0.5);border:1px solid var(--gb);cursor:pointer;transition:.2s}
+.cchip.on{background:var(--ac);color:#fff;border-color:transparent}
+
+.date-pick{display:flex;align-items:center;gap:8px;margin-left:auto;background:rgba(255,255,255,0.5);padding:6px 14px;border-radius:999px;border:1px solid var(--gb)}
+.date-pick input{outline:none;font-size:13.5px;background:none}
 
 .country-group{margin-bottom:24px;border-radius:24px;padding:22px}
 .country-title{font:600 20px var(--head);margin-bottom:14px;display:flex;align-items:center;gap:10px}
@@ -133,12 +139,17 @@ footer a{color:var(--ac);font-weight:500}
 
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);opacity:0;z-index:90;padding:12px 22px;border-radius:999px;background:rgba(15,23,42,.9);color:#fff;font-size:14.5px;transition:.35s var(--ease);pointer-events:none}
 .toast.show{transform:translate(-50%,0);opacity:1}
+
+@media(max-width:900px){.sched{grid-template-columns:1fr}.date-pick{margin-left:0;width:100%}}
+@media(max-width:760px){
+  .nav{display:none}.tools{margin-left:auto}
+  .lbtn span{display:none}.lbtn{padding:0 14px}
+}
 </style>
 </head>
 <body>
 
 <div class="bg"><i></i><i></i><i></i></div>
-<div id="ann" hidden><span id="annT"></span><button id="annX">×</button></div>
 
 <header class="hdr glass">
   <a class="brand" href="#top">
@@ -167,11 +178,20 @@ footer a{color:var(--ac);font-weight:500}
     <div class="sh">
       <div><span class="eyebrow">Round-Based Summary</span><h2>สรุปข่าวรายประเทศตามรอบข่าว</h2></div>
     </div>
-    <div class="round-tabs" id="roundTabs">
-      <button class="rtab on" data-round="morning">🌅 รอบเช้า (06:00 น.)</button>
-      <button class="rtab" data-round="midday">☀️ รอบเที่ยง (12:00 น.)</button>
-      <button class="rtab" data-round="evening">🌙 รอบเย็น (18:00 น.)</button>
+    
+    <div class="controls glass">
+      <div class="round-tabs" id="roundTabs">
+        <button class="rtab on" data-round="morning">🌅 รอบเช้า (06:00)</button>
+        <button class="rtab" data-round="midday">☀️ รอบเที่ยง (12:00)</button>
+        <button class="rtab" data-round="evening">🌙 รอบเย็น (18:00)</button>
+      </div>
+      <div class="date-pick">
+        <span>📅 วันที่:</span>
+        <input type="date" id="dateFilter">
+      </div>
     </div>
+
+    <div class="country-chips" id="countryChips"></div>
     <div id="roundContent"></div>
   </section>
 
@@ -206,16 +226,13 @@ footer a{color:var(--ac);font-weight:500}
   </div>
 </div>
 
-<!-- Modal สำหรับแสดงประวัติการอัปเดต -->
 <div class="modal" id="historyModal" hidden>
   <div class="mbox glass" role="dialog" aria-modal="true" style="background:var(--bg)">
-    <div style="padding:24px 28px;display:flex;align-items:center;justify-content:between;border-bottom:1px solid var(--line)">
+    <div style="padding:24px 28px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)">
       <h2>✨ ประวัติการอัปเดต (What's New)</h2>
       <button class="mx" id="closeHistory" style="position:static;width:36px;height:36px">×</button>
     </div>
-    <div style="padding:24px 28px" id="historyList">
-      <p style="color:var(--mute)">กำลังโหลดข้อมูล…</p>
-    </div>
+    <div style="padding:24px 28px" id="historyList"><p style="color:var(--mute)">กำลังโหลดข้อมูล…</p></div>
   </div>
 </div>
 
@@ -231,12 +248,12 @@ const CONFIG = {
   lineUrl: 'https://line.me/R/ti/p/@985diaue',
   justUrl: 'https://just-studio.pages.dev'
 };
-const CAT = { 'ด่วน': '⚡ ด่วน', Sweden: '🇸🇪 สวีเดน', Norway: '🇳🇴 นอร์เวย์', Denmark: '🇩🇰 เดนมาร์ก', Germany: '🇩🇪 เยอรมนี', France: '🇫🇷 ฝรั่งเศส', Italy: '🇮🇹 อิตาลี', Spain: '🇪🇸 สเปน', Switzerland: '🇨🇭 สวิตเซอร์แลนด์', Austria: '🇦🇹 ออสเตรีย' };
+const CAT = { Sweden: '🇸🇪 สวีเดน', Norway: '🇳🇴 นอร์เวย์', Denmark: '🇩🇰 เดนมาร์ก', Germany: '🇩🇪 เยอรมนี', France: '🇫🇷 ฝรั่งเศส', Italy: '🇮🇹 อิตาลี', Spain: '🇪🇸 สเปน', Switzerland: '🇨🇭 สวิตเซอร์แลนด์', Austria: '🇦🇹 ออสเตรีย' };
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const safeUrl = u => /^https?:\/\//i.test(u || '') ? u : '';
-const S = { all: [], currentRound: 'morning' };
+const S = { all: [], currentRound: 'morning', selectedCountry: 'all', selectedDate: '' };
 
 async function getJSON(urls) {
   for (const u of [].concat(urls)) {
@@ -286,19 +303,38 @@ const fmt = s => {
 };
 const pic = n => `<span class="ph">${esc(flag(n.cat))}</span>${safeUrl(n.img) ? `<img src="${esc(n.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}`;
 
+function renderCountryChips() {
+  const counts = {};
+  S.all.forEach(n => counts[n.cat] = (counts[n.cat] || 0) + 1);
+  const cats = Object.keys(CAT).filter(c => counts[c]);
+  $('#countryChips').innerHTML = `<button class="cchip ${S.selectedCountry === 'all' ? 'on' : ''}" data-country="all">🌍 ทุกประเทศ</button>` +
+    cats.map(c => `<button class="cchip ${S.selectedCountry === c ? 'on' : ''}" data-country="${c}">${esc(CAT[c])}</button>`).join('');
+}
+
 function renderSummary() {
-  const roundList = S.all.filter(n => getRound(n.date) === S.currentRound);
+  let list = S.all.filter(n => getRound(n.date) === S.currentRound);
+  if (S.selectedCountry !== 'all') list = list.filter(n => n.cat === S.selectedCountry);
+  if (S.selectedDate) {
+    list = list.filter(n => {
+      const d = Date.parse(n.date);
+      if (!d) return false;
+      return new Date(d).toISOString().slice(0, 10) === S.selectedDate;
+    });
+  }
+
   const groups = {};
-  roundList.forEach(n => {
+  list.forEach(n => {
     const c = n.cat || 'อื่นๆ';
     if (!groups[c]) groups[c] = [];
     groups[c].push(n);
   });
+
   const keys = Object.keys(groups);
   if (!keys.length) {
-    $('#roundContent').innerHTML = `<div class="glass" style="text-align:center;padding:40px;border-radius:24px;color:var(--mute)">ยังไม่มีข่าวสรุปในรอบนี้</div>`;
+    $('#roundContent').innerHTML = `<div class="glass" style="text-align:center;padding:40px;border-radius:24px;color:var(--mute)">ไม่พบข่าวตามเงื่อนไขที่เลือก</div>`;
     return;
   }
+
   $('#roundContent').innerHTML = keys.map(cat => `
     <div class="country-group glass">
       <div class="country-title">${esc(CAT[cat] || cat)}</div>
@@ -342,12 +378,27 @@ document.addEventListener('click', async e => {
     rtab.classList.add('on');
     S.currentRound = rtab.dataset.round;
     renderSummary();
+    return;
   }
+
+  const cchip = t.closest('[data-country]');
+  if (cchip) {
+    document.querySelectorAll('.cchip').forEach(b => b.classList.remove('on'));
+    cchip.classList.add('on');
+    S.selectedCountry = cchip.dataset.country;
+    renderSummary();
+    return;
+  }
+});
+
+$('#dateFilter').addEventListener('input', e => {
+  S.selectedDate = e.target.value;
+  renderSummary();
 });
 
 async function init() {
   $('#yr').textContent = new Date().getFullYear();
-  const [newsData, settings] = await Promise.all([getJSON(CONFIG.newsUrls), getJSON(CONFIG.settingsUrls)]);
+  const [newsData] = await Promise.all([getJSON(CONFIG.newsUrls)]);
   S.all = toList(newsData).map(norm).filter(n => n.title && !n.hidden);
   S.all.sort((a, b) => (b.breaking - a.breaking) || ((Date.parse(b.date) || 0) - (Date.parse(a.date) || 0)));
   S.all.forEach((n, k) => n.i = k);
@@ -355,6 +406,8 @@ async function init() {
   const curH = new Date().getHours();
   S.currentRound = (curH >= 5 && curH < 12) ? 'morning' : (curH >= 12 && curH < 18) ? 'midday' : 'evening';
   document.querySelectorAll('.rtab').forEach(b => b.classList.toggle('on', b.dataset.round === S.currentRound));
+
+  renderCountryChips();
   renderSummary();
 }
 init();
