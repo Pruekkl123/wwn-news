@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>W.W.N News — Worldwide News</title>
-<meta name="description" content="W.W.N สำนักข่าวออนไลน์ ข่าวรอบโลกภาษาไทย อัปเดตวันละ 3 รอบ 06:00 · 12:00 · 18:00">
+<meta name="description" content="W.W.N สำนักข่าวออนไลน์ ข่าวรอบโลกภาษาไทย อัปเดตวันละ 3 รอบ">
 <meta property="og:title" content="W.W.N News">
 <meta property="og:description" content="ข่าวรอบโลกภาษาไทย สรุปแยกตามประเทศและรอบข่าว">
 <meta name="theme-color" content="#eef2f9">
@@ -42,10 +42,6 @@ button{cursor:pointer}
 
 .glass{background:var(--glass);backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%);border:1px solid var(--gb);box-shadow:var(--sh),inset 0 1px 0 rgba(255,255,255,.6)}
 [data-theme=dark] .glass{box-shadow:var(--sh),inset 0 1px 0 rgba(255,255,255,.07)}
-
-#snow{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
-#snow span{position:absolute;top:-12px;color:#fff;text-shadow:0 0 6px rgba(120,160,255,.6);animation:fall linear infinite}
-@keyframes fall{to{transform:translateY(105vh) rotate(360deg)}}
 
 .ann{display:flex;align-items:center;justify-content:center;padding:10px 48px 10px 20px;background:linear-gradient(90deg,var(--ac),var(--ac2));color:#fff;font-size:14.5px;position:relative;text-align:center}
 .ann button{position:absolute;right:12px;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.2);color:#fff;font-size:18px;line-height:1}
@@ -137,21 +133,12 @@ footer a{color:var(--ac);font-weight:500}
 
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);opacity:0;z-index:90;padding:12px 22px;border-radius:999px;background:rgba(15,23,42,.9);color:#fff;font-size:14.5px;transition:.35s var(--ease);pointer-events:none}
 .toast.show{transform:translate(-50%,0);opacity:1}
-
-@media(max-width:900px){.sched{grid-template-columns:1fr}}
-@media(max-width:760px){
-  .nav{display:none}.tools{margin-left:auto}
-  .lbtn span{display:none}.lbtn{padding:0 14px}
-  .brand small{max-width:140px}
-}
 </style>
 </head>
 <body>
 
 <div class="bg"><i></i><i></i><i></i></div>
-<div id="snow"></div>
-
-<div class="ann" id="ann" hidden><span id="annT"></span><button id="annX" aria-label="ปิดประกาศ">×</button></div>
+<div id="ann" hidden><span id="annT"></span><button id="annX">×</button></div>
 
 <header class="hdr glass">
   <a class="brand" href="#top">
@@ -164,6 +151,7 @@ footer a{color:var(--ac);font-weight:500}
     <a href="#schedule">เวลาอัปเดต</a>
   </nav>
   <div class="tools">
+    <button class="ib" id="historyBtn" title="ประวัติการอัปเดต" style="font-size:14px;font-weight:600;width:auto;padding:0 12px;border-radius:999px;gap:6px;display:inline-flex;align-items:center">✨ มีอะไรใหม่</button>
     <button class="ib" id="themeBtn" aria-label="สลับโหมดมืด"></button>
     <a class="lbtn" id="lineBtn" href="https://line.me/R/ti/p/@985diaue" target="_blank" rel="noopener">💬 <span>เพิ่มเพื่อน LINE</span></a>
   </div>
@@ -218,61 +206,44 @@ footer a{color:var(--ac);font-weight:500}
   </div>
 </div>
 
+<!-- Modal สำหรับแสดงประวัติการอัปเดต -->
+<div class="modal" id="historyModal" hidden>
+  <div class="mbox glass" role="dialog" aria-modal="true" style="background:var(--bg)">
+    <div style="padding:24px 28px;display:flex;align-items:center;justify-content:between;border-bottom:1px solid var(--line)">
+      <h2>✨ ประวัติการอัปเดต (What's New)</h2>
+      <button class="mx" id="closeHistory" style="position:static;width:36px;height:36px">×</button>
+    </div>
+    <div style="padding:24px 28px" id="historyList">
+      <p style="color:var(--mute)">กำลังโหลดข้อมูล…</p>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
 (() => {
 'use strict';
-
 const CONFIG = {
   newsUrls: ['/news.json', '/data/news.json'],
-  hiddenUrls: ['/hidden.json', '/hidden_news.json'],
+  historyUrl: '/history.json',
   settingsUrls: ['/settings.json', '/data/settings.json'],
-  annUrl: '/announcement.json',
   lineUrl: 'https://line.me/R/ti/p/@985diaue',
-  justUrl: 'https://just-studio.pages.dev',
-  trailerUrl: ''
+  justUrl: 'https://just-studio.pages.dev'
 };
-
 const CAT = { 'ด่วน': '⚡ ด่วน', Sweden: '🇸🇪 สวีเดน', Norway: '🇳🇴 นอร์เวย์', Denmark: '🇩🇰 เดนมาร์ก', Germany: '🇩🇪 เยอรมนี', France: '🇫🇷 ฝรั่งเศส', Italy: '🇮🇹 อิตาลี', Spain: '🇪🇸 สเปน', Switzerland: '🇨🇭 สวิตเซอร์แลนด์', Austria: '🇦🇹 ออสเตรีย' };
-const FEST = {
-  none: { a: '#2563eb', b: '#7c3aed', m: '' },
-  newyear: { a: '#d4a017', b: '#f43f5e', m: '🎆' },
-  christmas: { a: '#dc2626', b: '#16a34a', m: '🎄' },
-  valentine: { a: '#ec4899', b: '#f43f5e', m: '💝' },
-  songkran: { a: '#0ea5e9', b: '#06b6d4', m: '💦' },
-  halloween: { a: '#f97316', b: '#7c3aed', m: '🎃' },
-  cny: { a: '#dc2626', b: '#f59e0b', m: '🧧' }
-};
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const safeUrl = u => /^https?:\/\//i.test(u || '') ? u : '';
-const S = { all: [], currentRound: 'morning', mascot: '' };
-
-const SUN = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
-const MOON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
-function setTheme(d) {
-  document.documentElement.dataset.theme = d ? 'dark' : 'light';
-  $('#themeBtn').innerHTML = d ? SUN : MOON;
-  document.querySelector('meta[name=theme-color]').content = d ? '#0b1020' : '#eef2f9';
-}
-const saved = localStorage.getItem('wwn_theme');
-setTheme(saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches);
-$('#themeBtn').onclick = () => {
-  const d = document.documentElement.dataset.theme !== 'dark';
-  localStorage.setItem('wwn_theme', d ? 'dark' : 'light'); setTheme(d);
-};
-
-function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2400); }
+const S = { all: [], currentRound: 'morning' };
 
 async function getJSON(urls) {
   for (const u of [].concat(urls)) {
     try {
-      const r = await fetch(u + (u.includes('?') ? '&' : '?') + '_=' + Date.now(), { cache: 'no-store' });
+      const r = await fetch(u + '?_=' + Date.now());
       if (!r.ok) continue;
-      const t = await r.text();
-      try { return JSON.parse(t); } catch {}
+      return await r.json();
     } catch {}
   }
   return null;
@@ -280,7 +251,7 @@ async function getJSON(urls) {
 const toList = d => {
   if (Array.isArray(d)) return d;
   if (!d) return [];
-  const k = ['news', 'items', 'articles', 'latestNews', 'data', 'results'].find(x => Array.isArray(d[x]));
+  const k = ['news', 'items', 'articles', 'latestNews', 'data'].find(x => Array.isArray(d[x]));
   if (k) return d[k];
   const out = [];
   Object.keys(d).forEach(c => { if (Array.isArray(d[c])) d[c].forEach(n => out.push({ cat: c, ...n })); });
@@ -290,25 +261,21 @@ const pick = (n, keys) => { for (const k of keys) if (n[k]) return n[k]; return 
 const norm = n => {
   const cat = pick(n, ['cat', 'category', 'country', 'section']) || 'ข่าว';
   return {
-    i: 0,
-    id: String(pick(n, ['id', 'slug', 'guid']) || ''),
-    title: pick(n, ['titleTh', 'title_th', 'th_title', 'thai_title', 'title_thai', 'translated_title', 'title']),
-    desc: pick(n, ['descTh', 'desc_th', 'summary_th', 'description_th', 'th_desc', 'summary', 'desc', 'description', 'content']),
-    img: pick(n, ['img', 'image', 'imageUrl', 'image_url', 'urlToImage', 'thumbnail', 'photo']),
-    url: pick(n, ['url', 'link', 'source_url']),
-    cat,
-    date: pick(n, ['date', 'published', 'publishedAt', 'published_at', 'pubDate', 'time', 'created_at']),
-    hidden: !!n.hidden,
-    breaking: !!n.breaking || cat === 'ด่วน'
+    i: 0, title: pick(n, ['titleTh', 'title_th', 'th_title', 'title']),
+    desc: pick(n, ['descTh', 'desc_th', 'summary', 'desc', 'description']),
+    img: pick(n, ['img', 'image', 'imageUrl', 'thumbnail']),
+    url: pick(n, ['url', 'link']), cat,
+    date: pick(n, ['date', 'published', 'publishedAt', 'pubDate', 'time']),
+    hidden: !!n.hidden, breaking: !!n.breaking || cat === 'ด่วน'
   };
 };
 
 const getRound = dateStr => {
   const t = Date.parse(dateStr);
   const h = t ? new Date(t).getHours() : new Date().getHours();
-  if (h >= 5 && h < 12) return 'morning'; // 05:00 - 11:59
-  if (h >= 12 && h < 18) return 'midday';  // 12:00 - 17:59
-  return 'evening';                        // 18:00 - 04:59
+  if (h >= 5 && h < 12) return 'morning';
+  if (h >= 12 && h < 18) return 'midday';
+  return 'evening';
 };
 
 const catLabel = c => CAT[c] || c;
@@ -319,12 +286,6 @@ const fmt = s => {
 };
 const pic = n => `<span class="ph">${esc(flag(n.cat))}</span>${safeUrl(n.img) ? `<img src="${esc(n.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}`;
 
-function renderTicker() {
-  const b = S.all.filter(n => n.breaking).slice(0, 8);
-  $('#ticker').hidden = !b.length;
-  $('#tkT').innerHTML = b.map(n => `<button data-i="${n.i}">🚨 ${esc(n.title)}</button>`).join('');
-}
-
 function renderSummary() {
   const roundList = S.all.filter(n => getRound(n.date) === S.currentRound);
   const groups = {};
@@ -333,13 +294,11 @@ function renderSummary() {
     if (!groups[c]) groups[c] = [];
     groups[c].push(n);
   });
-
   const keys = Object.keys(groups);
   if (!keys.length) {
-    $('#roundContent').innerHTML = `<div class="glass" style="text-align:center;padding:40px;border-radius:24px;color:var(--mute)">ยังไม่มีข่าวในรอบนี้</div>`;
+    $('#roundContent').innerHTML = `<div class="glass" style="text-align:center;padding:40px;border-radius:24px;color:var(--mute)">ยังไม่มีข่าวสรุปในรอบนี้</div>`;
     return;
   }
-
   $('#roundContent').innerHTML = keys.map(cat => `
     <div class="country-group glass">
       <div class="country-title">${esc(CAT[cat] || cat)}</div>
@@ -356,130 +315,47 @@ function renderSummary() {
   `).join('');
 }
 
-function renderQuick() {
-  const items = [
-    ['💌', 'ติชม', 'ส่งความคิดเห็นถึงทีมงาน', 'https://forms.gle/P63pgZtdRZL91mD46'],
-    ['📢', 'Announcement', 'ประกาศและข่าวด่วนล่าสุด', '#top'],
-    ['🌐', 'Website', 'เว็บไซต์ Just Studio', CONFIG.justUrl],
-    ['📅', 'Update Calendar', 'ตารางรอบอัปเดตข่าว', '#schedule'],
-    ['🎬', 'Official Trailer', 'วิดีโอแนะนำ W.W.N', CONFIG.trailerUrl || 'soon'],
-    ['📱', 'ช่องทางต่าง ๆ', 'LINE OA และพาร์ตเนอร์', CONFIG.lineUrl]
-  ];
-  $('#qgrid').innerHTML = items.map(([i, t, d, u]) => {
-    if (u === 'soon') return `<button class="q glass" data-soon="1"><i>${i}</i><b>${t}</b><small>${d}</small></button>`;
-    const ext = /^https?:/.test(u);
-    return `<a class="q glass" href="${esc(u)}"${ext ? ' target="_blank" rel="noopener"' : ''}><i>${i}</i><b>${t}</b><small>${d}</small></a>`;
-  }).join('');
-}
-
-function tick() {
-  const now = new Date(Date.now() + 7 * 3600e3);
-  const mins = now.getUTCHours() * 60 + now.getUTCMinutes();
-  const slots = [6, 12, 18];
-  let next = slots.find(h => h * 60 > mins);
-  const diff = next !== undefined ? next * 60 - mins : 30 * 60 - mins;
-  if (next === undefined) next = 6;
-  const h = Math.floor(diff / 60), m = diff % 60;
-  $('#cd').textContent = (h ? h + ' ชม. ' : '') + m + ' นาที';
-  $('#slots').innerHTML = slots.map(s =>
-    `<div class="slot ${s === next ? 'next' : ''}"><b>${String(s).padStart(2, '0')}:00</b><small>${s === next ? 'รอบถัดไป' : s * 60 <= mins ? 'ส่งแล้ววันนี้' : 'รอส่ง'}</small></div>`).join('');
-}
-
-function openNews(i) {
-  const n = S.all.find(x => x.i === +i); if (!n) return;
-  $('#mImg').innerHTML = `<button class="mx" data-close="1" aria-label="ปิด">×</button>${pic(n)}`;
-  $('#mBody').innerHTML = `<span class="tag ${n.breaking ? 'brk' : ''}">${esc(catLabel(n.cat))}</span><h2>${esc(n.title)}</h2>
-    <small>${esc(fmt(n.date))}</small>${n.desc ? `<p>${esc(n.desc)}</p>` : ''}
-    <div class="macts">${safeUrl(n.url) ? `<a class="btn" href="${esc(n.url)}" target="_blank" rel="noopener">อ่านข่าวต้นฉบับ ↗</a>` : ''}
-    <button class="btn gl" data-share="${n.i}">แชร์ข่าวนี้</button></div>`;
-  $('#modal').hidden = false; document.body.style.overflow = 'hidden';
-}
-function closeModal() { $('#modal').hidden = true; document.body.style.overflow = ''; }
-
-document.addEventListener('click', e => {
+document.addEventListener('click', async e => {
   const t = e.target;
-  if (t.closest('[data-close]') || t.id === 'modal') return closeModal();
-  const sh = t.closest('[data-share]');
-  if (sh) {
-    const n = S.all.find(x => x.i === +sh.dataset.share);
-    const data = { title: n.title, text: n.title, url: safeUrl(n.url) || location.href };
-    if (navigator.share) navigator.share(data).catch(() => {});
-    else if (navigator.clipboard) navigator.clipboard.writeText(data.url).then(() => toast('คัดลอกลิงก์แล้ว'));
-    return;
+  if (t.id === 'historyBtn') {
+    $('#historyModal').hidden = false;
+    const data = await getJSON(CONFIG.historyUrl);
+    if (!data || !Array.isArray(data) || !data.length) {
+      $('#historyList').innerHTML = '<p style="color:var(--mute);text-align:center;padding:20px">ยังไม่มีประวัติการอัปเดต</p>';
+      return;
+    }
+    $('#historyList').innerHTML = data.map(v => `
+      <div style="margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--line)">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+          <b style="font-size:18px;color:var(--ac)">${esc(v.version)}</b>
+          <small style="color:var(--mute)">${esc(v.date)}</small>
+        </div>
+        <p style="white-space:pre-wrap;color:var(--ink);font-size:14.5px">${esc(v.notes)}</p>
+      </div>
+    `).join('');
   }
-  if (t.closest('[data-soon]')) return toast('วิดีโอแนะนำกำลังจะมาเร็ว ๆ นี้');
-  
+  if (t.id === 'closeHistory' || t.id === 'historyModal') $('#historyModal').hidden = true;
+
   const rtab = t.closest('[data-round]');
   if (rtab) {
     document.querySelectorAll('.rtab').forEach(b => b.classList.remove('on'));
     rtab.classList.add('on');
     S.currentRound = rtab.dataset.round;
     renderSummary();
-    return;
   }
-
-  const it = t.closest('[data-i]');
-  if (it) openNews(it.dataset.i);
 });
-
-addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
-
-function applySettings(s) {
-  if (!s) return;
-  if (s.siteTitle) { $('#bTitle').textContent = s.siteTitle; document.title = s.siteTitle + ' — Worldwide News'; }
-  if (s.siteTagline) $('#bTag').textContent = s.siteTagline;
-  const line = safeUrl(s.lineUrl) || (s.oaId ? 'https://line.me/R/ti/p/' + encodeURIComponent(s.oaId) : '');
-  if (line) { CONFIG.lineUrl = line; $('#lineBtn').href = line; $('#lineBtn2').href = line; }
-  const f = FEST[s.festival] || FEST.none;
-  document.documentElement.style.setProperty('--ac', f.a);
-  document.documentElement.style.setProperty('--ac2', f.b);
-  S.mascot = f.m;
-  if (s.festival === 'christmas') snow();
-}
-function snow() {
-  const box = $('#snow'); if (box.childElementCount) return;
-  for (let k = 0; k < 28; k++) {
-    const sp = document.createElement('span');
-    sp.textContent = Math.random() > .5 ? '❄' : '•';
-    sp.style.left = Math.random() * 100 + 'vw';
-    sp.style.fontSize = (8 + Math.random() * 14) + 'px';
-    sp.style.opacity = .4 + Math.random() * .6;
-    sp.style.animationDuration = (8 + Math.random() * 12) + 's';
-    sp.style.animationDelay = (-Math.random() * 20) + 's';
-    box.append(sp);
-  }
-}
-async function annLoad() {
-  const a = await getJSON(CONFIG.annUrl);
-  if (!a || !a.show || !a.text) return;
-  if (localStorage.getItem('wwn_ann_x') === a.text) return;
-  $('#annT').textContent = '📢 ' + a.text; $('#ann').hidden = false;
-  $('#annX').onclick = () => { $('#ann').hidden = true; localStorage.setItem('wwn_ann_x', a.text); };
-}
 
 async function init() {
   $('#yr').textContent = new Date().getFullYear();
-  $('#justLink').href = CONFIG.justUrl;
-  renderQuick(); tick(); setInterval(tick, 30000);
-  annLoad();
-  const [newsData, settings, hiddenData] = await Promise.all([getJSON(CONFIG.newsUrls), getJSON(CONFIG.settingsUrls), getJSON(CONFIG.hiddenUrls)]);
-  applySettings(settings || (newsData && !Array.isArray(newsData) && newsData.settings));
-  renderQuick();
-  const hidden = new Set([].concat(Array.isArray(hiddenData) ? hiddenData : (hiddenData && (hiddenData.hidden || hiddenData.urls)) || []).map(x => typeof x === 'string' ? x : x && x.url));
-  S.all = toList(newsData).map(norm).filter(n => n.title && !n.hidden && !hidden.has(n.url));
+  const [newsData, settings] = await Promise.all([getJSON(CONFIG.newsUrls), getJSON(CONFIG.settingsUrls)]);
+  S.all = toList(newsData).map(norm).filter(n => n.title && !n.hidden);
   S.all.sort((a, b) => (b.breaking - a.breaking) || ((Date.parse(b.date) || 0) - (Date.parse(a.date) || 0)));
   S.all.forEach((n, k) => n.i = k);
   
-  // ตั้งค่ารอบเริ่มต้นตามเวลาปัจจุบันอัตโนมัติ
   const curH = new Date().getHours();
   S.currentRound = (curH >= 5 && curH < 12) ? 'morning' : (curH >= 12 && curH < 18) ? 'midday' : 'evening';
   document.querySelectorAll('.rtab').forEach(b => b.classList.toggle('on', b.dataset.round === S.currentRound));
-
-  renderTicker(); renderSummary();
-  if (/breaking/.test(location.hash)) {
-    const b = S.all.find(n => n.breaking && n.id && location.hash.includes(n.id)) || S.all.find(n => n.breaking);
-    if (b) openNews(b.i);
-  }
+  renderSummary();
 }
 init();
 })();
