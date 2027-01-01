@@ -25,14 +25,13 @@ THE_LOCAL_FEEDS = {
 OUT = "news.json"
 PER_FEED = 25          # อ่านข่าวล่าสุดจากแต่ละประเทศสูงสุดกี่ข่าวต่อรอบ
 MAX_AGE_DAYS = 14       # เก็บข่าวย้อนหลังกี่วัน (ข่าวเก่ากว่านี้จะถูกลบ)
-MAX_NEW_PER_RUN = 250   # เปิดหน้าข่าวใหม่ได้สูงสุดกี่หน้าต่อรอบ (กันรันนานเกินไป ที่เหลือรอบหน้าค่อยทำ)
-MIN_PER_DAY = 10        # เป้าหมายข่าวต่อวัน (ใช้เตือนใน log)
-BODY_CHARS = 1000       # ความยาวเนื้อข่าวที่ดึงมาแสดง (ย่อหน้าแรกๆ)
+MAX_NEW_PER_RUN = 250   # เปิดหน้าข่าวใหม่ได้สูงสุดกี่หน้าต่อรอบ
+MIN_PER_DAY = 10        # เป้าหมายข่าวต่อวัน
+BODY_CHARS = 1000       # ความยาวเนื้อข่าวที่ดึงมาแสดง
 UA = {"User-Agent": "Mozilla/5.0 (compatible; WWNNewsBot/1.0)"}
 SKIP = ("subscribe", "become a member", "sign up", "cookie", "newsletter", "log in",
         "read also", "read more", "advertisement", "already a member")
 
-# หัวข้อข่าวที่มีคำเหล่านี้จะไม่ถูกเก็บเลย (ทั้งบนเว็บและ LINE) เพราะเป็นข่าวแนวเคล็ดลับ/fun fact ซ้ำๆ
 EXCLUDE_TITLE = ("tips", "tip:", "hack", "fun fact", "did you know", "quiz",
                  "word of the day", "expression of the day", "phrase of the day",
                  "saying of the day", "word of the week")
@@ -63,7 +62,6 @@ def rss_image(entry):
 
 
 def extract_page(page):
-    """ดึงรูปปก (og:image) และย่อหน้าแรกๆ ของข่าวจาก HTML"""
     m = (re.search(r'<meta[^>]+property=["\']og:image["\'][^>]+content=["\']([^"\']+)', page)
          or re.search(r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+property=["\']og:image["\']', page))
     img = html.unescape(m.group(1)) if m else None
@@ -79,7 +77,7 @@ def extract_page(page):
         if total >= BODY_CHARS:
             break
     body = "\n\n".join(paras)
-    if len(body) > BODY_CHARS + 300:  # ตัดที่จบประโยค
+    if len(body) > BODY_CHARS + 300:
         cut = body[:BODY_CHARS + 300]
         body = cut[:cut.rfind(". ") + 1] if ". " in cut else cut
     return img, body
@@ -100,13 +98,12 @@ def item_ts(item):
     if item.get("ts"):
         return item["ts"]
     try:
-        return int(datetime.strptime(item.get("date", ""), "%b %d, %Y").timestamp() * 1000)
+        return int(datetime.fromisoformat(item.get("date", "")).timestamp() * 1000)
     except Exception:
         return 0
 
 
 def main():
-    # ข่าวเดิมที่เก็บไว้ (สะสมข้ามรอบ จะได้มีข่าวครบทุกวัน) — ตัดข่าวแนวเคล็ดลับ/fun fact เก่าที่เคยติดมาออกด้วย
     try:
         with open(OUT, encoding="utf-8") as f:
             old = json.load(f)
@@ -141,7 +138,7 @@ def main():
                 if dt < cutoff:
                     continue
                 if new_count >= MAX_NEW_PER_RUN:
-                    continue  # เกินโควตารอบนี้ ไว้รอบหน้า
+                    continue
                 page_img, body = page_info(link)
                 time.sleep(0.3)
                 summary = clean(entry.summary) if hasattr(entry, "summary") else clean(entry.title)
@@ -150,10 +147,10 @@ def main():
                     "id": 0,
                     "title": clean(entry.title, 300),
                     "cat": category,
-                    "date": dt.strftime("%b %d, %Y"),
+                    "date": dt.isoformat(),  # บันทึกเวลาแบบละเอียด (มีชั่วโมง นาที วินาที)
                     "ts": int(dt.timestamp() * 1000),
                     "img": rss_image(entry) or page_img or f"https://picsum.photos/seed/{seed}/800/600",
-                    "desc": body if len(body) > len(summary) else summary,  # เนื้อข่าวแบบละเอียด
+                    "desc": body if len(body) > len(summary) else summary,
                     "summary": summary,
                     "url": link,
                 }
@@ -163,8 +160,6 @@ def main():
         except Exception as e:
             print(f"Error fetching {category}: {e}")
 
-    # กันข่าวซ้ำ: The Local มักแปะข่าวเดียวกันซ้ำในหลายประเทศ (หัวข้อเหมือนกันเป๊ะ แค่คนละโดเมน)
-    # เก็บไว้แค่ชิ้นที่ใหม่สุด ชิ้นที่เหลือตัดทิ้งไปเลย ไม่ขึ้นทั้งบนเว็บและใน LINE
     seen_titles = {}
     for n in sorted(items.values(), key=item_ts, reverse=True):
         norm = re.sub(r"\s+", " ", (n.get("title") or "").strip().lower())
@@ -173,7 +168,6 @@ def main():
         else:
             seen_titles[norm] = n["url"]
 
-    # กันรูปซ้ำ: ถ้าหลายข่าวใช้รูปเดียวกัน ให้ข่าวที่ใหม่สุดได้รูปจริง ที่เหลือใช้รูปสุ่มแทน
     seen_img = set()
     for n in sorted(items.values(), key=item_ts, reverse=True):
         img = n.get("img")
@@ -191,10 +185,6 @@ def main():
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(result, f, ensure_ascii=False, indent=2)
 
-    per_day = Counter(datetime.fromtimestamp(item_ts(n) / 1000).strftime("%b %d, %Y") for n in result)
-    for day in sorted(per_day, key=lambda d: datetime.strptime(d, "%b %d, %Y"), reverse=True):
-        mark = "" if per_day[day] >= MIN_PER_DAY else f"  <-- น้อยกว่า {MIN_PER_DAY}"
-        print(f"{day}: {per_day[day]} ข่าว{mark}")
     print(f"Successfully generated {len(result)} articles ({new_count} new).")
 
 
