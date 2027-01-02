@@ -32,6 +32,16 @@ button,input{font:inherit;color:inherit;border:0;background:none}
 button{cursor:pointer}
 .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
 
+/* Splash Screen */
+#splashScreen{position:fixed;inset:0;z-index:9999;background:var(--bg);display:grid;place-items:center;transition:opacity .6s ease, visibility .6s ease}
+.splash-content{text-align:center;animation:splashIn 1.2s cubic-bezier(0.2,0.8,0.2,1) forwards}
+.splash-logo{width:100px;height:100px;margin:0 auto 20px;border-radius:24px;overflow:hidden;box-shadow:0 12px 30px rgba(37,99,235,0.25);animation:pulseLogo 2s infinite ease-in-out}
+.splash-logo img,.splash-mascot img{width:100%;height:100%;object-fit:cover}
+.splash-mascot{width:130px;height:130px;margin:0 auto 16px;border-radius:50%;overflow:hidden;border:4px solid #fff;box-shadow:0 15px 35px rgba(0,0,0,0.15);animation:floatCat 3s infinite ease-in-out}
+@keyframes floatCat{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-12px) rotate(2deg)}}
+@keyframes pulseLogo{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+@keyframes splashIn{from{opacity:0;transform:scale(0.95) translateY(10px)}to{opacity:1;transform:scale(1) translateY(0)}}
+
 .bg{position:fixed;inset:0;z-index:-2;overflow:hidden;pointer-events:none}
 .bg i{position:absolute;border-radius:50%;filter:blur(90px);opacity:.5;animation:float 20s ease-in-out infinite}
 .bg i:nth-child(1){width:540px;height:540px;background:var(--ac);top:-160px;left:-140px}
@@ -149,6 +159,20 @@ footer a{color:var(--ac);font-weight:500}
 </head>
 <body>
 
+<!-- Splash Screen Animation -->
+<div id="splashScreen">
+  <div class="splash-content">
+    <div class="splash-logo">
+      <img src="images/just-studio.jpg" alt="Just Studio" onerror="this.src='https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=200&auto=format&fit=crop&q=60'">
+    </div>
+    <div class="splash-mascot">
+      <img src="images/cat.jpg" alt="W.W.N Mascot" onerror="this.src='https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=200&auto=format&fit=crop&q=60'">
+    </div>
+    <h2 style="font:600 20px var(--head);color:var(--ink)">W.W.N Worldwide News</h2>
+    <p style="color:var(--mute);font-size:14px;margin-top:4px">Powered by Just Studio</p>
+  </div>
+</div>
+
 <div class="cookie-overlay" id="cookieModal">
   <div class="cookie-card glass">
     <h3>🍪 ยอมรับคุกกี้เพื่อประสบการณ์ที่ดี</h3>
@@ -174,7 +198,7 @@ footer a{color:var(--ac);font-weight:500}
   </nav>
   <div class="tools">
     <button class="ib" id="historyBtn" title="ประวัติการอัปเดต" style="font-size:14px;font-weight:600;width:auto;padding:0 12px;border-radius:999px;gap:6px;display:inline-flex;align-items:center">✨ มีอะไรใหม่</button>
-    <button class="ib" id="themeBtn" aria-label="สลับโหมดมืด"></button>
+    <button class="ib" id="themeBtn" aria-label="สลับโหมดมืด">🌙</button>
     <a class="lbtn" id="lineBtn" href="https://line.me/R/ti/p/@985diaue" target="_blank" rel="noopener">💬 <span>เพิ่มเพื่อน LINE</span></a>
   </div>
 </header>
@@ -227,6 +251,7 @@ footer a{color:var(--ac);font-weight:500}
 
 <div class="modal" id="modal" hidden>
   <div class="mbox glass" role="dialog" aria-modal="true">
+    <button class="mx" id="closeModal">×</button>
     <div class="mimg" id="mImg"></div>
     <div class="mb" id="mBody"></div>
   </div>
@@ -250,7 +275,6 @@ footer a{color:var(--ac);font-weight:500}
 const CONFIG = {
   newsUrls: ['/news.json', '/data/news.json'],
   historyUrl: '/history.json',
-  settingsUrls: ['/settings.json', '/data/settings.json'],
   lineUrl: 'https://line.me/R/ti/p/@985diaue',
   justUrl: 'https://just-studio.pages.dev'
 };
@@ -260,6 +284,36 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const safeUrl = u => /^https?:\/\//i.test(u || '') ? u : '';
 const S = { all: [], currentRound: 'morning', selectedCountry: 'all', selectedDate: '' };
+
+// Splash Screen
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const splash = $('#splashScreen');
+    if (splash) {
+      splash.style.opacity = '0';
+      splash.style.visibility = 'hidden';
+      setTimeout(() => splash.remove(), 600);
+    }
+  }, 1800);
+});
+
+// Theme Toggle
+if (localStorage.getItem('theme') === 'dark') {
+  document.documentElement.setAttribute('data-theme', 'dark');
+  $('#themeBtn').textContent = '☀️';
+}
+$('#themeBtn').addEventListener('click', () => {
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  if (isDark) {
+    document.documentElement.removeAttribute('data-theme');
+    localStorage.setItem('theme', 'light');
+    $('#themeBtn').textContent = '🌙';
+  } else {
+    document.documentElement.setAttribute('data-theme', 'dark');
+    localStorage.setItem('theme', 'dark');
+    $('#themeBtn').textContent = '☀️';
+  }
+});
 
 // Cookie Logic
 let rejectScale = 1;
@@ -319,12 +373,14 @@ const norm = n => {
     img: pick(n, ['img', 'image', 'imageUrl', 'thumbnail']),
     url: pick(n, ['url', 'link']), cat,
     date: pick(n, ['date', 'published', 'publishedAt', 'pubDate', 'time']),
+    round: n.round || '',
     hidden: !!n.hidden, breaking: !!n.breaking || cat === 'ด่วน'
   };
 };
 
-const getRound = dateStr => {
-  const t = Date.parse(dateStr);
+const getRound = n => {
+  if (n.round) return n.round;
+  const t = Date.parse(n.date);
   const h = t ? new Date(t).getHours() : new Date().getHours();
   if (h >= 5 && h < 12) return 'morning';
   if (h >= 12 && h < 18) return 'midday';
@@ -379,7 +435,7 @@ function renderCountryChips() {
 }
 
 function renderSummary() {
-  let list = S.all.filter(n => getRound(n.date) === S.currentRound);
+  let list = S.all.filter(n => getRound(n) === S.currentRound);
   if (S.selectedCountry !== 'all') list = list.filter(n => n.cat === S.selectedCountry);
   if (S.selectedDate) {
     list = list.filter(n => {
@@ -438,6 +494,25 @@ document.addEventListener('click', async e => {
     `).join('');
   }
   if (t.id === 'closeHistory' || t.id === 'historyModal') $('#historyModal').hidden = true;
+  if (t.id === 'closeModal' || t.id === 'modal') $('#modal').hidden = true;
+
+  const card = t.closest('.card');
+  if (card) {
+    const n = S.all[card.dataset.i];
+    if (!n) return;
+    $('#mImg').innerHTML = pic(n);
+    $('#mBody').innerHTML = `
+      <span class="tag ${n.breaking ? 'brk' : ''}">${esc(catLabel(n.cat))}</span>
+      <h2>${esc(n.title)}</h2>
+      <small>${esc(fmt(n.date))}</small>
+      <p>${esc(n.desc || n.summary)}</p>
+      <div class="macts">
+        ${n.url ? `<a class="lbtn" href="${esc(n.url)}" target="_blank" rel="noopener">🌐 อ่านต้นฉบับเต็ม</a>` : ''}
+      </div>
+    `;
+    $('#modal').hidden = false;
+    return;
+  }
 
   const rtab = t.closest('[data-round]');
   if (rtab) {
