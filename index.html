@@ -25,6 +25,29 @@
   --ink:#e8edf7;--mute:#94a3b8;--glass:rgba(22,28,45,.55);--gb:rgba(255,255,255,.12);
   --line:rgba(255,255,255,.08);--bg:#0b1020;--sh:0 12px 40px -14px rgba(0,0,0,.7)
 }
+/* Lite Mode Styling */
+[data-lite=true] .bg,
+[data-lite=true] #quick,
+[data-lite=true] #schedule {
+  display: none !important;
+}
+[data-lite=true] body {
+  background: #f8fafc !important;
+  color: #0f172a !important;
+}
+[data-lite=true] .glass {
+  background: #fff !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 1px solid #cbd5e1 !important;
+  box-shadow: none !important;
+}
+[data-lite=true] .card {
+  border: 1px solid #e2e8f0 !important;
+  background: #fff !important;
+  box-shadow: none !important;
+}
+
 html{scroll-behavior:smooth;scroll-padding-top:100px}
 body{background:var(--bg);color:var(--ink);font:400 16px/1.65 var(--font);-webkit-font-smoothing:antialiased;min-height:100vh;overflow-x:hidden;transition:background .3s}
 a{color:inherit;text-decoration:none}
@@ -198,6 +221,7 @@ footer a{color:var(--ac);font-weight:500}
   </nav>
   <div class="tools">
     <button class="ib" id="historyBtn" title="ประวัติการอัปเดต" style="font-size:14px;font-weight:600;width:auto;padding:0 12px;border-radius:999px;gap:6px;display:inline-flex;align-items:center">✨ มีอะไรใหม่</button>
+    <button class="ib" id="liteBtn" title="สลับโหมด Lite">⚡</button>
     <button class="ib" id="themeBtn" aria-label="สลับโหมดมืด">🌙</button>
     <a class="lbtn" id="lineBtn" href="https://line.me/R/ti/p/@985diaue" target="_blank" rel="noopener">💬 <span>เพิ่มเพื่อน LINE</span></a>
   </div>
@@ -295,6 +319,24 @@ window.addEventListener('load', () => {
       setTimeout(() => splash.remove(), 600);
     }
   }, 1800);
+});
+
+// Lite Mode Toggle
+if (localStorage.getItem('lite') === 'true') {
+  document.documentElement.setAttribute('data-lite', 'true');
+  $('#liteBtn').textContent = '🌐';
+}
+$('#liteBtn').addEventListener('click', () => {
+  const isLite = document.documentElement.getAttribute('data-lite') === 'true';
+  if (isLite) {
+    document.documentElement.removeAttribute('data-lite');
+    localStorage.setItem('lite', 'false');
+    $('#liteBtn').textContent = '⚡';
+  } else {
+    document.documentElement.setAttribute('data-lite', 'true');
+    localStorage.setItem('lite', 'true');
+    $('#liteBtn').textContent = '🌐';
+  }
 });
 
 // Theme Toggle
