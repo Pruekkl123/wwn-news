@@ -5,6 +5,7 @@ import urllib.parse
 from datetime import datetime, timedelta, timezone
 
 TH_TZ = timezone(timedelta(hours=7))
+RECORD_FILE = 'sent_record.json'
 
 CAT_FLAGS = {
     'Sweden': '🇸🇪 สวีเดน',
@@ -28,6 +29,28 @@ def get_current_round():
     else:
         return 'evening', '🌙 รอบเย็น (18:00)'
 
+def load_sent_record(today_str):
+    try:
+        if os.path.exists(RECORD_FILE):
+            with open(RECORD_FILE, 'r', encoding='utf-8') as f:
+                data = json.load(f)
+                if data.get('date') == today_str:
+                    return data.get('sent_countries', [])
+    except Exception:
+        pass
+    return []
+
+def save_sent_record(today_str, sent_countries):
+    try:
+        data = {
+            'date': today_str,
+            'sent_countries': sent_countries
+        }
+        with open(RECORD_FILE, 'w', encoding='utf-8') as f:
+            json.dump(data, f, ensure_ascii=False, indent=2)
+    except Exception as e:
+        print(f"Error saving sent record: {e}")
+
 def push_line():
     channel_token = os.environ.get('LINE_CHANNEL_ACCESS_TOKEN')
     if not channel_token:
@@ -41,33 +64,61 @@ def push_line():
         print(f"Error reading news.json: {e}")
         return
 
+    now_th = datetime.now(TH_TZ)
+    today_str = now_th.strftime('%Y-%m-%d')
     round_key, round_name = get_current_round()
-    
-    # กรองข่าวตามรอบปัจจุบัน หรือข่าวที่ยังไม่ได้ส่ง
-    # สมมติกรองเอาข่าวในรอบปัจจุบันที่ตั้งค่าไว้
-    round_news = [n for n in news_list if not n.get('hidden') and n.get('round') == round_key]
-    
-    # ถ้าไม่มีข่าวในรอบนี้ ให้เอาข่าวล่าสุด 5 ข่าวแรกแทน
-    if not round_news:
-        round_news = [n for n in news_list if not n.get('hidden')][:5]
+
+    # โหลดรายชื่อประเทศที่ส่งไปแล้วในวันนี้
+    sent_today = load_sent_record(today_str)
+    print(f"ประเทศที่ส่งไปแล้ววันนี้: {sent_today}")
+
+    # กรองข่าวที่ไม่ถูกซ่อน และตรงกับรอบปัจจุบัน
+    available_news = [n for n in news_list if not n.get('hidden') and n.get('round') == round_key]
+    if not available_news:
+        available_news = [n for n in news_list if not n.get('hidden')]
+
+    # คัดเลือกข่าวโดยไม่ให้ประเทศซ้ำกันในรอบนี้ และไม่ซ้ำกับรอบก่อนหน้าในวันเดียวกัน
+    round_news = []
+    round_countries = set()
+
+    for n in available_news:
+        cat = n.get('cat', '')
+        if cat not in sent_today and cat not in round_countries:
+            round_countries.add(cat)
+            round_news.append(n)
+            if len(round_news) >= 3:  # กำหนดส่งรอบละไม่เกิน 3 ประเทศที่ไม่ซ้ำกัน
+                break
+
+    # ถ้าเลือกได้ไม่ครบ (เพราะประเทศหมดแล้ว) ให้ยอมให้วนซ้ำเฉพาะข้ามรอบได้ แต่ภายในรอบห้ามซ้ำ
+    if not round_news and available_news:
+        for n in available_news:
+            cat = n.get('cat', '')
+            if cat not in round_countries:
+                round_countries.add(cat)
+                round_news.append(n)
+                if len(round_news) >= 3:
+                    break
 
     if not round_news:
-        print("No news to push.")
+        print("No eligible news to push.")
         return
 
-    # สร้างข้อความสรุปส่งเข้า LINE
-    date_str = datetime.now(TH_TZ).strftime('%d %b %Y')
+    # บันทึกประเทศที่กำลังจะส่งในรอบนี้เพิ่มเข้าไปในประวัติของวันนี้
+    new_sent_countries = sent_today + list(round_countries)
+    save_sent_record(today_str, new_sent_countries)
+
+    # สร้างข้อความส่งเข้า LINE
+    date_str = now_th.strftime('%d %b %Y')
     text_parts = [
         f"📰 W.W.N ข่าวรอบโลกประจำวันที่ {date_str}",
         f"📌 {round_name}\n"
     ]
 
-    for idx, n in enumerate(round_news[:6], 1): # จำกัดไม่เกิน 6 ข่าวต่อครั้งเพื่อความยาวที่พอดี
+    for idx, n in enumerate(round_news, 1):
         cat = n.get('cat', 'ข่าวทั่วไป')
         country_display = CAT_FLAGS.get(cat, f"📰 {cat}")
         title = n.get('title', 'ไม่มีหัวข้อ')
         desc = n.get('desc') or n.get('summary') or 'ติดตามรายละเอียดเพิ่มเติม'
-        # สรุปเนื้อหาให้สั้นกระชับไม่เกิน 150 ตัวอักษร
         summary = (desc[:140] + '...') if len(desc) > 140 else desc
         url = n.get('url', '')
 
@@ -82,7 +133,6 @@ def push_line():
     text_parts.append("🌐 อ่านข่าวทั้งหมดได้ที่: https://wwn-news.pages.dev")
     message_text = "\n".join(text_parts)
 
-    # ส่งข้อความผ่าน LINE Messaging API (Broadcast หรือ Multicast ตามสะดวก)
     url = "https://api.line.me/v2/bot/message/broadcast"
     headers = {
         "Content-Type": "application/json",
