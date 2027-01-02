@@ -6,13 +6,11 @@ import time
 import calendar
 import hashlib
 import urllib.request
-from collections import Counter
+import urllib.parse
 from datetime import datetime, timedelta, timezone
 
-# Timezone ประเทศไทย (UTC+7)
 TH_TZ = timezone(timedelta(hours=7))
 
-# The Local ครบทั้ง 9 ประเทศ
 THE_LOCAL_FEEDS = {
     'Sweden': 'https://feeds.thelocal.com/rss/se',
     'Norway': 'https://feeds.thelocal.com/rss/no',
@@ -38,16 +36,26 @@ EXCLUDE_TITLE = ("tips", "tip:", "hack", "fun fact", "did you know", "quiz",
                  "word of the day", "expression of the day", "phrase of the day",
                  "saying of the day", "word of the week")
 
+def translate_to_thai(text):
+    if not text:
+        return ""
+    try:
+        encoded = urllib.parse.quote(text[:1500])
+        url = f"https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=th&dt=t&q={encoded}"
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=5) as r:
+            res = json.loads(r.read().decode('utf-8'))
+            return "".join([item[0] for item in res[0] if item[0]])
+    except Exception:
+        return text
 
 def is_filler(title):
     t = (title or "").lower()
     return any(k in t for k in EXCLUDE_TITLE)
 
-
 def clean(text, limit=400):
     text = re.sub(r"<[^>]+>", " ", text or "")
     return re.sub(r"\s+", " ", html.unescape(text)).strip()[:limit]
-
 
 def rss_image(entry):
     for key in ("media_content", "media_thumbnail"):
@@ -61,7 +69,6 @@ def rss_image(entry):
                     [c.get("value", "") for c in (getattr(entry, "content", None) or [])])
     m = re.search(r'<img[^>]+src=["\']([^"\']+)', blob)
     return m.group(1) if m else None
-
 
 def extract_page(page):
     m = (re.search(r'<meta[^>]+property=["\']og:image["\'][^>]+content=["\']([^"\']+)', page)
@@ -84,7 +91,6 @@ def extract_page(page):
         body = cut[:cut.rfind(". ") + 1] if ". " in cut else cut
     return img, body
 
-
 def page_info(url):
     try:
         req = urllib.request.Request(url, headers=UA)
@@ -95,7 +101,6 @@ def page_info(url):
         print(f"page error: {e}")
         return None, ""
 
-
 def item_ts(item):
     if item.get("ts"):
         return item["ts"]
@@ -103,7 +108,6 @@ def item_ts(item):
         return int(datetime.fromisoformat(item.get("date", "")).timestamp() * 1000)
     except Exception:
         return 0
-
 
 def main():
     try:
@@ -120,7 +124,6 @@ def main():
     }
     print(f"เก็บข่าวเดิมไว้ {len(items)} ข่าว")
 
-    # คำนวณรอบข่าวปัจจุบันตามเวลาประเทศไทย
     now_th = datetime.now(TH_TZ)
     h = now_th.hour
     if 5 <= h < 12:
@@ -135,14 +138,14 @@ def main():
         try:
             feed = feedparser.parse(feed_url)
             if not feed.entries:
-                print(f"Warning: no entries for {category} ({feed_url})")
                 continue
             added = 0
             for entry in feed.entries[:PER_FEED]:
                 link = getattr(entry, "link", "")
                 if not link or link in items:
                     continue
-                if is_filler(getattr(entry, "title", "")):
+                raw_title = getattr(entry, "title", "")
+                if is_filler(raw_title):
                     continue
                 if getattr(entry, "published_parsed", None):
                     dt = datetime.fromtimestamp(calendar.timegm(entry.published_parsed), tz=timezone.utc).astimezone(TH_TZ)
@@ -152,21 +155,28 @@ def main():
                     continue
                 if new_count >= MAX_NEW_PER_RUN:
                     continue
+                
                 page_img, body = page_info(link)
                 time.sleep(0.3)
-                summary = clean(entry.summary) if hasattr(entry, "summary") else clean(entry.title)
+                
+                # แปลหัวข้อและเนื้อหาเป็นภาษาไทยให้อัตโนมัติ
+                title_th = translate_to_thai(raw_title)
+                raw_summary = clean(entry.summary) if hasattr(entry, "summary") else clean(raw_title)
+                summary_th = translate_to_thai(raw_summary)
+                body_th = translate_to_thai(body) if body else summary_th
+
                 seed = hashlib.md5(link.encode()).hexdigest()[:10]
                 
                 items[link] = {
                     "id": 0,
-                    "title": clean(entry.title, 300),
+                    "title": title_th,
                     "cat": category,
                     "date": dt.isoformat(),
                     "ts": int(dt.timestamp() * 1000),
-                    "round": current_round,  # บันทึกรอบข่าวตรงกับเวลาที่ส่ง LINE
+                    "round": current_round,
                     "img": rss_image(entry) or page_img or f"https://picsum.photos/seed/{seed}/800/600",
-                    "desc": body if len(body) > len(summary) else summary,
-                    "summary": summary,
+                    "desc": body_th if len(body_th) > len(summary_th) else summary_th,
+                    "summary": summary_th,
                     "url": link,
                 }
                 new_count += 1
@@ -174,24 +184,6 @@ def main():
             print(f"{category}: ข่าวใหม่ {added}")
         except Exception as e:
             print(f"Error fetching {category}: {e}")
-
-    seen_titles = {}
-    for n in sorted(items.values(), key=item_ts, reverse=True):
-        norm = re.sub(r"\s+", " ", (n.get("title") or "").strip().lower())
-        if norm and norm in seen_titles:
-            del items[n["url"]]
-        else:
-            seen_titles[norm] = n["url"]
-
-    seen_img = set()
-    for n in sorted(items.values(), key=item_ts, reverse=True):
-        img = n.get("img")
-        if img and not img.startswith("https://picsum.photos/seed/"):
-            if img in seen_img:
-                seed = hashlib.md5(n["url"].encode()).hexdigest()[:10]
-                n["img"] = f"https://picsum.photos/seed/{seed}/800/600"
-            else:
-                seen_img.add(img)
 
     result = sorted(items.values(), key=item_ts, reverse=True)
     for i, n in enumerate(result, 1):
@@ -201,7 +193,6 @@ def main():
         json.dump(result, f, ensure_ascii=False, indent=2)
 
     print(f"Successfully generated {len(result)} articles ({new_count} new).")
-
 
 if __name__ == "__main__":
     main()
