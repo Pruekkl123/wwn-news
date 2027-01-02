@@ -1,12 +1,14 @@
-export async function onRequestGet({ request }) {
-  const q = (new URL(request.url).searchParams.get("q") || "").slice(0, 1500);
-  if (!q) return new Response(JSON.stringify({ error: "missing q" }), { status: 400, headers: { "content-type": "application/json" } });
+export async function onRequestGet(context) {
+  const url = new URL(context.request.url);
+  const q = url.searchParams.get('q') || '';
+  if (!q) return new Response(JSON.stringify({ text: '' }), { headers: { 'content-type': 'application/json' } });
   try {
-    const r = await fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=th&dt=t&q=" + encodeURIComponent(q));
-    const j = await r.json();
-    const text = j[0].map((s) => s[0]).join("");
-    return new Response(JSON.stringify({ text }), { headers: { "content-type": "application/json", "cache-control": "public, max-age=86400" } });
+    const trUrl = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=th&dt=t&q=${encodeURIComponent(q)}`;
+    const res = await fetch(trUrl);
+    const data = await res.json();
+    const translated = data[0].map(x => x[0]).join('');
+    return new Response(JSON.stringify({ text: translated }), { headers: { 'content-type': 'application/json' } });
   } catch (e) {
-    return new Response(JSON.stringify({ error: "translate failed" }), { status: 502, headers: { "content-type": "application/json" } });
+    return new Response(JSON.stringify({ text: q }), { headers: { 'content-type': 'application/json' } });
   }
 }
