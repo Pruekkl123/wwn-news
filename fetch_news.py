@@ -29,7 +29,6 @@ OUT = "news.json"
 PER_FEED = 25
 MAX_AGE_DAYS = 14
 MAX_NEW_PER_RUN = 250
-MIN_PER_DAY = 10
 BODY_CHARS = 1000
 UA = {"User-Agent": "Mozilla/5.0 (compatible; WWNNewsBot/1.0)"}
 SKIP = ("subscribe", "become a member", "sign up", "cookie", "newsletter", "log in",
@@ -112,6 +111,7 @@ def main():
             old = json.load(f)
     except Exception:
         old = []
+    
     cutoff = datetime.now(TH_TZ) - timedelta(days=MAX_AGE_DAYS)
     cutoff_ms = int(cutoff.timestamp() * 1000)
     items = {
@@ -119,6 +119,16 @@ def main():
         if i.get("url") and item_ts(i) >= cutoff_ms and not is_filler(i.get("title"))
     }
     print(f"เก็บข่าวเดิมไว้ {len(items)} ข่าว")
+
+    # คำนวณรอบข่าวปัจจุบันตามเวลาประเทศไทย
+    now_th = datetime.now(TH_TZ)
+    h = now_th.hour
+    if 5 <= h < 12:
+        current_round = 'morning'
+    elif 12 <= h < 18:
+        current_round = 'midday'
+    else:
+        current_round = 'evening'
 
     new_count = 0
     for category, feed_url in THE_LOCAL_FEEDS.items():
@@ -137,7 +147,7 @@ def main():
                 if getattr(entry, "published_parsed", None):
                     dt = datetime.fromtimestamp(calendar.timegm(entry.published_parsed), tz=timezone.utc).astimezone(TH_TZ)
                 else:
-                    dt = datetime.now(TH_TZ)
+                    dt = now_th
                 if dt < cutoff:
                     continue
                 if new_count >= MAX_NEW_PER_RUN:
@@ -146,12 +156,14 @@ def main():
                 time.sleep(0.3)
                 summary = clean(entry.summary) if hasattr(entry, "summary") else clean(entry.title)
                 seed = hashlib.md5(link.encode()).hexdigest()[:10]
+                
                 items[link] = {
                     "id": 0,
                     "title": clean(entry.title, 300),
                     "cat": category,
                     "date": dt.isoformat(),
                     "ts": int(dt.timestamp() * 1000),
+                    "round": current_round,  # บันทึกรอบข่าวตรงกับเวลาที่ส่ง LINE
                     "img": rss_image(entry) or page_img or f"https://picsum.photos/seed/{seed}/800/600",
                     "desc": body if len(body) > len(summary) else summary,
                     "summary": summary,
