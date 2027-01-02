@@ -25,27 +25,68 @@
   --ink:#e8edf7;--mute:#94a3b8;--glass:rgba(22,28,45,.55);--gb:rgba(255,255,255,.12);
   --line:rgba(255,255,255,.08);--bg:#0b1020;--sh:0 12px 40px -14px rgba(0,0,0,.7)
 }
-/* Lite Mode Styling */
-[data-lite=true] .bg,
-[data-lite=true] #quick,
-[data-lite=true] #schedule {
-  display: none !important;
+
+/* Retro 90s Lite Mode Styling */
+[data-lite=true] {
+  --bg: #c0c0c0 !important;
+  --ink: #000000 !important;
+  --mute: #222222 !important;
+  --ac: #000080 !important;
 }
 [data-lite=true] body {
-  background: #f8fafc !important;
-  color: #0f172a !important;
+  background: #c0c0c0 !important;
+  color: #000000 !important;
+  font-family: "Times New Roman", Times, serif !important;
 }
-[data-lite=true] .glass {
-  background: #fff !important;
+[data-lite=true] .glass, 
+[data-lite=true] .card, 
+[data-lite=true] .hdr, 
+[data-lite=true] .controls, 
+[data-lite=true] .country-group,
+[data-lite=true] .cookie-card,
+[data-lite=true] .mbox {
+  background: #ece9d8 !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
-  border: 1px solid #cbd5e1 !important;
-  box-shadow: none !important;
+  border: 2px outset #ffffff !important;
+  border-radius: 0 !important;
+  box-shadow: 2px 2px 0px #000000 !important;
 }
-[data-lite=true] .card {
-  border: 1px solid #e2e8f0 !important;
-  background: #fff !important;
-  box-shadow: none !important;
+[data-lite=true] button, 
+[data-lite=true] .cchip, 
+[data-lite=true] .rtab, 
+[data-lite=true] .lbtn,
+[data-lite=true] .c-btn {
+  background: #d4d0c8 !important;
+  color: #000000 !important;
+  border: 2px outset #ffffff !important;
+  border-radius: 0 !important;
+  box-shadow: inset 1px 1px #dfdfdf, inset -1px -1px #808080 !important;
+  font-family: "Times New Roman", Times, serif !important;
+}
+[data-lite=true] button.on, 
+[data-lite=true] .rtab.on, 
+[data-lite=true] .cchip.on,
+[data-lite=true] .c-accept {
+  background: #000080 !important;
+  color: #ffffff !important;
+  border: 2px inset #ffffff !important;
+}
+[data-lite=true] .bg, 
+[data-lite=true] #quick, 
+[data-lite=true] #schedule, 
+[data-lite=true] footer,
+[data-lite=true] .thumb .ph,
+[data-lite=true] .eyebrow {
+  display: none !important;
+}
+[data-lite=true] .thumb {
+  height: 120px !important;
+  background: #000 !important;
+}
+[data-lite=true] a {
+  color: #0000ff !important;
+  text-decoration: underline !important;
 }
 
 html{scroll-behavior:smooth;scroll-padding-top:100px}
@@ -321,7 +362,7 @@ window.addEventListener('load', () => {
   }, 1800);
 });
 
-// Lite Mode Toggle
+// Lite Mode Toggle (Retro 90s)
 if (localStorage.getItem('lite') === 'true') {
   document.documentElement.setAttribute('data-lite', 'true');
   $('#liteBtn').textContent = '🌐';
